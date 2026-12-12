@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-asyncio pydantic sqlalchemy alembic
+      
+      - name: Run Python tests
+        run: pytest services/ledger tests/ -v --tb=short
+      
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      
+      - name: Install Node dependencies
+        run: npm ci --prefix apps/web
+      
+      - name: TypeScript type check
+        run: cd apps/web && npm run type-check
+      
+      - name: Lint TypeScript
+        run: cd apps/web && npm run lint
+      
+      - name: Secret scan
+        run: |
+          if grep -r "PRIVATE KEY\|password\|secret\|token" services/ apps/ --include="*.py" --include="*.ts" --include="*.js" --exclude-dir=node_modules; then
+            echo "ERROR: Secrets detected in code"
+            exit 1
+          fi
+      
+      - name: Build
+        run: cd apps/web && npm run build
