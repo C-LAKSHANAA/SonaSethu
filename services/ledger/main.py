@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent / "packages"))
 # Add app to path so we can import routers
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "app"))
 
-from app.routers import settlements, auth
+from app.routers import settlements, auth, task5_endpoints
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -47,6 +47,7 @@ app.add_middleware(
 # Include routers
 app.include_router(auth.router)
 app.include_router(settlements.router)
+app.include_router(task5_endpoints.router)
 
 
 @app.get("/health")
