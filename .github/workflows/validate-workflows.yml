@@ -16,56 +16,52 @@ jobs:
     name: Validate Workflow Configuration
     steps:
       - uses: actions/checkout@v3
-      
+
+      - name: Install yamllint
+        run: pip install yamllint
+
       - name: Validate YAML syntax
-        run: |
-          if command -v yamllint &> /dev/null; then
-            yamllint .github/workflows/
-          else
-            echo "Installing yamllint..."
-            pip install yamllint
-            yamllint .github/workflows/
-          fi
-      
+        run: yamllint .github/workflows/
+
       - name: Check workflow structure
         run: |
           for workflow in .github/workflows/*.yml; do
             echo "Checking $workflow..."
-            
+
             # Check for required fields
             if ! grep -q "^name:" "$workflow"; then
               echo "ERROR: $workflow missing 'name' field"
               exit 1
             fi
-            
+
             if ! grep -q "^on:" "$workflow"; then
               echo "ERROR: $workflow missing 'on' field"
               exit 1
             fi
-            
+
             if ! grep -q "^jobs:" "$workflow"; then
               echo "ERROR: $workflow missing 'jobs' field"
               exit 1
             fi
-            
+
             echo "✓ $workflow is valid"
           done
-      
+
       - name: Verify workflow names are unique
         run: |
           NAMES=$(grep "^name:" .github/workflows/*.yml | cut -d: -f2 | sort)
           UNIQUE=$(echo "$NAMES" | uniq)
-          
+
           if [ "$(echo "$NAMES" | wc -l)" -ne "$(echo "$UNIQUE" | wc -l)" ]; then
             echo "ERROR: Duplicate workflow names found"
             exit 1
           fi
           echo "✓ All workflow names are unique"
-      
+
       - name: Verify required workflows exist
         run: |
           REQUIRED_WORKFLOWS=("ci.yml" "cd.yml" "validate-workflows.yml")
-          
+
           for workflow in "${REQUIRED_WORKFLOWS[@]}"; do
             if [ ! -f ".github/workflows/$workflow" ]; then
               echo "ERROR: Required workflow missing: $workflow"
@@ -73,4 +69,3 @@ jobs:
             fi
             echo "✓ $workflow exists"
           done
-
