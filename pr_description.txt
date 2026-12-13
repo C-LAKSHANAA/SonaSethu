@@ -1,0 +1,77 @@
+## Task 0: Contract Day - Monorepo Skeleton and Foundational Contracts
+
+This PR establishes the foundational contract files and repository structure for the SonaSetu gold ledger project. It is the entry point before any coding begins.
+
+### Files Created
+
+**Contract & Schema:**
+- `contracts/schema.sql` - 20 tables (18 from section 8.1 + agent_runs + conversations)
+- `contracts/openapi.yaml` - 34 endpoints with J-1042 golden numbers in examples
+
+**Monorepo Structure:**
+- `.env.example` - Environment variables from section 3.7
+- `CODEOWNERS` - Role-based ownership rules
+- `.github/workflows/ci.yml` - CI stub (Python tests, TypeScript type-check, secret scan)
+- `.github/pull_request_template.md` - PR checklist
+- `Makefile` - Development targets (mock, docker-up, docker-down, test)
+- `README.md` - Quick start, structure, key concepts, development rules
+- `services/ledger/app/repositories/interfaces.py` - Python Protocol interfaces for D's consumption
+
+### Proposed Additions (Marked for Review)
+
+1. **agent_runs table & POST /agent-runs endpoint** - Already in section 8.1 of design doc; added for audit trail
+2. **conversations table** - New; supports agent drafts awaiting confirmation
+3. **scale_checks table** - Two-table design: `scales` (legal metrology) + `scale_checks` (daily check readings)
+4. **repositories/interfaces.py** - Proposal for D's review; defines 8 methods and 7 dataclass types
+
+### Verification Completed
+
+✅ **J-1042 Golden Numbers in Examples:**
+- `/settlements/draft` response includes all 9 numbers: issued_fine_mg=91600, piece_fine_mg=87203, scrap_fine_mg=1374, actual_loss_mg=3023, actual_loss_bp=330, allowed_wastage_mg=2748, allowed_wastage_bp=300, excess_mg=275
+- `/analytics/benchmark` BenchmarkResult example now includes BORDERLINE band with actual_loss_bp=330
+
+✅ **Mock Server Verification:**
+- `npx @stoplight/prism-cli mock contracts/openapi.yaml -p 4010` starts successfully
+- Listens on port 4010 and serves valid JSON responses
+- `make mock` target added to Makefile
+
+✅ **Endpoint Coverage (Section 3.5):**
+All 34 endpoints verified present in openapi.yaml:
+- Auth: /auth/request-code, /auth/verify
+- Jobs: /jobs, /jobs/{id}
+- Captures & Attestations: /captures, /attestations
+- Entries: /entries/{id}, /entries/{id}/verify
+- Scales: /scale-checks
+- Milestones: /milestones/draft, /milestones/{id}/confirm
+- Account: /me/account, /me/export
+- Settlements: /settlements/draft, /settlements/{id}/attest
+- Payments: /payments/upi-request, /payments/{id}/confirm
+- Scrap Lots: /lots, /lots/{id}/assay, /lots/{id}
+- Disputes: /disputes, /disputes/{id}, /disputes/{id}/pack
+- Analytics: /analytics/benchmark, /analytics/risk, /analytics/capacity/{karigar_id}
+- Profiles: /profiles/{party_id}, /profiles/share
+- Documents: /documents/challan/{job_id}, /documents/receipt/{entry_id}, /documents/statement/{settlement_id}, /documents/itc04
+- Public: /public/track/{token}
+- AgentAudit: /agent-runs
+
+### Key Design Decisions
+
+1. **Units (Section 3.1):** All weights in integer milligrams (_mg), purity in parts per thousand (_ppt), percentages in basis points (_bp), money in paise (_paise)
+2. **Append-Only Ledger:** ledger_entries table has triggers to prevent updates/deletes; corrections are new entries
+3. **Dual Signatures:** attestations table tracks party-by-party sign-offs; nothing auto-approves (silence is never consent)
+4. **Golden Test:** Every layer must reproduce J-1042 exactly: 91,600 mg fine issued → 87,203 mg fine returned (piece) + 1,374 mg (scrap) + 3,023 mg (loss) = 91,600 mg (balanced, with 275 mg excess within 300 bp tolerance = BORDERLINE)
+
+### Gaps/Contradictions Found & Fixed
+
+None. Specification was complete and consistent across sections 3, 5, 8, and 9.
+
+### Next Steps
+
+- Person B: Use openapi.yaml to generate API client and TypeScript types
+- Person C: Use openapi.yaml and repositories/interfaces.py to plan frontend screens
+- Person D: Use repositories/interfaces.py to implement analytics and documents routers
+- Person A: Implement ledger service routes and repository layer
+
+### Labels
+
+Requires all 4 approvals (all directories touched).

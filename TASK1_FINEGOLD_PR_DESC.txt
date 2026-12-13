@@ -1,0 +1,106 @@
+## Task 1: finegold - Pure Python Integer Gold Accounting Library
+
+This PR introduces `packages/finegold/`, a deterministic library for precise gold accounting in job-work settlements. It is Person A's first coding task and a foundation for the ledger service, analytics, and agent tools.
+
+### What's Inside
+
+**Core Functions (finegold/core.py):**
+- `calculate_fine_gold(gross_mg, purity_ppt)` → Compute fine gold from gross weight and purity (916 ppt = 22K)
+- `calculate_purity(fine_mg, gross_mg)` → Reverse calculation; verify purity
+- `calculate_wastage_bp(gross_input, gross_returned)` → Wastage in basis points (gross-level)
+- `calculate_loss_bp(fine_input, fine_returned)` → Loss in basis points (fine-level)
+- `validate_settlement()` → Validate settlement balance and determine band (NORMAL/BORDERLINE/NEEDS_REVIEW)
+
+**Rounding (finegold/rounding.py):**
+- `round_half_even()` → Banker's rounding (ISO 80000-1) to minimize systemic bias
+
+**Tests (finegold/tests/):**
+- 55 test cases covering all functions and edge cases
+- **Golden Test (J-1042):** Non-negotiable reference numbers verified exactly
+  - Issued: 100,000 mg @ 916 ppt = 91,600 mg fine ✓
+  - Piece returned: 95,200 mg @ 916 ppt = 87,203 mg fine ✓
+  - Scrap: 1,500 mg @ 916 ppt = 1,374 mg fine ✓
+  - Actual loss: 3,023 mg; Allowed: 2,748 mg; Excess: 275 mg ✓
+  - Band: BORDERLINE ✓
+
+### Design Decisions
+
+1. **Integer-only API:** No floats or Decimal in public API; all inputs/outputs are `int`. Prevents floating-point errors.
+
+2. **Banker's rounding:** round_half_even (ISO 80000-1) is fair, unbiased, and standard for accounting systems.
+
+3. **Separation of concerns:**
+   - Wastage (gross level): Measured at weighing station
+   - Loss (fine level): Measured after assaying; cannot be hidden as "purity decrease"
+   - Both tracked separately; loss is what matters for accounts
+
+4. **Settlement banding:**
+   - NORMAL (0-50 mg excess): Routine approvals
+   - BORDERLINE (51-500 mg excess): Flagged but may be acceptable (design complexity)
+   - NEEDS_REVIEW (>500 mg or negative): Anomalies requiring investigation
+
+5. **Zero external dependencies:** Pure Python 3.9+ only. Used as a library by all services.
+
+### Test Results
+
+```
+======================== 55 passed in 0.28s ========================
+```
+
+All tests passing, including:
+- TestCalculateFineGold (11 tests)
+- TestCalculatePurity (8 tests)
+- TestCalculateWastageBp (7 tests)
+- TestCalculateLossBp (6 tests)
+- TestValidateSettlement (11 tests) ← J-1042 golden test included
+- TestRoundHalfEven (12 tests)
+
+### Usage Example
+
+```python
+from finegold import calculate_fine_gold, validate_settlement
+
+# Calculate fine gold
+issued_fine = calculate_fine_gold(100000, 916)  # → 91,600 mg
+
+# Validate settlement
+result = validate_settlement(91600, 87203, 1374, 300)
+# → SettlementBalance(
+#     is_balanced=True,
+#     issued_fine_mg=91600,
+#     returned_fine_mg=88577,
+#     actual_loss_mg=3023,
+#     expected_loss_mg=2748,
+#     excess_mg=275,
+#     band='BORDERLINE'
+# )
+```
+
+### Files
+
+- `packages/finegold/__init__.py` - Public API
+- `packages/finegold/core.py` - Core calculation functions (350+ lines)
+- `packages/finegold/rounding.py` - Banker's rounding utility
+- `packages/finegold/tests/test_core.py` - Core function tests (450+ lines)
+- `packages/finegold/tests/test_rounding.py` - Rounding tests
+- `packages/finegold/setup.py` - Package configuration
+- `packages/finegold/README.md` - Full documentation
+
+### Dependencies
+
+- None (pure Python standard library only)
+
+### Next Steps
+
+- Person B: Use finegold in agent tools (Saathi, Munim, Panch, Hisaab) for settlement drafting
+- Person D: Use finegold in analytics for loss benchmarking and pattern detection
+- Person A: Use finegold in ledger service routes and repository layer
+
+### Verification
+
+✅ J-1042 golden test passes with exact numbers
+✅ All 55 unit tests pass
+✅ Zero external dependencies
+✅ Deterministic (no randomness, no network calls)
+✅ Clear documentation with formulas and examples
+
