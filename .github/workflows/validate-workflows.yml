@@ -1,76 +1,27 @@
-name: Validate Workflows
+# Checks the workflow files themselves (owner: D): actionlint understands GitHub Actions syntax,
+# expressions, job references and the shell in run steps; yamllint catches YAML mistakes.
+name: Validate workflows
 
 on:
   push:
-    paths:
-      - '.github/workflows/*.yml'
-      - '.github/workflows/*.yaml'
+    paths: [".github/workflows/**", ".github/yamllint.yml"]
   pull_request:
-    paths:
-      - '.github/workflows/*.yml'
-      - '.github/workflows/*.yaml'
+    paths: [".github/workflows/**", ".github/yamllint.yml"]
+
+permissions:
+  contents: read
 
 jobs:
-  validate:
+  actionlint:
+    name: actionlint and yamllint
     runs-on: ubuntu-latest
-    name: Validate Workflow Configuration
     steps:
-      - uses: actions/checkout@v3
-      
-      - name: Validate YAML syntax
+      - uses: actions/checkout@v4
+      - name: actionlint
         run: |
-          if command -v yamllint &> /dev/null; then
-            yamllint .github/workflows/
-          else
-            echo "Installing yamllint..."
-            pip install yamllint
-            yamllint .github/workflows/
-          fi
-      
-      - name: Check workflow structure
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.4/scripts/download-actionlint.bash) 1.7.4
+          ./actionlint -color
+      - name: yamllint
         run: |
-          for workflow in .github/workflows/*.yml; do
-            echo "Checking $workflow..."
-            
-            # Check for required fields
-            if ! grep -q "^name:" "$workflow"; then
-              echo "ERROR: $workflow missing 'name' field"
-              exit 1
-            fi
-            
-            if ! grep -q "^on:" "$workflow"; then
-              echo "ERROR: $workflow missing 'on' field"
-              exit 1
-            fi
-            
-            if ! grep -q "^jobs:" "$workflow"; then
-              echo "ERROR: $workflow missing 'jobs' field"
-              exit 1
-            fi
-            
-            echo "✓ $workflow is valid"
-          done
-      
-      - name: Verify workflow names are unique
-        run: |
-          NAMES=$(grep "^name:" .github/workflows/*.yml | cut -d: -f2 | sort)
-          UNIQUE=$(echo "$NAMES" | uniq)
-          
-          if [ "$(echo "$NAMES" | wc -l)" -ne "$(echo "$UNIQUE" | wc -l)" ]; then
-            echo "ERROR: Duplicate workflow names found"
-            exit 1
-          fi
-          echo "✓ All workflow names are unique"
-      
-      - name: Verify required workflows exist
-        run: |
-          REQUIRED_WORKFLOWS=("ci.yml" "cd.yml" "validate-workflows.yml")
-          
-          for workflow in "${REQUIRED_WORKFLOWS[@]}"; do
-            if [ ! -f ".github/workflows/$workflow" ]; then
-              echo "ERROR: Required workflow missing: $workflow"
-              exit 1
-            fi
-            echo "✓ $workflow exists"
-          done
-
+          pip install yamllint==1.35.1
+          yamllint -c .github/yamllint.yml .github/workflows infra/docker-compose.yml infra/render.yaml

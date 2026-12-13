@@ -24,3 +24,8 @@
 - Done and tested: app/documents renderers (receipt, J-1042 statement, 3-copy GST challan, dispute pack with neutral summary, Sona Patra) in English with Hindi, ITC-04 CSV, signed share links; routers/documents.py (5 PDFs, ITC-04, share, public check). Byte-identical PDFs across processes; golden HTML for J-1042. 52 tests (PDF ones skip where WeasyPrint cannot load).
 - Next: Task 5, Docker Compose and CI (adds Pango and Noto fonts, and runs D's tests in CI).
 - Blocked on: A for D-003 (repository views, credentials table, 1 line in main.py) and G24–G27; a native speaker for the Hindi labels.
+
+## Task 5: Infrastructure and CI
+- Done and tested: infra/ rewritten (compose with postgres, ledger, agents, web, Prism mock profile; Dockerfiles with Pango and Noto for PDFs, $PORT for Render; DB first-start scripts; one-command up.ps1 / up.sh with -Fixtures, -Mock, -Fresh; env-sync check). CI: gitleaks, ruff, all Python suites, strict schema load, web typecheck/lint/vitest/build/Playwright smoke, Spectral, compose build and start. Render blueprint, Vercel and Supabase steps (infra/DEPLOY.md), a guarded Supabase setup workflow, a daily anchor schedule, and a real post-deploy check. Schema, seed, DB scripts and the CI database job were run against PostgreSQL 16 here; images and the gitleaks/Spectral jobs run for the first time on GitHub (Docker Hub and binary downloads are blocked in D's sandbox).
+- Next: Task 6, end-to-end tests (tests/e2e).
+- Blocked on: A for D-004 (schema.sql does not load: invalid trigger syntax, missing RLS functions, and a precedence bug that lets any jeweller owner read all entries; a tested patch is in the doc). Hosting accounts (Vercel, Render, Supabase) need creating by the team.

@@ -1,0 +1,42 @@
+# Daily hash anchor (plan 5.x; the script is A's, in infra/anchor/). Commits the day's root hash of all
+# chain heads to the public repository named in ANCHOR_REPO, so anyone can check the ledger was not
+# rewritten later. Runs at 23:55 IST; can also be run by hand from the Actions tab.
+name: Daily hash anchor
+
+on:
+  schedule:
+    - cron: "25 18 * * *"  # 18:25 UTC = 23:55 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: anchor
+  cancel-in-progress: false
+
+jobs:
+  anchor:
+    name: Anchor today's chain heads
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run A's anchor script
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANCHOR_GITHUB_TOKEN: ${{ secrets.ANCHOR_GITHUB_TOKEN }}
+          ANCHOR_REPO: ${{ vars.ANCHOR_REPO }}
+        run: |
+          if [ ! -f infra/anchor/anchor.py ]; then
+            echo "::warning::infra/anchor/anchor.py does not exist yet (A, plan Task 6). Nothing anchored today."
+            exit 0
+          fi
+          for v in DATABASE_URL ANCHOR_GITHUB_TOKEN ANCHOR_REPO; do
+            if [ -z "$(printenv "$v")" ]; then echo "::error::$v is not set for the production environment"; exit 1; fi
+          done
+          if [ -f infra/anchor/requirements.txt ]; then pip install -r infra/anchor/requirements.txt; fi
+          python infra/anchor/anchor.py

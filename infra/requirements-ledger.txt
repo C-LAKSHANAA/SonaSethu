@@ -1,0 +1,11 @@
+# Runtime packages for the ledger image (infra/Dockerfile.ledger). Pins match the root requirements.txt
+# for A's code; packages/finegold is installed from the repo in the Dockerfile.
+fastapi==0.109.0
+uvicorn==0.27.0
+pydantic==2.5.0
+PyJWT==2.8.0
+sqlalchemy==2.0.23
+psycopg[binary]==3.2.3
+# D's documents: PDFs (needs Pango and fonts, installed in the Dockerfile) and QR codes
+weasyprint==70.0
+qrcode[pil]==8.2

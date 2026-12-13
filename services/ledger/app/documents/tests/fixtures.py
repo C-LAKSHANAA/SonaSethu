@@ -20,6 +20,8 @@ def _pdf_ok() -> bool:
 
 
 PDF_OK = _pdf_ok()
+if not PDF_OK and __import__("os").environ.get("REQUIRE_PDF") == "1":  # CI: a skipped PDF test is a failure
+    raise RuntimeError("REQUIRE_PDF=1 but WeasyPrint cannot load (install Pango and fonts)")
 NEEDS_PDF = "WeasyPrint cannot load here (it needs Pango); these run in CI and Docker"
 RAVI = Party("Ravi Jewellers", gstin="29AAAAA0001A1Z5", address="12 Avenue Road, Bengaluru 560002", state="Karnataka (29)")
 MANJU = Party("Manjunath K.", address="4th Cross, Nagarathpete, Bengaluru 560002", state="Karnataka (29)")

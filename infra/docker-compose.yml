@@ -1,77 +1,110 @@
-version: '3.9'
+# SonaSetu local stack (owner: D). One command: infra/up.ps1 (Windows) or infra/up.sh.
+# By hand, from the repo root:
+#   docker compose -f infra/docker-compose.yml --env-file infra/.env up -d --build
+#
+#   web      http://localhost:3000   C's Next.js app
+#   ledger   http://localhost:8000   A's API (+ D's analytics and documents)   /docs for Swagger
+#   agents   http://localhost:8100   B's agents and channels (simulator on)    /status
+#   postgres localhost:5432          schema from contracts/, demo data from seed/
+#   mock     http://localhost:4010   Prism mock of contracts/openapi.yaml (profile "mock" only)
+#
+# Ports listen on 127.0.0.1 only. Secrets come from infra/.env (made by up.ps1/up.sh, never committed).
+# Reset the database (reload schema and seed): docker compose -f infra/docker-compose.yml down -v
+
+name: sonasetu
 
 services:
-  # PostgreSQL Ledger Database (append-only)
   postgres:
-    image: postgres:15-alpine
+    image: postgres:16-alpine
     environment:
-      POSTGRES_DB: sonasetu_ledger
-      POSTGRES_USER: ledger_user
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: sonasetu
+      POSTGRES_USER: sonasetu
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in infra/.env (run infra/up.ps1 or infra/up.sh)}
+      SCHEMA_STRICT: ${SCHEMA_STRICT:-0}
+      SEED: ${SEED:-1}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ../contracts/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./db:/docker-entrypoint-initdb.d:ro
+      - ../contracts/schema.sql:/sonasetu/schema.sql:ro
+      - ../seed/out/seed.sql:/sonasetu/seed.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ledger_user"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U sonasetu -d sonasetu"]
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 20
 
-  # Ledger Service (FastAPI)
   ledger:
     build:
       context: ..
-      dockerfile: Dockerfile.ledger
+      dockerfile: infra/Dockerfile.ledger
     environment:
-      DATABASE_URL: postgresql://ledger_user:${DB_PASSWORD}@postgres:5432/sonasetu_ledger
-      JWT_SECRET: ${JWT_SECRET}
-      ENVIRONMENT: ${ENVIRONMENT}
+      DATABASE_URL: postgresql://sonasetu:${DB_PASSWORD}@postgres:5432/sonasetu
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in infra/.env}
+      AGENT_TOKEN: ${AGENT_TOKEN:?set AGENT_TOKEN in infra/.env}
+      CREDENTIAL_SECRET: ${CREDENTIAL_SECRET:-}
+      WEB_BASE_URL: ${WEB_BASE_URL:-http://localhost:3000}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
-    volumes:
-      - ../services/ledger:/app/ledger
 
-  # Agents Service (Lyzr + Sarvam)
   agents:
     build:
       context: ..
-      dockerfile: Dockerfile.agents
+      dockerfile: infra/Dockerfile.agents
     environment:
-      DATABASE_URL: postgresql://ledger_user:${DB_PASSWORD}@postgres:5432/sonasetu_ledger
-      LYZR_API_KEY: ${LYZR_API_KEY}
-      SARVAM_API_KEY: ${SARVAM_API_KEY}
+      LEDGER_BASE_URL: http://ledger:8000
+      AGENT_TOKEN: ${AGENT_TOKEN}
+      USE_MOCK_LEDGER: ${USE_MOCK_LEDGER:-}
+      LYZR_API_KEY: ${LYZR_API_KEY:-}
+      LYZR_AGENT_ID_INTAKE: ${LYZR_AGENT_ID_INTAKE:-}
+      LYZR_AGENT_ID_MUNIM: ${LYZR_AGENT_ID_MUNIM:-}
+      LYZR_AGENT_ID_SAATHI: ${LYZR_AGENT_ID_SAATHI:-}
+      LYZR_AGENT_ID_MUHURAT: ${LYZR_AGENT_ID_MUHURAT:-}
+      LYZR_AGENT_ID_HISAAB: ${LYZR_AGENT_ID_HISAAB:-}
+      LYZR_AGENT_ID_PANCH: ${LYZR_AGENT_ID_PANCH:-}
+      LYZR_AGENT_ID_MANAGER: ${LYZR_AGENT_ID_MANAGER:-}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+      WHATSAPP_PHONE_ID: ${WHATSAPP_PHONE_ID:-}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      AGENTS_INTERNAL_TOKEN: ${AGENTS_INTERNAL_TOKEN:-}
+      SIMULATOR_ENABLED: ${SIMULATOR_ENABLED:-1}
+      SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-0}
     ports:
-      - "8001:8001"
+      - "127.0.0.1:8100:8100"
     depends_on:
-      - ledger
-    volumes:
-      - ../services/agents:/app/agents
+      ledger:
+        condition: service_healthy
 
-  # Frontend (Next.js)
-  frontend:
+  web:
     build:
-      context: ../apps/web
-      dockerfile: Dockerfile
-    environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000
-      NEXT_PUBLIC_AGENTS_URL: http://localhost:8001
+      context: ..
+      dockerfile: infra/Dockerfile.web
+      args:
+        # what the browser calls; empty = C's built-in demo fixtures, http://localhost:4010 = the mock
+        NEXT_PUBLIC_API_BASE: ${NEXT_PUBLIC_API_BASE-http://localhost:8000}
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
-      - ledger
+      ledger:
+        condition: service_healthy
+
+  mock:
+    profiles: ["mock"]
+    image: stoplight/prism:5
+    command: ["mock", "-h", "0.0.0.0", "-p", "4010", "/contracts/openapi.yaml"]
     volumes:
-      - ../apps/web:/app/web
+      - ../contracts:/contracts:ro
+    ports:
+      - "127.0.0.1:4010:4010"
 
 volumes:
   postgres_data:
-    driver: local
-
-networks:
-  default:
-    name: sonasetu-network
-    driver: bridge

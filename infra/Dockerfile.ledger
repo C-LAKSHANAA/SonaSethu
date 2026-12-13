@@ -1,28 +1,34 @@
+# Ledger service (A's FastAPI app, with D's analytics and documents routers).
+# Build from the repo root:  docker build -f infra/Dockerfile.ledger .
 FROM python:3.11-slim
 
-WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    gcc \
-    postgresql-client \
-    && rm -rf /var/lib/apt/lists/*
+# Pango for WeasyPrint, Noto for Devanagari (Hindi labels), DejaVu for the monospace hashes
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 \
+      fonts-noto-core fonts-dejavu-core \
+ && rm -rf /var/lib/apt/lists/*
 
-# Install Python dependencies
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY infra/requirements-ledger.txt /tmp/requirements-ledger.txt
+RUN pip install -r /tmp/requirements-ledger.txt
 
-# Copy application code
-COPY services/ledger ./ledger
-COPY packages/finegold ./finegold
-COPY contracts ./contracts
+# Same layout as the repo, so main.py's path setup and the routers' defaults work unchanged
+COPY packages/finegold /srv/packages/finegold
+RUN pip install /srv/packages/finegold
+COPY contracts /srv/contracts
+COPY seed/shop_prior.json /srv/seed/shop_prior.json
+COPY services/ledger /srv/services/ledger
 
-# Install finegold library
-RUN pip install -e ./finegold
+WORKDIR /srv/services/ledger
+ENV SHOP_PRIOR_PATH=/srv/seed/shop_prior.json \
+    SOURCE_DATE_EPOCH=0
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-  CMD curl -f http://localhost:8000/health || exit 1
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin sonasetu
+USER sonasetu
 
-# Run FastAPI application
-CMD ["uvicorn", "ledger.main:app", "--host", "0.0.0.0", "--port", "8000"]
+EXPOSE 8000
+HEALTHCHECK --interval=20s --timeout=5s --start-period=30s --retries=5 \
+  CMD python -c "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/health' % os.environ.get('PORT','8000'), timeout=4)"
+# Render sets PORT; locally it is 8000
+CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers"]

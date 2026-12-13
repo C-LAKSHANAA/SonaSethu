@@ -1,0 +1,54 @@
+# Load the schema (and, if asked, the demo data) into the hosted Supabase database. Manual only,
+# from the Actions tab, and only into an EMPTY database: schema.sql uses CREATE TABLE, so a second
+# run stops at the first table rather than changing anything. Owner: D.
+name: Database setup (Supabase)
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "GitHub environment whose DATABASE_URL secret to use"
+        type: choice
+        options: [staging, production]
+        default: staging
+      load_demo_data:
+        description: "Also load seed/out/seed.sql (demo parties). Never for real shops."
+        type: boolean
+        default: false
+      confirm:
+        description: "Type the environment name again to confirm"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    name: Apply contracts/schema.sql
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Confirm the target
+        if: inputs.confirm != inputs.environment
+        run: |
+          echo "::error::confirm must equal '${{ inputs.environment }}'"
+          exit 1
+      - name: Refuse demo data in production
+        if: inputs.load_demo_data && inputs.environment == 'production'
+        run: |
+          echo "::error::demo data is never loaded into production"
+          exit 1
+      - uses: actions/checkout@v4
+      - name: Install psql
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
+      - name: Refuse a database that already has tables
+        run: |
+          n=$(psql "$DATABASE_URL" -At -c "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public'")
+          if [ "$n" != "0" ]; then echo "::error::public schema already has $n tables; refusing"; exit 1; fi
+      - name: Schema, all or nothing
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -q -f contracts/schema.sql
+      - name: Demo data, all or nothing
+        if: inputs.load_demo_data
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f seed/out/seed.sql  # the file has its own BEGIN/COMMIT

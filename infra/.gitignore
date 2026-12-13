@@ -1,0 +1,2 @@
+# Local secrets made by up.ps1 / up.sh. Never commit.
+.env

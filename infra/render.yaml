@@ -1,0 +1,76 @@
+# Render Blueprint for the two backend services (owner: D). Steps in infra/DEPLOY.md.
+# In Render: New > Blueprint > this repo, and set "Blueprint Path" to infra/render.yaml.
+# The database is Supabase (not Render Postgres); the web app is on Vercel.
+services:
+  - type: web
+    name: sonasetu-ledger
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./infra/Dockerfile.ledger
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - services/ledger/**
+        - packages/finegold/**
+        - contracts/**
+        - seed/shop_prior.json
+        - infra/Dockerfile.ledger
+        - infra/requirements-ledger.txt
+    envVars:
+      - key: DATABASE_URL  # Supabase: Project settings > Database > connection string (pooler, port 6543)
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: AGENT_TOKEN  # the same value on sonasetu-agents
+        sync: false
+      - key: CREDENTIAL_SECRET  # signs Sona Patra links; Render makes a random one
+        generateValue: true
+      - key: WEB_BASE_URL  # the Vercel URL, e.g. https://sonasetu.vercel.app (QR codes point here)
+        sync: false
+      - key: ENVIRONMENT
+        value: production
+
+  - type: web
+    name: sonasetu-agents
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./infra/Dockerfile.agents
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - services/agents/**
+        - packages/prompts/**
+        - infra/Dockerfile.agents
+    envVars:
+      - key: LEDGER_BASE_URL  # https://sonasetu-ledger.onrender.com
+        sync: false
+      - key: AGENT_TOKEN  # the same value as on sonasetu-ledger
+        sync: false
+      - key: SIMULATOR_ENABLED  # the simulator is for local testing only
+        value: "0"
+      - key: AGENTS_INTERNAL_TOKEN  # protects /internal/* once the simulator is off
+        generateValue: true
+      - key: SCHEDULER_ENABLED
+        value: "1"
+      - key: LYZR_API_KEY
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_ID
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        sync: false
+      - key: WHATSAPP_APP_SECRET
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false

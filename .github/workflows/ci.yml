@@ -1,290 +1,213 @@
-name: CI/CD
+# SonaSetu CI (owner: D; plan Task 5).
+# Every push and every pull request to main. Jobs run in parallel; each one says what it checks.
+name: CI
 
 on:
   push:
-    branches: [main, 'feat/**']
+    branches: ["**"]
   pull_request:
     branches: [main]
-  schedule:
-    # Run nightly tests to catch any issues
-    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11"
+  NODE_VERSION: "20"
 
 jobs:
-  # Stage 1: Code Quality & Security
-  quality:
+  secrets:
+    name: Secret scan (gitleaks)
     runs-on: ubuntu-latest
-    name: Code Quality & Security Checks
     steps:
-      - uses: actions/checkout@v3
-      
-      - name: Set up Python
-        uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
         with:
-          python-version: '3.11'
-          cache: 'pip'
-      
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-      
-      - name: Scan for secrets
+          fetch-depth: 0
+      - name: Scan the whole history for committed secrets
         run: |
-          # Only fail on actual hardcoded secrets (string literals in assignments/comparisons)
-          # Exclude legitimate token handling, variable names, comments, and env var references
-          if grep -r "PRIVATE KEY\|password\|secret\|api.?key" services/ apps/ packages/ \
-            --include="*.py" --include="*.ts" --include="*.js" --include="*.json" \
-            --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=__pycache__ --exclude-dir=.pytest_cache \
-            | grep -v "os.environ" \
-            | grep -v "_env(" \
-            | grep -v "_real(" \
-            | grep -v "\.get(" \
-            | grep -v "token\." \
-            | grep -v "token:" \
-            | grep -v "parseToken\|verifyToken\|refreshToken\|issueToken\|createToken" \
-            | grep -v "// " \
-            | grep -v "\\*" 2>/dev/null; then
-            echo "⚠️  POTENTIAL SECRETS DETECTED - Review above lines carefully"
-            exit 1
-          fi
-          echo "✓ No hardcoded secrets detected"
-      
-      - name: Scan for hardcoded credentials
-        run: |
-          if grep -r "user.*=.*['\"].*['\"]" services/ apps/ packages/ --include="*.py" --include="*.ts" --include="*.js" | grep -i "password\|secret\|token"; then
-            echo "ERROR: Hardcoded credentials detected"
-            exit 1
-          fi
-          echo "✓ No hardcoded credentials detected"
-  
-  # Stage 2: Python Tests (finegold, ledger, analytics)
-  python-tests:
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz \
+            | tar xz gitleaks
+          ./gitleaks git . --redact --no-banner --verbose
+
+  python-lint:
+    name: Python lint (ruff, errors only)
     runs-on: ubuntu-latest
-    name: Python Tests & Coverage
-    needs: quality
     steps:
-      - uses: actions/checkout@v3
-      
-      - name: Set up Python
-        uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-          cache: 'pip'
-      
-      - name: Install Python dependencies
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install ruff==0.6.9
+      # syntax errors, undefined names and other bugs, repo-wide; style is left to each owner
+      - run: ruff check --select E9,F63,F7,F82 --output-format=github .
+
+  ledger:
+    name: Ledger, finegold, analytics, documents, seed (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - name: Pango and fonts for the PDFs (same as infra/Dockerfile.ledger)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 fonts-noto-core fonts-dejavu-core
+      - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pytest-cov pytest-asyncio pydantic sqlalchemy alembic PyJWT
-          pip install -e packages/finegold/
-      
-      - name: Run finegold tests
-        run: pytest packages/finegold/tests/ -v --tb=short --cov=packages/finegold --cov-report=xml
-      
-      - name: Upload finegold coverage
-        uses: codecov/codecov-action@v3
-        with:
-          files: ./coverage.xml
-          flags: finegold
-          fail_ci_if_error: false
-      
-      - name: Run ledger tests
-        run: |
-          if [ -d "services/ledger/tests" ]; then
-            pytest services/ledger/tests/ -v --tb=short --cov=services/ledger --cov-report=xml
-          else
-            echo "ℹ️  Ledger tests not yet implemented"
-          fi
-      
-      - name: Verify golden test (J-1042)
-        run: |
-          pytest packages/finegold/tests/test_core.py::TestValidateSettlement::test_j1042_golden_test -v
-          if [ $? -eq 0 ]; then
-            echo "✅ J-1042 GOLDEN TEST PASSED - All reference numbers verified"
-          else
-            echo "❌ J-1042 GOLDEN TEST FAILED - Settlement calculations incorrect"
-            exit 1
-          fi
-  
-  # Stage 3: TypeScript/Frontend Tests
-  typescript-tests:
-    runs-on: ubuntu-latest
-    name: TypeScript Type Check & Lint
-    needs: quality
-    steps:
-      - uses: actions/checkout@v3
-      
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-          cache: 'npm'
+          pip install -r requirements.txt
+          pip install -r seed/requirements-dev.txt
+      - name: finegold
+        run: pytest packages/finegold/tests
+      - name: Golden J-1042 (finegold)
+        run: pytest "packages/finegold/tests/test_core.py::TestValidateSettlement::test_j1042_golden_test"
+      - name: Ledger service
+        run: pytest services/ledger/tests
+      - name: Seed (D)
+        env:
+          PYTHONPATH: packages
+        run: pytest seed
+      - name: Analytics and its router (D)
+        env:
+          PYTHONPATH: packages
+        run: pytest services/ledger/app/analytics
+      - name: Documents and its router (D)
+        env:
+          PYTHONPATH: packages
+          REQUIRE_PDF: "1"  # Pango is installed above, so no PDF test may skip
+        run: pytest services/ledger/app/documents
 
-      
-      - name: Install Node dependencies
-        run: npm ci --prefix apps/web
-      
-      - name: TypeScript type check
-        run: cd apps/web && npm run type-check
-        continue-on-error: true
-      
-      - name: Lint TypeScript
-        run: cd apps/web && npm run lint
-        continue-on-error: true
-      
-      - name: Build frontend
-        run: cd apps/web && npm run build
-        continue-on-error: true
-  
-  # Stage 4: Contract Validation
-  contract-validation:
+  agents:
+    name: Agents (Python)
     runs-on: ubuntu-latest
-    name: API Contract Validation
-    needs: quality
+    defaults:
+      run:
+        working-directory: services/agents
     steps:
-      - uses: actions/checkout@v3
-      
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: '18'
-      
-      - name: Validate OpenAPI spec
-        run: |
-          npm install -g @stoplight/cli
-          spectral lint contracts/openapi.yaml --format table
-      
-      - name: Validate SQL schema
-        run: |
-          if grep -c "CREATE TABLE" contracts/schema.sql > /dev/null; then
-            echo "✓ SQL schema has table definitions"
-          else
-            echo "ERROR: SQL schema is empty or malformed"
-            exit 1
-          fi
-      
-      - name: Verify contract references
-        run: |
-          ENDPOINTS=$(grep -c "^  /" contracts/openapi.yaml || echo 0)
-          TABLES=$(grep -c "CREATE TABLE" contracts/schema.sql || echo 0)
-          echo "OpenAPI endpoints: $ENDPOINTS"
-          echo "Database tables: $TABLES"
-          if [ "$ENDPOINTS" -lt 20 ]; then
-            echo "⚠️  Warning: Expected at least 20 endpoints, found $ENDPOINTS"
-          fi
-          if [ "$TABLES" -lt 10 ]; then
-            echo "⚠️  Warning: Expected at least 10 tables, found $TABLES"
-          fi
-  
-  # Stage 5: Build Artifacts
-  build:
-    runs-on: ubuntu-latest
-    name: Build & Create Artifacts
-    needs: [python-tests, typescript-tests, contract-validation]
-    if: success()
-    steps:
-      - uses: actions/checkout@v3
-      
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.11'
-      
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-      
-      - name: Build finegold package
-        run: |
-          cd packages/finegold
-          python -m pip install build
-          python -m build
-      
-      - name: Upload finegold artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: finegold-dist
-          path: packages/finegold/dist/
-      
-      - name: Create release notes
-        if: startsWith(github.ref, 'refs/heads/feat/')
-        run: |
-          echo "# Build Report" > build-report.md
-          echo "- Branch: ${{ github.ref }}" >> build-report.md
-          echo "- Commit: ${{ github.sha }}" >> build-report.md
-          echo "- Timestamp: $(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> build-report.md
-          echo "" >> build-report.md
-          echo "## Status" >> build-report.md
-          echo "✅ All checks passed" >> build-report.md
-      
-      - name: Upload build report
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-report
-          path: build-report.md
-  
-  # Stage 6: Deployment Ready Check (CD)
-  deployment-ready:
-    runs-on: ubuntu-latest
-    name: Deployment Readiness Check
-    needs: build
-    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-    steps:
-      - uses: actions/checkout@v3
-      
-      - name: Verify deployment configuration
-        run: |
-          if [ ! -f "infra/docker-compose.yml" ]; then
-            echo "ERROR: Docker Compose file not found"
-            exit 1
-          fi
-          echo "✓ Deployment configuration valid"
-      
-      - name: Create deployment checklist
-        run: |
-          echo "## Deployment Readiness Checklist" > deployment-checklist.md
-          echo "" >> deployment-checklist.md
-          echo "✅ All CI checks passed" >> deployment-checklist.md
-          echo "✅ Code quality gates met" >> deployment-checklist.md
-          echo "✅ Security scan clean" >> deployment-checklist.md
-          echo "✅ Tests passing (Python & TypeScript)" >> deployment-checklist.md
-          echo "✅ Contracts validated" >> deployment-checklist.md
-          echo "✅ Build artifacts created" >> deployment-checklist.md
-          echo "" >> deployment-checklist.md
-          echo "**Ready for deployment to staging/production**" >> deployment-checklist.md
-      
-      - name: Upload deployment checklist
-        uses: actions/upload-artifact@v4
-        with:
-          name: deployment-checklist
-          path: deployment-checklist.md
-  
-  # Stage 7: Notify on Failure
-  notify-failure:
-    runs-on: ubuntu-latest
-    name: Notify on Failure
-    needs: [quality, python-tests, typescript-tests, contract-validation]
-    if: failure()
-    steps:
-      - name: Create failure report
-        run: |
-          echo "## CI/CD Pipeline Failed" > failure-report.md
-          echo "" >> failure-report.md
-          echo "**Branch:** ${{ github.ref }}" >> failure-report.md
-          echo "**Commit:** ${{ github.sha }}" >> failure-report.md
-          echo "**Author:** ${{ github.actor }}" >> failure-report.md
-          echo "" >> failure-report.md
-          echo "**Failed Jobs:**" >> failure-report.md
-          echo "- Quality checks" >> failure-report.md
-          echo "- Python tests" >> failure-report.md
-          echo "- TypeScript tests" >> failure-report.md
-          echo "- Contract validation" >> failure-report.md
-          echo "" >> failure-report.md
-          echo "**Action:** Review workflow logs at ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" >> failure-report.md
-      
-      - name: Upload failure report
-        uses: actions/upload-artifact@v4
-        with:
-          name: failure-report
-          path: failure-report.md
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: services/agents/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: python -m pytest
 
+  database:
+    name: Schema loads in Postgres (strict)
+    runs-on: ubuntu-latest
+    # Fails today because of the errors in contracts/schema.sql described in
+    # docs/contract-requests/D-004.md. Remove continue-on-error once that is merged.
+    continue-on-error: true
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sonasetu
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: sonasetu
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sonasetu" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGHOST: localhost
+      PGUSER: sonasetu
+      PGPASSWORD: ci-only
+      PGDATABASE: sonasetu
+    steps:
+      - uses: actions/checkout@v4
+      - name: contracts/schema.sql, every statement, in one transaction
+        run: psql -v ON_ERROR_STOP=1 --single-transaction -q -f contracts/schema.sql
+      - name: seed/out/seed.sql on top
+        run: psql -v ON_ERROR_STOP=1 -q -f seed/out/seed.sql  # the file has its own BEGIN/COMMIT
+      - name: ledger_entries refuses UPDATE and DELETE
+        run: |
+          psql -v ON_ERROR_STOP=1 -q <<'SQL'
+          INSERT INTO jobs (id, jeweller_id, karigar_id, status, created_at, updated_at)
+            SELECT gen_random_uuid(), jeweller_id, karigar_id, 'ISSUED', now(), now() FROM relationships LIMIT 1;
+          INSERT INTO ledger_entries (id, job_id, jeweller_id, karigar_id, entry_type, entry_status,
+                                      gross_mg, purity_ppt, entry_hash, created_at)
+            SELECT gen_random_uuid(), id, jeweller_id, karigar_id, 'ISSUE', 'LOCKED', 100000, 916, md5(id::text), now()
+            FROM jobs;
+          SQL
+          ! psql -v ON_ERROR_STOP=1 -q -c "UPDATE ledger_entries SET gross_mg = 1"
+          ! psql -v ON_ERROR_STOP=1 -q -c "DELETE FROM ledger_entries"
+          echo "append-only holds"
+
+  web:
+    name: Web (typecheck, lint, unit tests, build, Playwright smoke)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_API_BASE: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Playwright smoke (golden J-1042 settlement and Do-Kaanta capture, on built-in fixtures)
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test e2e/settlement.spec.ts e2e/do-kaanta.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: apps/web/test-results
+          retention-days: 7
+
+  contracts:
+    name: OpenAPI lint (Spectral, errors only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: |
+          printf 'extends: ["spectral:oas"]\n' > /tmp/spectral.yaml
+          npx --yes @stoplight/spectral-cli@6.13.1 lint contracts/openapi.yaml --ruleset /tmp/spectral.yaml --fail-severity=error
+
+  infra:
+    name: Compose builds, env examples in sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Every env var the code reads is in a .env.example
+        run: python infra/scripts/check_env.py
+      - name: Compose file is valid
+        run: |
+          cp infra/.env.example infra/.env
+          sed -i -e 's/^DB_PASSWORD=$/DB_PASSWORD=ci/' -e 's/^JWT_SECRET=$/JWT_SECRET=ci/' -e 's/^AGENT_TOKEN=$/AGENT_TOKEN=ci/' infra/.env
+          docker compose -f infra/docker-compose.yml --env-file infra/.env config -q
+      - name: Images build (ledger, agents, web)
+        run: docker compose -f infra/docker-compose.yml --env-file infra/.env build
+      - name: Stack starts and answers (postgres, ledger, agents, web)
+        run: |
+          docker compose -f infra/docker-compose.yml --env-file infra/.env up -d --wait --wait-timeout 300
+          curl -fsS http://localhost:8000/health
+          curl -fsS http://localhost:8100/health
+          curl -fsS -o /dev/null http://localhost:3000/login
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f infra/docker-compose.yml --env-file infra/.env logs --no-color | tail -300
