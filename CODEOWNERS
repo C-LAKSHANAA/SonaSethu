@@ -1,0 +1,29 @@
+# Repository ownership rules
+# See https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# A: Ledger and Integrity Lead
+services/ledger/ @person-a
+packages/finegold/ @person-a
+contracts/ @person-a
+infra/anchor/ @person-a
+
+# B: Agents and Channels Lead
+services/agents/ @person-b
+packages/prompts/ @person-b
+
+# C: Frontend and Experience Lead
+apps/web/ @person-c
+
+# D: Intelligence, Documents and Delivery Lead
+services/ledger/app/analytics/ @person-d
+services/ledger/app/documents/ @person-d
+services/ledger/app/routers/analytics.py @person-d
+services/ledger/app/routers/documents.py @person-d
+seed/ @person-d
+infra/ @person-d
+tests/e2e/ @person-d
+docs/ @person-d
+.github/ @person-d
+
+# Contracts require all four
+contracts/ @person-a @person-b @person-c @person-d

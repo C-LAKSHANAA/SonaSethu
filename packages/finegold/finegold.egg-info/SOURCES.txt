@@ -1,0 +1,10 @@
+README.md
+setup.py
+finegold.egg-info/PKG-INFO
+finegold.egg-info/SOURCES.txt
+finegold.egg-info/dependency_links.txt
+finegold.egg-info/requires.txt
+finegold.egg-info/top_level.txt
+tests/__init__.py
+tests/test_core.py
+tests/test_rounding.py
