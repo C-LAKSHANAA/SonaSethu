@@ -1,0 +1,86 @@
+# End-to-end tests against the whole stack (owner: D; plan Task 6).
+# Every pull request to main, every night at 02:15 IST, and by hand. The report (PASS / FAIL / KNOWN /
+# FIXED / PENDING per scenario) is on the run's Summary page; only a new, unreported failure fails it.
+name: E2E
+
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "45 20 * * *"  # 20:45 UTC = 02:15 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Stack up, scenarios, report
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: tests/e2e/web/package-lock.json
+
+      - name: Local secrets for this run only
+        run: |
+          cp infra/.env.example infra/.env
+          for k in DB_PASSWORD JWT_SECRET AGENT_TOKEN CREDENTIAL_SECRET; do
+            sed -i "s/^$k=$/$k=$(openssl rand -hex 24)/" infra/.env
+          done
+          # agents use B's in-process ledger until A's milestone endpoints exist (see tests/e2e/README.md)
+          sed -i 's/^USE_MOCK_LEDGER=$/USE_MOCK_LEDGER=1/' infra/.env
+          secret=$(grep '^JWT_SECRET=' infra/.env | cut -d= -f2)
+          echo "::add-mask::$secret"
+          echo "JWT_SECRET=$secret" >> "$GITHUB_ENV"
+
+      - name: Start the stack (web built on C's fixtures, so the browser journeys run end to end)
+        run: |
+          docker compose -f infra/docker-compose.yml --env-file infra/.env --env-file infra/env/fixtures.env \
+            up -d --build --wait --wait-timeout 420
+
+      - name: API and simulator scenarios
+        continue-on-error: true
+        env:
+          E2E_REQUIRE_STACK: "1"
+          E2E_AGENTS_LEDGER: mock
+        run: |
+          pip install -r tests/e2e/requirements.txt
+          python -m pytest tests/e2e -p no:cacheprovider -o junit_family=xunit1 --junitxml=tests/e2e/results/api.xml
+
+      - name: Browser journeys
+        continue-on-error: true
+        working-directory: tests/e2e/web
+        env:
+          E2E_WEB_MODE: fixtures
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
+
+      - name: Report
+        run: python tests/e2e/report.py tests/e2e/results/api.xml tests/e2e/web/results/web.json
+
+      - name: Service logs
+        if: always()
+        run: docker compose -f infra/docker-compose.yml --env-file infra/.env logs --no-color > e2e-services.log 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-results
+          path: |
+            tests/e2e/results
+            tests/e2e/web/results
+            e2e-services.log
+          retention-days: 14

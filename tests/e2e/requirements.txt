@@ -1,0 +1,5 @@
+# tests/e2e (owner: D). The scenarios talk to a running stack over HTTP, so no service code is imported.
+pytest>=7.4
+httpx>=0.27
+PyJWT>=2.8
+pypdf>=4

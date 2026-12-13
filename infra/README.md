@@ -59,6 +59,7 @@ Runs on every push and on pull requests to `main`:
 | Compose | env examples in sync (`infra/scripts/check_env.py`), images build, the stack starts and answers |
 
 Other workflows:
+- `e2e.yml` runs the end-to-end scenarios on every pull request to `main` and nightly (see `tests/e2e/README.md`).
 - `validate-workflows.yml` runs actionlint and yamllint on workflow changes.
 - `db.yml` sets up the Supabase database (manual).
 - `anchor.yml` is the daily hash anchor (A's script).

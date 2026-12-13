@@ -1,0 +1,9 @@
+# End-to-end failures already reported to their owner. Listed here they show as KNOWN and do not fail
+# CI; any failure NOT listed fails it. When one starts passing the report says FIXED: delete its line.
+# Format: <file>::<test name>   # where it is reported
+test_role_boundaries::test_jeweller_cannot_also_sign_as_the_karigar        # D-005 #1
+test_role_boundaries::test_karigar_cannot_sign_as_the_jeweller             # D-005 #1
+test_role_boundaries::test_a_jeweller_cannot_sign_another_jewellers_settlement  # D-005 #2
+test_settlement_j1042::test_golden_money_follows_the_design                # D-005 #3
+test_settlement_j1042::test_settlement_status_uses_the_contract_names     # D-005 #4
+test_settlement_j1042::test_attest_body_follows_the_contract              # D-005 #4

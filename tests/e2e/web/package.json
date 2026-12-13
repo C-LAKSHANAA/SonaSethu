@@ -1,0 +1,14 @@
+{
+  "name": "sonasetu-e2e-web",
+  "private": true,
+  "description": "D's browser journeys against a running SonaSetu web app (tests/e2e/web)",
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3"
+  }
+}
