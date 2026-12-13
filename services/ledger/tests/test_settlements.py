@@ -57,17 +57,25 @@ class TestSettlementDraft:
         Excess: 275 mg
         Band: BORDERLINE
         """
+        from app.routers.auth import create_jwt_token
+        from uuid import uuid4
+        
+        # Create a test token for jeweller
+        jeweller_id = uuid4()
+        token = create_jwt_token(jeweller_id, "jeweller_owner")
+        
         job_id = uuid4()
 
         response = client.post(
             "/settlements/draft",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "job_id": str(job_id),
                 "gold_rate_paise_per_g": 60000,  # 600 paise/mg
             },
         )
 
-        assert response.status_code == 201
+        assert response.status_code == 201, f"Expected 201, got {response.status_code}: {response.text}"
         data = response.json()
 
         # Verify exact J-1042 numbers
@@ -86,10 +94,15 @@ class TestSettlementDraft:
 
     def test_draft_settlement_response_structure(self):
         """Verify response has all required fields."""
+        from app.routers.auth import create_jwt_token
+        
+        jeweller_id = uuid4()
+        token = create_jwt_token(jeweller_id, "jeweller_owner")
         job_id = uuid4()
 
         response = client.post(
             "/settlements/draft",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "job_id": str(job_id),
                 "gold_rate_paise_per_g": 60000,
@@ -125,10 +138,15 @@ class TestSettlementDraft:
 
     def test_draft_settlement_band_normal(self):
         """Verify NORMAL band for minimal excess."""
+        from app.routers.auth import create_jwt_token
+        
+        jeweller_id = uuid4()
+        token = create_jwt_token(jeweller_id, "jeweller_owner")
         job_id = uuid4()
 
         response = client.post(
             "/settlements/draft",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "job_id": str(job_id),
                 "gold_rate_paise_per_g": 60000,
@@ -142,10 +160,15 @@ class TestSettlementDraft:
 
     def test_draft_settlement_integer_only(self):
         """Verify all numeric fields are integers (no floats)."""
+        from app.routers.auth import create_jwt_token
+        
+        jeweller_id = uuid4()
+        token = create_jwt_token(jeweller_id, "jeweller_owner")
         job_id = uuid4()
 
         response = client.post(
             "/settlements/draft",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "job_id": str(job_id),
                 "gold_rate_paise_per_g": 60000,
@@ -177,10 +200,15 @@ class TestSettlementDraft:
 
     def test_draft_settlement_status_draft(self):
         """Verify newly drafted settlement has DRAFT status."""
+        from app.routers.auth import create_jwt_token
+        
+        jeweller_id = uuid4()
+        token = create_jwt_token(jeweller_id, "jeweller_owner")
         job_id = uuid4()
 
         response = client.post(
             "/settlements/draft",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "job_id": str(job_id),
                 "gold_rate_paise_per_g": 60000,
@@ -197,11 +225,16 @@ class TestSettlementAttest:
 
     def test_attest_settlement_first_party(self):
         """First party (e.g., JEWELLER) can attest."""
+        from app.routers.auth import create_jwt_token
+        
+        jeweller_id = uuid4()
+        token = create_jwt_token(jeweller_id, "jeweller_owner")
         job_id = uuid4()
 
         # Draft settlement
         draft_response = client.post(
             "/settlements/draft",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "job_id": str(job_id),
                 "gold_rate_paise_per_g": 60000,
@@ -212,6 +245,7 @@ class TestSettlementAttest:
         # Attest from jeweller
         attest_response = client.post(
             f"/settlements/{settlement_id}/attest",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "settlement_option": "KARIGAR_RETURNS_METAL",
                 "attesting_party": "JEWELLER",
@@ -226,11 +260,16 @@ class TestSettlementAttest:
 
     def test_attest_settlement_both_parties_locked(self):
         """When both parties attest, settlement becomes LOCKED."""
+        from app.routers.auth import create_jwt_token
+        
+        jeweller_id = uuid4()
+        token = create_jwt_token(jeweller_id, "jeweller_owner")
         job_id = uuid4()
 
         # Draft settlement
         draft_response = client.post(
             "/settlements/draft",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "job_id": str(job_id),
                 "gold_rate_paise_per_g": 60000,
@@ -241,6 +280,7 @@ class TestSettlementAttest:
         # Attest from jeweller
         client.post(
             f"/settlements/{settlement_id}/attest",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "settlement_option": "KARIGAR_RETURNS_METAL",
                 "attesting_party": "JEWELLER",
@@ -250,6 +290,7 @@ class TestSettlementAttest:
         # Attest from karigar
         attest_response = client.post(
             f"/settlements/{settlement_id}/attest",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "settlement_option": "KARIGAR_RETURNS_METAL",
                 "attesting_party": "KARIGAR",
@@ -263,11 +304,16 @@ class TestSettlementAttest:
 
     def test_attest_settlement_duplicate_party_fails(self):
         """Same party cannot attest twice."""
+        from app.routers.auth import create_jwt_token
+        
+        jeweller_id = uuid4()
+        token = create_jwt_token(jeweller_id, "jeweller_owner")
         job_id = uuid4()
 
         # Draft settlement
         draft_response = client.post(
             "/settlements/draft",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "job_id": str(job_id),
                 "gold_rate_paise_per_g": 60000,
@@ -278,6 +324,7 @@ class TestSettlementAttest:
         # Attest from jeweller
         client.post(
             f"/settlements/{settlement_id}/attest",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "settlement_option": "KARIGAR_RETURNS_METAL",
                 "attesting_party": "JEWELLER",
@@ -287,6 +334,7 @@ class TestSettlementAttest:
         # Try to attest again from jeweller
         attest_response = client.post(
             f"/settlements/{settlement_id}/attest",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "settlement_option": "DEDUCT_AT_RATE",
                 "attesting_party": "JEWELLER",
@@ -297,10 +345,15 @@ class TestSettlementAttest:
 
     def test_attest_nonexistent_settlement_fails(self):
         """Attesting nonexistent settlement returns 404."""
+        from app.routers.auth import create_jwt_token
+        
+        jeweller_id = uuid4()
+        token = create_jwt_token(jeweller_id, "jeweller_owner")
         fake_id = uuid4()
 
         attest_response = client.post(
             f"/settlements/{fake_id}/attest",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "settlement_option": "KARIGAR_RETURNS_METAL",
                 "attesting_party": "JEWELLER",
@@ -311,11 +364,16 @@ class TestSettlementAttest:
 
     def test_attest_settlement_option_validation(self):
         """Invalid settlement options are rejected."""
+        from app.routers.auth import create_jwt_token
+        
+        jeweller_id = uuid4()
+        token = create_jwt_token(jeweller_id, "jeweller_owner")
         job_id = uuid4()
 
         # Draft settlement
         draft_response = client.post(
             "/settlements/draft",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "job_id": str(job_id),
                 "gold_rate_paise_per_g": 60000,
@@ -326,6 +384,7 @@ class TestSettlementAttest:
         # Try invalid option
         attest_response = client.post(
             f"/settlements/{settlement_id}/attest",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "settlement_option": "INVALID_OPTION",
                 "attesting_party": "JEWELLER",
@@ -355,17 +414,22 @@ class TestGoldenTest:
         - Excess: 275 mg
         - Band: BORDERLINE
         """
+        from app.routers.auth import create_jwt_token
+        
+        jeweller_id = uuid4()
+        token = create_jwt_token(jeweller_id, "jeweller_owner")
         job_id = uuid4()
 
         response = client.post(
             "/settlements/draft",
+            headers={"Authorization": f"Bearer {token}"},
             json={
                 "job_id": str(job_id),
                 "gold_rate_paise_per_g": 60000,
             },
         )
 
-        assert response.status_code == 201
+        assert response.status_code == 201, f"Expected 201, got {response.status_code}: {response.text}"
         data = response.json()
 
         # Golden numbers that must match exactly

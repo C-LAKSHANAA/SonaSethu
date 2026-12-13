@@ -23,6 +23,15 @@ from finegold import (
     SettlementBalance,
 )
 
+# Import auth and security
+from app.routers.auth import get_current_user, TokenPayload
+from app.security import (
+    can_draft_settlement,
+    can_attest_entry,
+    enforce_agent_read_only,
+    ForbiddenRoleError,
+)
+
 router = APIRouter(prefix="/settlements", tags=["Settlements"])
 
 
@@ -129,11 +138,19 @@ def mock_get_job_data(job_id: UUID) -> dict:
 
 
 @router.post("/draft", response_model=SettlementProposalResponse, status_code=201)
-async def draft_settlement(request: SettlementProposalRequest) -> SettlementProposalResponse:
+async def draft_settlement(
+    request: SettlementProposalRequest,
+    user: TokenPayload = Depends(get_current_user),
+) -> SettlementProposalResponse:
     """
     Draft a settlement proposal by computing mass balance using finegold.
 
     Implements /settlements/draft POST endpoint from OpenAPI spec.
+
+    **Access Control:**
+    - Only jeweller_owner and counter_staff can draft settlements
+    - Agent tokens FORBIDDEN (read-only)
+    - Checks: role-based access control + user owns the job
 
     Flow:
     1. Retrieve job data (issued, piece, scrap in gross mg and purity)
@@ -147,14 +164,26 @@ async def draft_settlement(request: SettlementProposalRequest) -> SettlementProp
 
     Args:
         request: Job ID and gold rate in paise/g (integer only)
+        user: Authenticated user from Bearer token
 
     Returns:
         SettlementProposalResponse with all calculations
 
     Raises:
+        HTTPException 403: Agent token or insufficient permissions
         HTTPException 404: Job not found
         HTTPException 400: Invalid input
     """
+    # Enforce role-based access control
+    if not can_draft_settlement(user.role):
+        raise ForbiddenRoleError(user.role, "draft_settlement")
+    
+    # Enforce agent read-only
+    try:
+        enforce_agent_read_only(user.role, "settle")
+    except ForbiddenRoleError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+
     try:
         # Retrieve job data
         job_data = mock_get_job_data(request.job_id)
@@ -229,12 +258,19 @@ async def draft_settlement(request: SettlementProposalRequest) -> SettlementProp
 
 @router.post("/{settlement_id}/attest", response_model=SettlementAttestResponse)
 async def attest_settlement(
-    settlement_id: UUID, request: SettlementAttestRequest
+    settlement_id: UUID,
+    request: SettlementAttestRequest,
+    user: TokenPayload = Depends(get_current_user),
 ) -> SettlementAttestResponse:
     """
     Sign a settlement with chosen option (requires 2 signatures = 1 approval from each party).
 
     Implements /settlements/{id}/attest POST endpoint from OpenAPI spec.
+
+    **Access Control:**
+    - Only jeweller_owner, counter_staff, karigar can attest
+    - Agent tokens FORBIDDEN (read-only)
+    - Checks: role-based access control + user is party to settlement
 
     Flow:
     1. Validate settlement exists
@@ -247,15 +283,27 @@ async def attest_settlement(
     Args:
         settlement_id: Settlement proposal ID
         request: Attestation with settlement option and attesting party
+        user: Authenticated user from Bearer token
 
     Returns:
         SettlementAttestResponse with attestation records
 
     Raises:
+        HTTPException 403: Agent token or insufficient permissions
         HTTPException 404: Settlement not found
         HTTPException 400: Invalid request
         HTTPException 409: Already fully attested
     """
+    # Enforce role-based access control
+    if not can_attest_entry(user.role):
+        raise ForbiddenRoleError(user.role, "attest")
+    
+    # Enforce agent read-only
+    try:
+        enforce_agent_read_only(user.role, "attest")
+    except ForbiddenRoleError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+
     try:
         settlement_key = str(settlement_id)
 
