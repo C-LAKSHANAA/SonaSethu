@@ -17,11 +17,13 @@ def test_sql_is_deterministic_and_transactional(data):
     assert a.startswith("-- SonaSetu seed") and "BEGIN;" in a and a.rstrip().endswith("COMMIT;")
 
 
-def test_sql_contains_reference_data_and_j1042(data):
+def test_sql_contains_base_rows_only(data):
     s = to_sql(data)
-    for table in ("parties", "relationships", "scales", "scale_checks", "jobs", "milestones"):
+    for table in ("parties", "relationships", "scales"):
         assert f"INSERT INTO {table} " in s, table
-    assert "'J-1042'" in s
+    for table in ("scale_checks", "jobs", "milestones"):  # created through the API, never twice
+        assert f"INSERT INTO {table} " not in s, table
+    assert "'+919000000003'" in s  # Manjunath can log in
 
 
 def test_sql_leaves_ledger_tables_to_the_api_or_finegold(data):
@@ -54,7 +56,7 @@ def test_plan_order_and_human_gate(data):
 def test_both_sides_capture_and_sign_every_issue(data):
     plan = build_plan(data)
     for j in data["jobs"]:
-        if j["job_status"] == "OPEN":
+        if j["status"] == "OPEN":
             continue
         ref = j["job_ref"]
         caps = [c for c in plan if c.path == "/captures" and c.key.startswith(f"{ref}:issue:capture")]
@@ -79,8 +81,10 @@ def test_execute_resolves_ids_from_responses(data):
     # a capture for the second side of J-1042 reused the entry id created by the first
     issue = [c for c in t.calls if c["key"].startswith("J-1042:issue:capture")]
     assert len(issue) >= 2
-    assert issue[0]["body"].get("entry_id") is None  # first reading opens the entry
-    assert {c["body"]["entry_id"] for c in issue[1:]} == {t.ids["J-1042:issue:capture:r1:jeweller"]}
+    # the entry is opened once, and both sides' readings go to that same entry
+    assert {c["body"]["entry_id"] for c in issue} == {t.ids["J-1042:issue:open"]}
+    assert {c["actor"] for c in issue} == {next(p["id"] for p in data["parties"] if p["phone_number"] == "+919000000002"),
+                                         next(p["id"] for p in data["parties"] if p["phone_number"] == "+919000000003")}
     # no helper fields leak into real request bodies
     assert all("job_ref_hint" not in c["body"] for c in t.calls)
 
@@ -91,3 +95,28 @@ def test_execute_stops_on_first_failure_and_reports_it(data):
     results = execute(plan, t)
     assert results["failed"] == 1 and results["ok"] == 5
     assert plan[5].key in results["error"]
+
+
+def test_open_job_is_only_created(data):
+    plan = build_plan(data)
+    assert [c.key for c in plan if c.key.startswith("J-1043:")] == ["J-1043:job:create"]
+
+
+def test_mismatch_round_reuses_the_entry_and_is_followed_by_a_reweigh(data):
+    plan = build_plan(data)
+    for j in data["jobs"]:
+        rounds = j["issue"]["capture_rounds"]
+        if len(rounds) < 2:
+            continue
+        ref = j["job_ref"]
+        opens = [c for c in plan if c.key == f"{ref}:issue:open"]
+        caps = [c for c in plan if c.key.startswith(f"{ref}:issue:capture")]
+        assert len(opens) == 1 and len(caps) == 2 * len(rounds)
+        assert rounds[0]["jeweller_value_mg"] != rounds[0]["karigar_value_mg"]
+        assert rounds[-1]["jeweller_value_mg"] == rounds[-1]["karigar_value_mg"]
+
+
+def test_karigar_side_never_sends_the_jeweller_scale(data):
+    for c in build_plan(data):
+        if c.path == "/captures":
+            assert ("scale_id" in c.body) == (c.side == "jeweller"), c.key

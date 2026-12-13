@@ -3,11 +3,12 @@
 Deterministic demo data for SonaSetu: 3 jewellers, 6 karigars, 40 jobs, and the golden job J-1042.
 
 ```bash
-pip install -r seed/requirements-dev.txt     # pytest + hypothesis, for the tests only
+pip install -r seed/requirements-dev.txt     # pytest, hypothesis, pyyaml (tests only)
 python -m seed.generate                       # writes seed/out/seed.json and seed/out/seed.sql
-python -m pytest seed                         # 36 tests (1 skipped until packages/finegold exists)
-python -m seed.load_via_api --dry-run         # prints the ~1,080 API calls it would make
-LEDGER_BASE_URL=http://localhost:8000 SEED_DEV_CODE=... AGENT_TOKEN=... python -m seed.load_via_api
+PYTHONPATH=packages python -m pytest seed     # 70 tests; the J-1042 fine-gold check needs packages/finegold
+python -m seed.load_via_api --dry-run         # prints the ~1,170 API calls it would make
+psql "$DATABASE_URL" -f seed/out/seed.sql     # parties, relationships, scales
+SEED_DEV_CODE=... AGENT_TOKEN=... python -m seed.load_via_api --base-url http://localhost:8000 --gaps-closed G01,...,G11
 ```
 
 Options: `--seed N` changes the numbers (never the structure), `--as-of YYYY-MM-DD` moves every date
@@ -34,17 +35,19 @@ is computed only by `packages/finegold` (person A). A test checks them through f
 
 - Integers only for `_mg`, `_ppt`, `_bp`, `_paise` (a test walks every field).
 - No fine-gold or settlement arithmetic here; the seed stores what people weigh and agree.
-- `seed.sql` holds reference data only (parties, relationships, scales, checks, jobs, milestones). Ledger history goes
-  through the API with `load_via_api`, so blind capture, both signatures, settlement rules and row-level security apply.
+- `seed.sql` holds only the rows the API has no endpoint for (parties, relationships, scales), with
+  `contracts/schema.sql` column names. Everything else goes through the API with `load_via_api`, so nothing is loaded
+  twice and blind capture, both signatures, settlement rules and row-level security apply.
+- `seed.json` uses schema column names (`phone_number`, `design_category`, `status`, `milestone_name`, ...).
 - The loader uses the agent token only to draft milestones; every signature, confirmation and payment is made by the
   human party's own login. Use it against dev only: it needs a dev-only login code.
 - Phones, GSTINs, HUIDs and gold rates are fake.
 
-## Assumptions to confirm (A)
+## Waiting on A
 
-1. Table and column names in `seed/sql.py` `TABLES` (until `contracts/schema.sql`).
-2. Request bodies and returned id fields in `seed/load_via_api.py` (until `contracts/openapi.yaml`).
-3. A dev-only login (`SEED_DEV_CODE` accepted by `/auth/verify` when `ENV=dev`) so the loader can act as each person.
-4. Milestone `status` values `DONE` / `PENDING` and the `hours` field (capacity radar input).
+`seed/contract_gaps.py` lists what `contracts/` does not have yet (G01–G21), and
+`docs/contract-requests/D-001.md` asks A for it. `seed/tests/test_contract_conformance.py` reads `contracts/` as data
+and fails if the seed uses any name that is neither in the contract nor in that list, or if a listed gap has
+quietly been closed. The live loader refuses to run until the gaps it needs are passed in `--gaps-closed`.
 
 `shop_prior.json` values are team estimates until the field interviews.

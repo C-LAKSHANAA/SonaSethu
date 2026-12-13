@@ -1,19 +1,23 @@
-"""seed.json -> seed.sql (reference data only).
+"""seed.json -> seed.sql: the rows the API cannot create (parties, relationships, scales).
 
-Ledger history (entries, captures, attestations, settlements, payments, lots, assays, disputes)
-is NOT written as SQL: those rows carry hashes from packages/finegold (person A) and must pass the
-ledger's own rules. Create them with `python -m seed.load_via_api`, which also exercises
-Do-Kaanta and row-level security.
+Columns follow contracts/schema.sql (person A); seed/tests/test_contract_conformance.py checks it.
+Everything else (scale checks, jobs, entries, captures, attestations, milestones, settlements,
+payments, lots, assays, disputes) is created through the API by `python -m seed.load_via_api`, so
+nothing is loaded twice and every ledger row passes Do-Kaanta, both signatures and row-level security.
 
-ASSUMED table and column names, pending contracts/schema.sql from person A. When it lands, only
-TABLES below should need to change.
+Fields with no column yet (capacity_hours_per_week, staff -> jeweller, helper -> karigar, gstin) stay
+in seed.json; seed/contract_gaps.py lists them and docs/contract-requests/D-001.md asks A for them.
 """
 from __future__ import annotations
 
 import json
-from typing import Any, Callable
+from typing import Any
 
 Row = dict[str, Any]
+
+PARTY_COLUMNS = ("id", "role", "phone_number", "name", "language_code", "created_at", "updated_at")
+RELATIONSHIP_COLUMNS = ("id", "jeweller_id", "karigar_id", "created_at")
+SCALE_COLUMNS = ("id", "jeweller_id", "label", "resolution_mg", "last_verified_on", "created_at")
 
 
 def sql_literal(v: Any) -> str:
@@ -32,53 +36,31 @@ def sql_literal(v: Any) -> str:
     raise TypeError(f"cannot write {type(v).__name__} to SQL")
 
 
-def _parties(d: Row) -> list[Row]:
-    cols = ("id", "role", "name", "phone", "language", "jeweller_id", "karigar_id", "gstin", "capacity_hours_per_week")
-    # owners first so that staff and helpers can reference them
-    order = {"jeweller_owner": 0, "karigar": 1, "refiner": 2, "customer": 3, "counter_staff": 4, "karigar_helper": 5}
-    return [{c: p.get(c) for c in cols} for p in sorted(d["parties"], key=lambda p: (order[p["role"]], p["id"]))]
-
-
-def _jobs(d: Row) -> list[Row]:
-    return [{
-        "id": j["id"], "job_ref": j["job_ref"], "jeweller_id": j["jeweller_id"], "karigar_id": j["karigar_id"],
-        "customer_id": j["customer_id"], "design": j["design"], "category": j["category"], "technique": j["technique"],
-        "occasion_date": j["occasion_date"], "due_date": j["due_date"], "job_status": j["job_status"],
-        "allowed_wastage_bp": j["terms"]["allowed_wastage_bp"], "labour_rate_paise_per_g": j["terms"]["labour_rate_paise_per_g"],
-    } for j in d["jobs"]]
-
-
-def _milestones(d: Row) -> list[Row]:
-    return [{"id": m["id"], "job_id": j["id"], "seq": m["seq"], "name": m["name"], "hours": m["hours"],
-             "planned_date": m["planned_date"], "status": m["status"], "done_at": m["done_at"]}
-            for j in d["jobs"] for m in j["milestones"]]
-
-
-TABLES: list[tuple[str, Callable[[Row], list[Row]]]] = [
-    ("parties", _parties),
-    ("relationships", lambda d: [{k: r[k] for k in ("id", "jeweller_id", "karigar_id", "since_date")} for r in d["relationships"]]),
-    ("scales", lambda d: [{k: s[k] for k in ("id", "jeweller_id", "name", "resolution_mg", "last_verified_on")} for s in d["scales"]]),
-    ("scale_checks", lambda d: [{k: c[k] for k in ("id", "scale_id", "reference_mg", "reading_mg", "checked_at")} for c in d["scale_checks"]]),
-    ("jobs", _jobs),
-    ("milestones", _milestones),
-]
+def rows(d: Row) -> list[tuple[str, list[Row]]]:
+    """(table, rows) in insert order: parties before anything that references them."""
+    order = {"jeweller_owner": 0, "counter_staff": 1, "karigar": 2, "karigar_helper": 3, "refiner": 4, "customer": 5}
+    parties = sorted(d["parties"], key=lambda p: (order[p["role"]], p["id"]))
+    return [
+        ("parties", [{c: p[c] for c in PARTY_COLUMNS} for p in parties]),
+        ("relationships", [{c: r[c] for c in RELATIONSHIP_COLUMNS} for r in d["relationships"]]),
+        ("scales", [{c: s[c] for c in SCALE_COLUMNS} for s in d["scales"]]),
+    ]
 
 
 def to_sql(d: Row) -> str:
     out = [
         f"-- SonaSetu seed (generator {d['meta']['generator']} v{d['meta']['version']}, seed {d['meta']['seed']}, as of {d['meta']['as_of']})",
-        "-- Reference data only. Ledger history is created through the API: python -m seed.load_via_api",
-        "-- Table and column names are ASSUMED until contracts/schema.sql (person A) exists.",
+        "-- Rows the API cannot create: parties, relationships, scales. Columns follow contracts/schema.sql.",
+        "-- Everything else is created through the API: python -m seed.load_via_api",
         "-- Demo data: phones, GSTINs, HUIDs and gold rates are fake.",
         "BEGIN;",
     ]
-    for table, rows_of in TABLES:
-        rows = rows_of(d)
-        if not rows:
+    for table, rs in rows(d):
+        if not rs:
             continue
-        cols = list(rows[0].keys())
-        out.append(f"\n-- {table}: {len(rows)} rows")
-        for r in rows:
+        cols = list(rs[0].keys())
+        out.append(f"\n-- {table}: {len(rs)} rows")
+        for r in rs:
             out.append(f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({', '.join(sql_literal(r[c]) for c in cols)});")
     out.append("\nCOMMIT;")
     return "\n".join(out) + "\n"

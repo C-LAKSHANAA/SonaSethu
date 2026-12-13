@@ -97,10 +97,10 @@ def test_keys_are_snake_case(data):
 def test_enums(data):
     for p in data["parties"]:
         assert p["role"] in ENUMS["role"]
-        if p.get("language"):
-            assert p["language"] in ENUMS["language"]
+        if p.get("language_code"):
+            assert p["language_code"] in ENUMS["language"]
     for j in data["jobs"]:
-        assert j["job_status"] in ENUMS["job_status"]
+        assert j["status"] in ENUMS["job_status"]
         for r in j["issue"]["capture_rounds"]:
             assert r["jeweller_source"] in ENUMS["capture_source"] and r["karigar_source"] in ENUMS["capture_source"]
         s = j["settlement"]
@@ -148,8 +148,8 @@ def test_golden_j1042_inputs_exact(data):
     assert j["return"]["scrap_purity_ppt"] == GOLDEN["scrap_purity_ppt"]
     assert j["return"]["pending_recoverable_mg"] == 0
     assert j["terms"]["allowed_wastage_bp"] == GOLDEN["allowed_wastage_bp"]
-    assert j["category"] == "necklace" and j["technique"] == "handmade"
-    assert j["job_status"] == "SETTLING"
+    assert j["design_category"] == "necklace" and j["technique"] == "handmade"
+    assert j["status"] == "SETTLING"
     assert j["settlement"]["settlement_status"] == "PROPOSED" and j["settlement"]["signatures"] == []
 
 
@@ -192,7 +192,7 @@ def weekly_demand(data, karigar_id, week_start):
         for m in j["milestones"]:
             d = date.fromisoformat(m["planned_date"])
             if m["status"] != "DONE" and week_start <= d < end:
-                hours += m["hours"]
+                hours += m["estimated_minutes"] // 60
                 jewellers.add(j["jeweller_id"])
     return hours, jewellers
 
@@ -222,7 +222,7 @@ def test_multi_jeweller_karigar_is_overloaded_in_a_coming_week(data):
 
 
 def test_status_mix_covers_every_screen(data):
-    c = Counter(j["job_status"] for j in data["jobs"])
+    c = Counter(j["status"] for j in data["jobs"])
     assert c["CLOSED"] >= 20  # history for FairLoss and Sona Patra
     for s in ("OPEN", "ISSUED", "IN_PROGRESS", "RETURNED", "SETTLING"):
         assert c[s] >= 1, s
@@ -230,10 +230,10 @@ def test_status_mix_covers_every_screen(data):
 
 def test_categories_spread_and_in_prior(data):
     prior = load_prior()
-    cats = Counter(j["category"] for j in data["jobs"])
+    cats = Counter(j["design_category"] for j in data["jobs"])
     assert len(cats) >= 5
     for j in data["jobs"]:
-        assert lookup(prior, j["category"], j["technique"], j["issue"]["gross_mg"], j["issue"]["purity_ppt"]) is not None
+        assert lookup(prior, j["design_category"], j["technique"], j["issue"]["gross_mg"], j["issue"]["purity_ppt"]) is not None
 
 
 def test_losses_are_realistic_and_never_on_the_allowance_edge(data):
@@ -242,7 +242,7 @@ def test_losses_are_realistic_and_never_on_the_allowance_edge(data):
         if not j["return"]:
             continue
         g = j["_generator"]
-        row = lookup(prior, j["category"], j["technique"], j["issue"]["gross_mg"], j["issue"]["purity_ppt"])
+        row = lookup(prior, j["design_category"], j["technique"], j["issue"]["gross_mg"], j["issue"]["purity_ppt"])
         assert row["mean_bp"] - 3 * row["sd_bp"] <= g["target_loss_bp"] <= row["mean_bp"] + 4 * row["sd_bp"], j["job_ref"]
         if j["job_ref"] != "J-1042":
             # keeps "is there an excess?" unambiguous whatever rounding finegold applies
@@ -264,7 +264,7 @@ def test_upward_drift_pair_exists_for_cusum(data):
     """Three or more consecutive closed jobs for one karigar-jeweller pair with rising loss."""
     pairs = defaultdict(list)
     for j in data["jobs"]:
-        if j["job_status"] == "CLOSED":
+        if j["status"] == "CLOSED":
             pairs[(j["jeweller_id"], j["karigar_id"])].append(j)
     found = False
     for jobs in pairs.values():
@@ -282,10 +282,10 @@ def test_capture_rounds_include_mismatches_then_matches(data):
     for j in data["jobs"]:
         rounds = j["issue"]["capture_rounds"]
         if not rounds:
-            assert j["job_status"] == "OPEN", j["job_ref"]  # nothing weighed yet
+            assert j["status"] == "OPEN", j["job_ref"]  # nothing weighed yet
             continue
         last = rounds[-1]
-        if j["job_status"] != "OPEN":
+        if j["status"] != "OPEN":
             assert last["jeweller_value_mg"] == last["karigar_value_mg"] == j["issue"]["gross_mg"]
         for r in rounds[:-1]:
             assert r["jeweller_value_mg"] != r["karigar_value_mg"]
@@ -293,7 +293,7 @@ def test_capture_rounds_include_mismatches_then_matches(data):
 
 def test_closed_jobs_are_signed_by_both_and_paid(data):
     for j in data["jobs"]:
-        if j["job_status"] != "CLOSED":
+        if j["status"] != "CLOSED":
             continue
         s = j["settlement"]
         assert s["settlement_status"] == "CLOSED"
@@ -321,18 +321,18 @@ def test_lots_and_a_dispute_exist(data):
 
 
 def test_demo_logins_match_the_web_fixtures(data):
-    phones = {p["phone"]: (p["role"], p["name"]) for p in data["parties"] if p.get("phone")}
+    phones = {p["phone_number"]: (p["role"], p["name"]) for p in data["parties"] if p.get("phone_number")}
     assert phones["+919000000001"][0] == "jeweller_owner"
     assert phones["+919000000002"][0] == "counter_staff"
     assert phones["+919000000003"] == ("karigar", "Manjunath K.")
-    assert len(phones) == len([p for p in data["parties"] if p.get("phone")])  # unique
+    assert len(phones) == len([p for p in data["parties"] if p.get("phone_number")])  # unique
 
 
 def test_no_personal_or_secret_looking_data(data):
     text = to_json(data)
     for p in data["parties"]:
-        if p.get("phone"):
-            assert p["phone"].startswith("+91900000"), "demo phones only"
+        if p.get("phone_number"):
+            assert p["phone_number"].startswith("+91900000"), "demo phones only"
         if p.get("gstin"):
             assert p["gstin"].endswith("DEMO") or "DEMO" in p.get("gstin_note", "")
     assert "password" not in text.lower() and "secret" not in text.lower()

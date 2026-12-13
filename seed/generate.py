@@ -498,13 +498,44 @@ class _Gen:
                                 "assay_ref": f"AR-{self.rng.randint(1000, 9999)}", "assayed_at": ts(created + timedelta(days=7), 15, 0)}
             self.lots.append(lot)
 
-    def result(self) -> dict[str, Any]:
+    def contract_names(self) -> None:
+        """Rename to contracts/schema.sql column names and add the timestamps it requires.
+        Fields with no column yet stay under their own names; seed/contract_gaps.py lists them."""
+        onboarded = ts(self.as_of - timedelta(days=2100), 10, 0)
+        staff_of = {p["jeweller_id"]: p["id"] for p in self.parties if p["role"] == "counter_staff"}
+        for p in self.parties:
+            p["phone_number"] = p.pop("phone")
+            p["language_code"] = p.pop("language")
+            p["created_at"] = p["updated_at"] = onboarded
+        for r in self.relationships:
+            r["created_at"] = ts(date.fromisoformat(r.pop("since_date")), 10, 0)
+        for s in self.scales:
+            s["label"] = s.pop("name")
+            s["created_at"] = onboarded
+        scale_owner = {s["id"]: s["jeweller_id"] for s in self.scales}
+        for c in self.scale_checks:
+            c["check_weight_mg"] = c.pop("reference_mg")
+            c["checked_by"] = staff_of[scale_owner[c["scale_id"]]]
         for j in self.jobs:
+            j["design_description"] = j.pop("design")
+            j["design_category"] = j.pop("category")
+            j["status"] = j.pop("job_status")
+            j["created_at"] = j["issue"]["captured_at"] or ts(self.as_of - timedelta(days=1), 11, 0)
+            j["updated_at"] = j["created_at"]
             for m in j["milestones"]:
                 m.pop("days", None)
+                m["milestone_name"] = m.pop("name")
+                m["estimated_minutes"] = m.pop("hours") * 60
+                # done_at is 18:00 IST, so the UTC date is the same calendar day
+                m["actual_date"] = m["done_at"][:10] if m["done_at"] else None
+                m["created_at"] = j["created_at"]
+                m["updated_at"] = m["done_at"] or j["created_at"]
+
+    def result(self) -> dict[str, Any]:
+        self.contract_names()
         jobs = sorted(self.jobs, key=lambda j: j["job_ref"])
         return {
-            "meta": {"generator": "seed.generate", "version": 1, "seed": self.seed, "as_of": self.as_of.isoformat(),
+            "meta": {"generator": "seed.generate", "version": 2, "seed": self.seed, "as_of": self.as_of.isoformat(),
                      "golden_job_ref": GOLDEN_REF,
                      "note": "Demo data. Phones, GSTINs, HUIDs and gold rates are fake. Fine gold is computed by "
                              "packages/finegold, never stored here. Load ledger history with python -m seed.load_via_api."},
