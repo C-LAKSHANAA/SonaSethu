@@ -1,0 +1,20 @@
+{
+  "_note": "Fictional demo parties for local development only. Phone numbers are in the reserved 9100000000x range. Replace with the ledger's party lookup (proposal P-6).",
+  "parties": [
+    {"party_id": "00000000-0000-4000-8000-000000000001", "role": "jeweller_owner", "name": "Ravi Jewellers", "language": "en-IN"},
+    {"party_id": "00000000-0000-4000-8000-000000000002", "role": "jeweller_owner", "name": "Lakshmi Gold House", "language": "kn-IN"},
+    {"party_id": "00000000-0000-4000-8000-000000000003", "role": "jeweller_owner", "name": "Shree Ornaments", "language": "hi-IN"},
+    {"party_id": "00000000-0000-4000-8000-000000000101", "role": "karigar", "name": "Manjunath", "language": "kn-IN"},
+    {"party_id": "00000000-0000-4000-8000-000000000102", "role": "karigar", "name": "Rakesh", "language": "hi-IN"},
+    {"party_id": "00000000-0000-4000-8000-000000000201", "role": "karigar_helper", "name": "Suresh (helper)", "language": "kn-IN",
+     "karigar_id": "00000000-0000-4000-8000-000000000101"}
+  ],
+  "channel_ids": {
+    "whatsapp:919100000001": "00000000-0000-4000-8000-000000000001",
+    "whatsapp:919100000002": "00000000-0000-4000-8000-000000000002",
+    "whatsapp:919100000003": "00000000-0000-4000-8000-000000000003",
+    "whatsapp:919100000101": "00000000-0000-4000-8000-000000000101",
+    "whatsapp:919100000102": "00000000-0000-4000-8000-000000000102",
+    "whatsapp:919100000201": "00000000-0000-4000-8000-000000000201"
+  }
+}

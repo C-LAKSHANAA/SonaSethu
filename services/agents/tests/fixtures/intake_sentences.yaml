@@ -1,0 +1,86 @@
+# Labelled Intake test set (Person B draft; Person D and the team will add real
+# field sentences). Each case: text, lang (expected language), intent, and the
+# expected job_ref / weight_mg / purity_ppt / milestone_name (null = must be absent),
+# plus clarify: whether the bot must ask a question instead of proceeding.
+# Written before tuning; failures are reported, not hidden.
+
+# ---------------- English, typed
+- {text: "J-1042 95.200 gram 22 carat", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 95200, purity_ppt: 916, clarify: false}
+- {text: "J-1042 returned 95.2 g", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 95200, purity_ppt: null, clarify: false}
+- {text: "job 1042 weight 100 grams 22k", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 100000, purity_ppt: 916, clarify: false}
+- {text: "J1043 scrap 1500 mg", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1043, weight_mg: 1500, purity_ppt: null, clarify: false}
+- {text: "J-1044: 12.345g at 18 karat", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1044, weight_mg: 12345, purity_ppt: 750, clarify: false}
+- {text: "J-1050 8 gm 91.6 touch", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1050, weight_mg: 8000, purity_ppt: 916, clarify: false}
+- {text: "J-1042 1,00,000 mg", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 100000, purity_ppt: null, clarify: false}
+- {text: "100 grams", lang: en-IN, intent: WEIGHT_READING, job_ref: null, weight_mg: 100000, purity_ppt: null, clarify: true}
+- {text: "J-1042 95.2345 gram", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: null, purity_ppt: null, clarify: true}
+- {text: "J-1042 2 tola", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: null, purity_ppt: null, clarify: true}
+- {text: "J-1042 95 gram and 96 gram", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: null, purity_ppt: null, clarify: true}
+- {text: "How much do I have with each jeweller?", lang: en-IN, intent: ASK_BALANCE, job_ref: null, weight_mg: null, purity_ppt: null, clarify: false}
+- {text: "who owes me money", lang: en-IN, intent: ASK_DUES, job_ref: null, weight_mg: null, purity_ppt: null, clarify: false}
+- {text: "J-1042 casting done", lang: en-IN, intent: MILESTONE_UPDATE, job_ref: J-1042, milestone_name: casting, clarify: false}
+- {text: "polishing completed for J-1043", lang: en-IN, intent: MILESTONE_UPDATE, job_ref: J-1043, milestone_name: polishing, clarify: false}
+- {text: "my number is different for J-1042", lang: en-IN, intent: RAISE_DISPUTE, job_ref: J-1042, weight_mg: null, clarify: false}
+- {text: "yes", lang: en-IN, intent: CONFIRM_YES, clarify: false}
+- {text: "No", lang: en-IN, intent: CONFIRM_NO, clarify: false}
+- {text: "what is the weather today", lang: en-IN, intent: OTHER, clarify: false}
+
+# ---------------- English, spoken (voice transcripts, noisy)
+- {text: "j 1042 ninety five point two gram", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 95200, purity_ppt: null, clarify: false}
+- {text: "job ten forty two one hundred grams twenty two carat", lang: en-IN, intent: WEIGHT_READING, job_ref: null, weight_mg: null, purity_ppt: 916, clarify: true}
+- {text: "J 1042 ninety five point two zero zero grams", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 95200, purity_ppt: null, clarify: false}
+- {text: "J-1044 twelve point three four five grams eighteen carat", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1044, weight_mg: 12345, purity_ppt: 750, clarify: false}
+- {text: "J-1043 one point five grams scrap", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1043, weight_mg: 1500, purity_ppt: null, clarify: false}
+- {text: "uh J-1042 the weight is two two grams", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: null, purity_ppt: null, clarify: true}
+- {text: "J-1050 one hundred twenty two grams", lang: en-IN, intent: WEIGHT_READING, job_ref: J-1050, weight_mg: 122000, purity_ppt: null, clarify: false}
+
+# ---------------- Hindi, romanized / Hinglish
+- {text: "J-1042 sau gram baais carat", lang: hi-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 100000, purity_ppt: 916, clarify: false}
+- {text: "J-1042 pachanve point do gram", lang: hi-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 95200, purity_ppt: null, clarify: false}
+- {text: "J-1043 dedh gram scrap hai", lang: hi-IN, intent: WEIGHT_READING, job_ref: J-1043, weight_mg: 1500, purity_ppt: null, clarify: false}
+- {text: "J-1044 saade baarah gram", lang: hi-IN, intent: WEIGHT_READING, job_ref: J-1044, weight_mg: 12500, purity_ppt: null, clarify: false}
+- {text: "J-1050 dhai gram aathra carat", lang: hi-IN, intent: WEIGHT_READING, job_ref: J-1050, weight_mg: 2500, purity_ppt: null, clarify: true}
+- {text: "J-1042 ek sau do gram", lang: hi-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 102000, purity_ppt: null, clarify: false}
+- {text: "J-1042 ka wajan 95.200 gram hai", lang: hi-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 95200, purity_ppt: null, clarify: false}
+- {text: "J-1043 ki dhalai ho gayi", lang: hi-IN, intent: MILESTONE_UPDATE, job_ref: J-1043, milestone_name: casting, clarify: false}
+- {text: "J-1043 casting ho gaya", lang: hi-IN, intent: MILESTONE_UPDATE, job_ref: J-1043, milestone_name: casting, clarify: false}
+- {text: "J-1044 polish pura ho gaya", lang: hi-IN, intent: MILESTONE_UPDATE, job_ref: J-1044, milestone_name: polishing, clarify: false}
+- {text: "casting ho gaya", lang: hi-IN, intent: MILESTONE_UPDATE, job_ref: null, milestone_name: casting, clarify: true}
+- {text: "mera hisaab batao", lang: hi-IN, intent: ASK_BALANCE, clarify: false}
+- {text: "kitna sona mere paas hai", lang: hi-IN, intent: ASK_BALANCE, clarify: false}
+- {text: "mera baaki paisa kitna hai", lang: hi-IN, intent: ASK_DUES, clarify: false}
+- {text: "majoori kab milegi", lang: hi-IN, intent: ASK_DUES, clarify: false}
+- {text: "haan", lang: hi-IN, intent: CONFIRM_YES, clarify: false}
+- {text: "nahi", lang: hi-IN, intent: CONFIRM_NO, clarify: false}
+- {text: "theek hai", lang: hi-IN, intent: CONFIRM_YES, clarify: false}
+- {text: "J-1042 mera number alag hai", lang: hi-IN, intent: RAISE_DISPUTE, job_ref: J-1042, clarify: false}
+- {text: "J-1042 do teen gram", lang: hi-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: null, clarify: true}
+
+# ---------------- Hindi, Devanagari
+- {text: "J-1042 सौ ग्राम बाईस कैरेट", lang: hi-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 100000, purity_ppt: 916, clarify: false}
+- {text: "J-1042 पचानवे दशमलव दो ग्राम", lang: hi-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 95200, purity_ppt: null, clarify: false}
+- {text: "J-१०४२ ९५.२०० ग्राम", lang: hi-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 95200, purity_ppt: null, clarify: false}
+- {text: "J-1043 ढलाई हो गया", lang: hi-IN, intent: MILESTONE_UPDATE, job_ref: J-1043, milestone_name: casting, clarify: false}
+- {text: "मेरा बाकी पैसा कितना है", lang: hi-IN, intent: ASK_DUES, clarify: false}
+- {text: "हाँ", lang: hi-IN, intent: CONFIRM_YES, clarify: false}
+- {text: "नहीं", lang: hi-IN, intent: CONFIRM_NO, clarify: false}
+
+# ---------------- Kannada, romanized / Kanglish
+- {text: "J-1042 nooru gram ippattu eradu carat", lang: kn-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 100000, purity_ppt: 916, clarify: false}
+- {text: "J-1042 tombattaidu point eradu gram", lang: kn-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 95200, purity_ppt: null, clarify: false}
+- {text: "J-1043 ondu vare gram scrap", lang: kn-IN, intent: WEIGHT_READING, job_ref: J-1043, weight_mg: 1500, purity_ppt: null, clarify: false}
+- {text: "J-1044 hanneradu gram", lang: kn-IN, intent: WEIGHT_READING, job_ref: J-1044, weight_mg: 12000, purity_ppt: null, clarify: false}
+- {text: "J-1050 eradu nooru gram", lang: kn-IN, intent: WEIGHT_READING, job_ref: J-1050, weight_mg: 200000, purity_ppt: null, clarify: false}
+- {text: "J-1043 casting aagide", lang: kn-IN, intent: MILESTONE_UPDATE, job_ref: J-1043, milestone_name: casting, clarify: false}
+- {text: "J-1044 polish mugitu", lang: kn-IN, intent: MILESTONE_UPDATE, job_ref: J-1044, milestone_name: polishing, clarify: false}
+- {text: "nanna khate eshtu ide", lang: kn-IN, intent: ASK_BALANCE, clarify: false}
+- {text: "baaki duddu eshtu", lang: kn-IN, intent: ASK_DUES, clarify: false}
+- {text: "howdu", lang: kn-IN, intent: CONFIRM_YES, clarify: false}
+- {text: "illa", lang: kn-IN, intent: CONFIRM_NO, clarify: false}
+
+# ---------------- Kannada script
+- {text: "J-1042 ೯೫.೨೦೦ ಗ್ರಾಂ", lang: kn-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 95200, purity_ppt: null, clarify: false}
+- {text: "J-1042 ನೂರು ಗ್ರಾಂ 22 ಕ್ಯಾರೆಟ್", lang: kn-IN, intent: WEIGHT_READING, job_ref: J-1042, weight_mg: 100000, purity_ppt: 916, clarify: false}
+- {text: "ನನ್ನ ಬಾಕಿ ಹಣ ಎಷ್ಟು", lang: kn-IN, intent: ASK_DUES, clarify: false}
+- {text: "ಹೌದು", lang: kn-IN, intent: CONFIRM_YES, clarify: false}
+- {text: "ಇಲ್ಲ", lang: kn-IN, intent: CONFIRM_NO, clarify: false}

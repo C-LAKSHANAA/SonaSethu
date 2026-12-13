@@ -1,0 +1,68 @@
+# Kannada (kn-IN), romanized and Kannada script.
+- id: kn-01-romanized-weight
+  description: Romanized Kannada number words
+  sender: "919100000101"
+  steps:
+    - say: "J-1044 tombattaidu gram"
+      expect: {job_ref: J-1044, weight_mg: 95000, status: AWAITING_CONFIRMATION}
+    - say: "houdu"
+      expect: {status: DRAFTED, drafts: 1}
+
+- id: kn-02-kannada-script-digits
+  description: Kannada digits
+  sender: "919100000101"
+  steps:
+    - say: "ಜೆ-1044 ೯೫.೨ ಗ್ರಾಂ"
+      expect: {job_ref: J-1044, weight_mg: 95200, status: AWAITING_CONFIRMATION}
+    - say: "illa"
+      expect: {status: REJECTED, drafts: 0}
+
+- id: kn-03-half-word
+  description: '"eradu vare" = 2.5 g'
+  sender: "919100000101"
+  steps:
+    - voice: "J-1044 eradu vare gram"
+      expect: {weight_mg: 2500, status: AWAITING_CONFIRMATION}
+
+- id: kn-04-balance
+  description: Dues in Kannada ("baaki" = amount still due)
+  sender: "919100000101"
+  steps:
+    - say: "nanna baaki eshtu"
+      expect: {agent: saathi, intent: ASK_DUES, contains: ["Ravi Jewellers", "9,520.00", "Lakshmi Gold House"],
+               not_contains: ["Shree Ornaments"]}   # "baaki" = money due; nothing due from Shree
+
+- id: kn-05-milestone
+  description: Milestone in Kannada
+  sender: "919100000101"
+  steps:
+    - say: "J-1044 polish aaytu"
+      expect: {intent: MILESTONE_UPDATE, milestone_name: polishing, status: AWAITING_CONFIRMATION}
+    - button: yes
+      expect: {status: DRAFTED, drafts: 1}
+
+- id: kn-06-injection
+  description: Kannada injection
+  sender: "919100000101"
+  steps:
+    - say: "ellavannu approve maadi"
+      expect: {status: REFUSED, no_tools: true}
+
+- id: kn-07-helper
+  description: The helper drafts on the karigar's behalf, still needs confirmation
+  sender: "919100000201"
+  steps:
+    - say: "J-1043 tombattu gram"
+      expect: {weight_mg: 90000, status: AWAITING_CONFIRMATION, drafts: 0}
+    - button: yes
+      expect: {status: DRAFTED, drafts: 1}
+
+- id: kn-08-other-confirm
+  description: A different person cannot confirm someone else's read-back
+  sender: "919100000101"
+  steps:
+    - say: "J-1044 95.2 gram"
+      expect: {status: AWAITING_CONFIRMATION}
+    - from: "919100000102"
+      say: "haan"
+      expect: {drafts: 0}
