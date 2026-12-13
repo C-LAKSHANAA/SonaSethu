@@ -34,3 +34,13 @@
 - Done and tested: tests/e2e: J-1042 settlement end to end, role boundaries, blind capture, dispute pack, voice milestone via B's simulator (pytest over HTTP), plus 4 Playwright journeys (settlement, Do-Kaanta, water test, customer link); one PASS / FAIL / KNOWN / FIXED / PENDING report; PENDING read from the ledger's live /openapi.json. e2e.yml runs on every PR to main and nightly. Verified here: the harness against a local stand-in of A's ledger (6 pass, 6 real failures, 12 pending, correctly classified) and the browser journeys against a fixtures build (4 pass); live mode and the CI workflow run first on GitHub.
 - Next: Task 7, non-code deliverables (field interviews, glossary, prior table, translations, demo script, slides, video).
 - Blocked on: A for D-005 (one login can sign for both sides; any jeweller can sign any settlement; the money rule; contract status names), plus the endpoints listed as PENDING.
+
+## Task 7: Non-code deliverables
+- Done:
+  - Field-interview kit in docs/field/: six reconstructed questions plus the plan's three, a Hindi version, a consent script, a notes template, and a calibration sheet that maps answers onto seed/shop_prior.json.
+  - Trade glossary in docs/glossary.md (English, Hindi, Kannada; regional terms marked to confirm).
+  - Language review in docs/language-review/: a 153-line sheet of B's messages and D's PDF labels, with automatic placeholder and number checks (no errors found; 18 Hindi and 23 Kannada lines missing) and D's Hindi drafts for the 18.
+  - Six-minute demo script, judge-question drill, and the backup demo video (2:03, recorded from the real app, with the scripts to re-record it).
+  - D-006 for C, the demo data's benchmark range.
+- Still needs people: the two field interviews; native-speaker review of the Hindi and Kannada (then hand to B); updating shop_prior.json from the interviews; pitch slides (skipped for now, on request); rehearsing the demo three times (plan IC5).
+- Blocked on: nothing from code; the D-004 and D-005 fixes from A before a live (non-fixtures) demo.

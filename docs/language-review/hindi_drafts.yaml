@@ -1,0 +1,21 @@
+# D's Hindi DRAFTS for B's messages that have no Hindi yet. Not reviewed: a native speaker rewrites
+# freely, then B copies the agreed text into packages/prompts/sonasetu_prompts/messages/hi-IN.yaml.
+# Placeholders in {braces} must stay exactly as they are; make_sheet.py checks this.
+help_jeweller: "नमस्ते {name}। मैं ये कर सकता हूँ: आपके खुले काम और उनकी डेडलाइन का जोखिम दिखाना, सेटलमेंट समझाना, घटत को तय दायरे से मिलाना, किसी कारीगर की व्यस्तता बताना, और रीडिंग का ड्राफ़्ट बनाना। हस्ताक्षर हमेशा ऐप में ही होते हैं।"
+image_received: "फ़ोटो के लिए धन्यवाद। तराज़ू की फ़ोटो ऐप की कैप्चर स्क्रीन में पढ़ी जाती है; कृपया दिखी हुई रीडिंग लिखकर भी भेजें, जैसे: J-1042 95.200 ग्राम।"
+clarify_weight_range: "यह वज़न अलग लग रहा है। कृपया जाँचकर ग्राम में फिर से भेजें।"
+clarify_purity: "शुद्धता समझ नहीं आई। कृपया कैरेट (22 कैरेट) या टंच (91.6) बताएँ।"
+clarify_purity_multiple: "मैंने एक से ज़्यादा शुद्धता सुनी। कृपया एक ही भेजें।"
+clarify_milestone_done: "क्या इस काम का {milestone} स्टेप पूरा हो गया? कृपया ऐसे बताएँ: J-1042 ढलाई हो गई।"
+settlement_explain: "{job_ref} का हिसाब (शुद्ध सोना):\nदिया {issued_g} ग्राम। लौटाया गहना {piece_g} ग्राम। लौटाई छीलन {scrap_g} ग्राम।\nअसली घटत {loss_g} ग्राम ({loss_pct}%)। तय घटत {allowed_g} ग्राम ({allowed_pct}%)।\n{excess_line}\nसोने का भाव: ₹{rate_rs} प्रति ग्राम ({rate_source})।\nआप दोनों ये तरीके चुन सकते हैं: कारीगर धातु लौटाए, तय भाव से काटें, रिफ़ाइनर की जाँच तक रोकें, या अगले काम में जोड़ें। जब तक दोनों हस्ताक्षर न करें, कुछ फ़ाइनल नहीं है।"
+settlement_excess: "तय घटत से ज़्यादा घटत: {excess_g} ग्राम।"
+settlement_within: "घटत तय दायरे के अंदर है; कारीगर की बचत: {margin_g} ग्राम।"
+settlement_not_ready: "{job_ref} का हिसाब अभी तैयार नहीं है ({code})।"
+benchmark_explain: "{job_ref} की घटत की जाँच: {band_label}। इस तरह के काम में सामान्य दायरा {low_pct}% से {high_pct}% है; इस काम की घटत {actual_pct}% है। {n_comparables} मिलते-जुलते कामों से तुलना की गई।"
+benchmark_reason: "- {reason}"
+benchmark_pattern: "कई कामों में एक जैसा रुझान दिखा, इसलिए इसे साथ बैठकर देखना ज़रूरी है। यह नंबरों की बात है, किसी व्यक्ति की नहीं।"
+benchmark_next_steps: "सुझाए गए अगले कदम: साथ में फिर से तौलें, बचा हुआ सोना तौलें, छीलन की जाँच रिफ़ाइनर से कराएँ।"
+dispute_received: "दर्ज किया: {job_ref} के लिए आपका नंबर अलग है। पंच नंबरों को मिलाता है, लोगों को नहीं। विवाद औपचारिक रूप से खोलने के लिए मेरा खाता में काम पर 'मेरा नंबर अलग है' दबाएँ; फिर दोनों पक्षों को एक जैसा साक्ष्य पैक मिलेगा।"
+dispute_pack_sent: "{job_ref} का निष्पक्ष साक्ष्य पैक यह रहा।"
+refuse_forbidden: "इसके लिए ऐप में आपका अपना हस्ताक्षर चाहिए। मैं यह आपकी जगह नहीं कर सकता।"
+agent_not_for_role: "आपकी भूमिका के लिए यह काम ऐप में होता है।"
