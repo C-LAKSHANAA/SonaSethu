@@ -1,0 +1,11 @@
+[project]
+name = "sonasetu-agents"
+version = "0.1.0"
+description = "SonaSetu agents and channels service (WhatsApp, Telegram, speech, Lyzr agents)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "../../packages/prompts"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
