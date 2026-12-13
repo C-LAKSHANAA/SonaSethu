@@ -25,6 +25,7 @@ from datetime import datetime, timedelta
 import jwt
 import secrets
 import re
+import os
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -32,7 +33,7 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
 # Configuration
 # ============================================================================
 
-SECRET_KEY = "dev-secret-key-change-in-prod"  # Read from env in production
+SECRET_KEY = os.environ.get("JWT_SECRET", "dev-secret-key-change-in-prod")  # WARNING: Change in production!
 ALGORITHM = "HS256"
 OTP_EXPIRY_MINUTES = 10
 TOKEN_EXPIRY_HOURS = 24
