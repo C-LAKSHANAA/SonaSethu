@@ -1,3 +1,6 @@
 pytest>=8
 hypothesis>=6.100
 pyyaml>=6
+# D's router tests (services/ledger/app/analytics/tests/test_router_analytics.py)
+fastapi>=0.109
+httpx<0.28

@@ -14,3 +14,8 @@
 - Done and tested: benchmark_loss (shrinkage k=5, empirical from 20, CUSUM pattern; golden J-1042 = BORDERLINE), forecast_risk (seeded Monte Carlo from own history), capacity_signal, trust_profile (dual-signed only, mutual). 66 tests incl. Hypothesis and an openapi response check.
 - Next: Task 3, routers (analytics.py, documents.py) against A's repository interface.
 - Blocked on: A for G22 (risk level) and G23 (comparable weight) in D-001; both are additive and the functions work without them.
+
+## Task 3: Routers (analytics part)
+- Done and tested: services/ledger/app/routers/analytics.py: GET /analytics/benchmark, /analytics/risk, /analytics/capacity/{karigar_id}, /profiles/{party_id}, with access rules from A's security.py, contract error bodies, and loss bp only through finegold. 21 router tests with a fake repository, run under Python 3.11 with the team's FastAPI 0.109 and pydantic 2.5 pins. Also fixed a seed test that did not compile on Python 3.11.
+- Next: Task 4, documents (PDF renderers) together with routers/documents.py and POST /profiles/share.
+- Blocked on: A for D-002 (repository methods and fields, 2 lines in main.py to include the router). Flagged an RLS precedence issue and a counter-staff access gap to A.

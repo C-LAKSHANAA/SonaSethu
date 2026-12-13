@@ -29,12 +29,25 @@ Each result has `to_dict(...)` giving the response body in `contracts/openapi.ya
   AMBER above 0.30, RED above 0.60. Drivers have no hours or percentages, because jewellers see them too.
 - **Profiles** count dual-signed events only. They are mutual, and there is no single score.
 
+## Router
+
+`services/ledger/app/routers/analytics.py` serves these endpoints, each with the same rules:
+- `GET /analytics/benchmark?job_id=`: the job's jeweller and karigar see the same evidence.
+- `GET /analytics/risk?job_id=`: same access as the benchmark.
+- `GET /analytics/capacity/{karigar_id}`: the karigar sees the percentage; a jeweller who works with him sees
+  the level only.
+- `GET /profiles/{party_id}`: own profile only.
+
+Data comes through A's repository (see `docs/contract-requests/D-002.md`), and loss basis points come only from
+finegold. Until A wires the repository, the router answers `503 REPOSITORY_NOT_WIRED`.
+
 ## Tests
 
 ```bash
 pip install -r seed/requirements-dev.txt
+$env:PYTHONPATH="packages"   # PowerShell; finegold for the golden checks
 python -m pytest services/ledger/app/analytics
 ```
 
-The 66 tests include Hypothesis properties (band monotone in loss, more load or less time never lowers risk,
+The 87 tests (66 for the functions, 21 for the router) include Hypothesis properties (band monotone in loss, more load or less time never lowers risk,
 unsigned events never change a profile) and a contract test against `contracts/openapi.yaml`.

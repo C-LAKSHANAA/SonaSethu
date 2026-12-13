@@ -136,7 +136,8 @@ def _gaps_for(call, kind):
 
 def test_every_loader_call_matches_openapi_or_names_its_gap(plan):
     for call in plan:
-        target = f"{call.method} {re.sub(r'\$\{[^}]+\}', '{id}', call.path)}"
+        path = re.sub(r"\$\{[^}]+\}", "{id}", call.path)
+        target = f"{call.method} {path}"
         for g in call.gaps:  # a gap is only tagged where it applies
             gap = BY_ID[g]
             assert gap.kind != "column", (call.key, g)
