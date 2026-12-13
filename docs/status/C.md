@@ -1,0 +1,46 @@
+# C status (Frontend and Experience)
+
+## Task 1: shell and login
+- Done and tested: Next.js 14 shell in apps/web; phone + 6-digit code login (fixtures until mock exists); role-aware nav + route guard; en/hi/kn switcher; WeightDisplay, PurityChip, StatusBadge, SignatureButton, EvidenceThumbnail. 122 unit tests, typecheck, lint, build green; 360 px browser smoke passes (login, Kannada, karigar blocked from /jobs/new, no horizontal overflow).
+- Next: Task 2, Do-Kaanta counter capture (blind), job form, check-weight screen.
+- Blocked on: A for contracts/openapi.yaml + mock (to swap provisional types for the generated client); A to confirm /auth/verify response shape and token storage; D for native review of hi/kn strings.
+
+## Task 2: Do-Kaanta counter capture (jeweller side)
+- Done and tested: job list, create job (terms in bp/paise), blind capture (photo evidence + typed gross, purity, stones, scale) with "scale not checked today" warning; waiting state polls the entry; mismatch shows only the difference + re-weigh (earlier rounds kept); match shows ledger's agreed values + two-step sign; locked; daily check-weight screen. Blind filter strips any counterparty value from API responses before React sees it. 202 unit/component tests; 360 px browser run of the whole flow on fixtures (incl. J-1042 fine 91.600 g from ledger values).
+- Next: Task 3, Mera Khata (karigar view).
+- Blocked on: A for the capture/evidence/scales/karigars/entry-view shapes (all ASSUMED in apps/web/src/lib/api/ledger.ts; additive contract request posted). Until then the screens run on fixtures.
+
+## Task 3: Mera Khata (karigar view)
+- Done and tested: /khata lists every jeweller (no client filtering) with metal and money balance in direction words, jobs with tap-open history, "waiting for you" list (own reading, sign entry, confirm milestone, settlement link), PDF export from /me/export; karigar side of Do-Kaanta (no scale picker, own wording) reusing the blind flow; /approvals for karigars. Fixed: query cache now cleared on sign-in/out (shared shop phone; stale job almost started a second entry). 231 tests; 360 px two-sided browser run (counter issues -> karigar mismatches, re-weighs, signs -> counter signs -> balance 91.600 g fine), export is a real PDF.
+- Next: Task 4, settlement page with Sankey.
+- Blocked on: A for /me/account shape + balance sign convention; jeweller-side pending-approvals list endpoint; D for the real export PDF (placeholder in fixtures).
+
+## Task 4: Settlement page
+- Done and tested: one SettlementView for both sides (/settlements/{id}, /khata/settlements/{id}): Sankey of fine gold (d3-sankey, layout only; numbers from ledger), allowed vs actual loss, wastage margin, labour and effective earnings, gold rate with source/time, FairLoss band + range + reasons + comparables (D's endpoint), four option cards, two-step sign (second side can only sign the chosen option or dispute), dispute raise, UPI request (shop) with QR + deep link only when upi://pay, INR and amount == ledger amount_paise, karigar confirms receipt. "Prepare settlement" on returned jobs. Golden J-1042 reproduced exactly in screen tests and in a 360 px browser run (both sides, through to closed). 266 tests.
+- Next: Task 5, Paani Pariksha water test (client-side).
+- Blocked on: A for GET /settlements/{id}, attest body {option}, payment/dispute shapes; D for benchmark response shape. Note: fixtures now seed J-1042 as returned + settling; issue demo is J-1043.
+
+## Task 5: Paani Pariksha water test
+- Done and tested: lib/waterTest/physics (water density 15-35 °C, density = W/D x rho_w, rel. uncertainty, mixture-formula karat with Au/Ag/Cu, drop flag at > 2x combined uncertainty; matches the design doc's table and its 0.2% / 1.8% precision figures). 4-step wizard (setup with solid-piece confirm, resolution, temperature, issue/return; weigh in air; tare; in water; result with error band, karat range, NOT_GOLD/IMPLAUSIBLE/LOW_PRECISION messages, comparison with issue reading). Save sends integers only as WATER_TEST evidence. Works with the network off. 305 tests; 360 px browser run (J-1042 22K no drop, ~21K flagged and saved; J-1043 issue then return; brass offline in Kannada).
+- Next: Task 6, Muhurat capacity radar.
+- Blocked on: A for issue_density on the job (integer g/cm3 x 1000) and WATER_TEST evidence kind. D: real silver/brass/gold sample readings to validate.
+
+## Task 6: Muhurat and capacity radar
+- Done and tested: karigar /load (weekly load vs capacity across all his jewellers, stacked by jeweller, exact table, each open job's risk with expected finish, due date and reasons; shows him exactly what jewellers see). Jeweller /karigars (coarse signal per karigar only; risk for his own open jobs only) and the signal next to the karigar picker on New job. Separate parsers per side: the jeweller one keeps only level + busy_until even if the API over-shares (fixture over-shares on purpose; browser run confirms no other jeweller's name or job appears). Risk colours per D: amber > 0.30, red > 0.60. 324 tests; 360 px browser run both sides + Hindi.
+- Next: Task 7, public pages (customer status, refiner lot, verify, Sona Patra).
+- Blocked on: D for capacity and risk response shapes (and that driver sentences never name other jewellers).
+
+## Task 7: Public pages + Sona Patra
+- Done and tested: (public) layout with noindex + no-referrer. /track/{token} customer status (milestones, expected date, HUID; parser drops all gold/money/karigar fields), /lot/{token} refiner (lot weight, jeweller, date only; assay with two-step confirm; recovered <= lot weight), /verify/{entry_id} (VERIFIED only if chain ok + both signed + LOCKED; big red alert with break position; https-only anchor link), /credential/{token} (VALID only if signature ok and not expired). /passport Sona Patra for karigar (menu) and owner (from Karigars), opt-in time-limited share with QR. Malformed tokens never reach the API. 352 tests; 360 px browser run of every page with no login, plus share -> open credential.
+- Next: Task 8, PWA and offline (cache Mera Khata, queue captures, install prompt).
+- Blocked on: A for public lot/credential endpoints and verify response; D: receipt PDF QR should point to /verify/{entry_id}, credential QR to /credential/{token}.
+
+## Task 8: PWA and offline
+- Done and tested: manifest + icons; hand-written service worker (precaches page shells and their static chunks, never touches the ledger API, never stores secret-link pages, offline fallback page); per-person offline copy of Mera Khata (re-parsed on read, wiped at logout); offline capture queue (per person, in order, stable client_request_id, network failure stops and keeps, server refusal set aside with Remove, auto-send on reconnect, banner with Send now, warning before logout with unsent readings); opt-in "keep me logged in on this phone"; install prompt. 366 tests; browser: queued reading auto-sent on reconnect, khata from saved copy after full reload offline, water test offline after reload, cache contains no API or secret-link entries, logout leaves nothing personal.
+- Next: Task 9, quality pass (empty/loading/error states, accessibility, low-end phone, Playwright smoke tests with D).
+- Blocked on: A to accept client_request_id (idempotency) and captured_offline_at on POST /captures; team decision on "keep me logged in" and token lifetime.
+
+## Task 9: Quality
+- Done and tested: shared Loading with spinner and "still working" after 3 s; ErrorBox distinguishes network / no access / data the app did not understand / server message / unexpected; friendly 404 and crash screen; empty states. Playwright suite in apps/web/e2e (15 specs): axe WCAG 2.1 A/AA on every screen in en/hi/kn at 360 px with zero violations, tap targets >= 40 px, keyboard-only login; Do-Kaanta both sides; golden J-1042 settlement through UPI; water test; capacity privacy; public pages; offline queue and saved khata; emulated low-end phone (CPU x6 + slow 3G: first login 5.0 s, login to khata 1.4 s, repeat 0.9 s with 0 bytes). Fixed: a risk reason exposed the karigar's exact load % to jewellers. 373 unit/component tests.
+- Next: real-device test on a low-end Android phone; swap fixtures for the generated client when A's contract PR lands.
+- Blocked on: A (contract additions listed in earlier entries); D to wire `npm run e2e` into CI (see apps/web/e2e/README.md) and to keep risk reasons shown to jewellers coarse (no hours or %).
