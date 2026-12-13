@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "status": "DRAFT_TEAM_ESTIMATE",
+  "note": "Expected loss ranges per design type, technique, weight band and karat. Team estimates for the prototype only: confirm in the field interviews, then jeweller and karigar sign the table at onboarding so it is a shared rule, not one side's claim. expected_low_bp = mean_bp - sd_bp, expected_high_bp = mean_bp + sd_bp. Lookup picks the most specific matching row; '*' matches anything.",
+  "weight_bands": [
+    { "band": "0-10g", "min_mg": 0, "max_mg": 10000 },
+    { "band": "10-30g", "min_mg": 10000, "max_mg": 30000 },
+    { "band": "30-60g", "min_mg": 30000, "max_mg": 60000 },
+    { "band": "60-120g", "min_mg": 60000, "max_mg": 120000 },
+    { "band": "120g+", "min_mg": 120000, "max_mg": null }
+  ],
+  "rows": [
+    { "category": "necklace", "technique": "handmade", "weight_band": "60-120g", "karat": "22K", "mean_bp": 250, "sd_bp": 60, "expected_low_bp": 190, "expected_high_bp": 310, "source": "team estimate; golden J-1042 row" },
+    { "category": "necklace", "technique": "handmade", "weight_band": "*", "karat": "*", "mean_bp": 260, "sd_bp": 60, "expected_low_bp": 200, "expected_high_bp": 320, "source": "team estimate" },
+    { "category": "necklace", "technique": "cast", "weight_band": "*", "karat": "*", "mean_bp": 200, "sd_bp": 50, "expected_low_bp": 150, "expected_high_bp": 250, "source": "team estimate" },
+    { "category": "chain", "technique": "handmade", "weight_band": "*", "karat": "*", "mean_bp": 320, "sd_bp": 70, "expected_low_bp": 250, "expected_high_bp": 390, "source": "team estimate" },
+    { "category": "chain", "technique": "machine", "weight_band": "*", "karat": "*", "mean_bp": 120, "sd_bp": 40, "expected_low_bp": 80, "expected_high_bp": 160, "source": "team estimate" },
+    { "category": "bangle", "technique": "handmade", "weight_band": "*", "karat": "*", "mean_bp": 220, "sd_bp": 50, "expected_low_bp": 170, "expected_high_bp": 270, "source": "team estimate" },
+    { "category": "bangle", "technique": "cast", "weight_band": "*", "karat": "*", "mean_bp": 180, "sd_bp": 45, "expected_low_bp": 135, "expected_high_bp": 225, "source": "team estimate" },
+    { "category": "ring", "technique": "cast", "weight_band": "*", "karat": "*", "mean_bp": 200, "sd_bp": 50, "expected_low_bp": 150, "expected_high_bp": 250, "source": "team estimate" },
+    { "category": "ring", "technique": "handmade", "weight_band": "*", "karat": "*", "mean_bp": 260, "sd_bp": 60, "expected_low_bp": 200, "expected_high_bp": 320, "source": "team estimate" },
+    { "category": "earrings", "technique": "handmade", "weight_band": "*", "karat": "*", "mean_bp": 300, "sd_bp": 70, "expected_low_bp": 230, "expected_high_bp": 370, "source": "team estimate; small fine work loses a higher share" },
+    { "category": "pendant", "technique": "cast", "weight_band": "*", "karat": "*", "mean_bp": 210, "sd_bp": 55, "expected_low_bp": 155, "expected_high_bp": 265, "source": "team estimate" }
+  ]
+}
