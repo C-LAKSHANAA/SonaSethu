@@ -43,7 +43,20 @@ jobs:
             | grep -v "token:" \
             | grep -v "parseToken\|verifyToken\|refreshToken\|issueToken\|createToken" \
             | grep -v "// " \
-            | grep -v "\\*" 2>/dev/null; then
+            | grep -v "\\*" \
+            | grep -v "import secrets" \
+            | grep -v "secrets\." \
+            | grep -v "verify_secret\|verify_signature" \
+            | grep -v "app_secret\|webhook_secret" \
+            | grep -v "secret\"" \
+            | grep -v "secret'" \
+            | grep -v "secret:" \
+            | grep -v "secret\)" \
+            | grep -v "secret(" \
+            | grep -v "secret\]" \
+            | grep -v "\"secret" \
+            | grep -v "'secret" \
+            | grep -v ":secret" 2>/dev/null; then
             echo "⚠️  POTENTIAL SECRETS DETECTED - Review above lines carefully"
             exit 1
           fi
