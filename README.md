@@ -2,6 +2,9 @@
 
 A shared gold job-work ledger for jewellers and karigars (artisan goldsmiths), built with agentic AI.
 
+[![CI/CD Status](https://github.com/C-LAKSHANAA/SonaSetu/actions/workflows/ci.yml/badge.svg)](https://github.com/C-LAKSHANAA/SonaSetu/actions/workflows/ci.yml)
+[![CD Status](https://github.com/C-LAKSHANAA/SonaSetu/actions/workflows/cd.yml/badge.svg)](https://github.com/C-LAKSHANAA/SonaSetu/actions/workflows/cd.yml)
+
 ## Quick Start
 
 ### Local Development
@@ -109,12 +112,28 @@ make test-e2e
 make mock
 ```
 
-## Documentation
+## CI/CD
 
-- **Project Design Document**: `docs/sonasetu-design.pdf`
-- **Implementation Plan**: `docs/sonasetu-implementation.pdf`
-- **Demo Script**: `docs/demo.md`
-- **Trade Glossary**: `docs/trade-glossary.md`
+The project has automated CI/CD pipelines:
+
+- **CI Pipeline** (`.github/workflows/ci.yml`):
+  - Runs on every push and PR
+  - Security scanning, unit tests, type checking, contract validation
+  - See [CI/CD Guide](.github/CI_CD_GUIDE.md) for details
+
+- **CD Pipeline** (`.github/workflows/cd.yml`):
+  - Deploys to staging on main branch push
+  - Deploys to production on version tags (e.g., `git tag v1.0.0`)
+  - Includes monitoring and health checks
+
+**Important:** Every commit must pass the golden test (J-1042) for settlement calculations.
+
+```bash
+# Run locally before pushing
+pytest packages/finegold/tests/test_core.py::TestValidateSettlement::test_j1042_golden_test -v
+```
+
+For full CI/CD documentation, see [CI/CD Guide](.github/CI_CD_GUIDE.md).
 
 ## API Documentation
 
