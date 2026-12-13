@@ -190,7 +190,7 @@ jobs:
           python -m build
       
       - name: Upload finegold artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: finegold-dist
           path: packages/finegold/dist/
@@ -207,7 +207,7 @@ jobs:
           echo "✅ All checks passed" >> build-report.md
       
       - name: Upload build report
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: build-report
           path: build-report.md
@@ -243,7 +243,7 @@ jobs:
           echo "**Ready for deployment to staging/production**" >> deployment-checklist.md
       
       - name: Upload deployment checklist
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: deployment-checklist
           path: deployment-checklist.md
@@ -272,7 +272,7 @@ jobs:
           echo "**Action:** Review workflow logs at ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" >> failure-report.md
       
       - name: Upload failure report
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: failure-report
           path: failure-report.md
