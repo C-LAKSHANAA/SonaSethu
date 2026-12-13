@@ -235,3 +235,79 @@ CREATE INDEX idx_settlements_job ON settlements(job_id);
 CREATE INDEX idx_disputes_job ON disputes(job_id);
 CREATE INDEX idx_agent_runs_agent ON agent_runs(agent_name);
 CREATE INDEX idx_conversations_party ON conversations(party_id);
+
+-- ============================================================================
+-- Row-Level Security (RLS) Policies
+-- ============================================================================
+-- Enable RLS on sensitive tables as second layer after application-level
+-- access control. These policies are enforced at the database level.
+
+ALTER TABLE ledger_entries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE jobs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE settlements ENABLE ROW LEVEL SECURITY;
+ALTER TABLE captures ENABLE ROW LEVEL SECURITY;
+ALTER TABLE attestations ENABLE ROW LEVEL SECURITY;
+
+-- Policy: Jeweller sees only their own ledger entries
+CREATE POLICY jeweller_read_own_entries ON ledger_entries
+    FOR SELECT
+    USING (
+        CURRENT_USER_ROLE() = 'jeweller_owner' OR CURRENT_USER_ROLE() = 'counter_staff'
+        AND jeweller_id = CURRENT_USER_ID()
+    );
+
+-- Policy: Karigar sees all his entries across all jewellers
+CREATE POLICY karigar_read_own_entries ON ledger_entries
+    FOR SELECT
+    USING (
+        (CURRENT_USER_ROLE() = 'karigar' OR CURRENT_USER_ROLE() = 'karigar_helper')
+        AND karigar_id = CURRENT_USER_ID()
+    );
+
+-- Policy: Agent can read all entries (read-only)
+CREATE POLICY agent_read_all_entries ON ledger_entries
+    FOR SELECT
+    USING (CURRENT_USER_ROLE() = 'agent');
+
+-- Policy: Jeweller sees only their own jobs
+CREATE POLICY jeweller_read_own_jobs ON jobs
+    FOR SELECT
+    USING (
+        (CURRENT_USER_ROLE() = 'jeweller_owner' OR CURRENT_USER_ROLE() = 'counter_staff')
+        AND jeweller_id = CURRENT_USER_ID()
+    );
+
+-- Policy: Karigar sees all his jobs across all jewellers
+CREATE POLICY karigar_read_own_jobs ON jobs
+    FOR SELECT
+    USING (
+        (CURRENT_USER_ROLE() = 'karigar' OR CURRENT_USER_ROLE() = 'karigar_helper')
+        AND karigar_id = CURRENT_USER_ID()
+    );
+
+-- Policy: Agent can read all jobs (read-only)
+CREATE POLICY agent_read_all_jobs ON jobs
+    FOR SELECT
+    USING (CURRENT_USER_ROLE() = 'agent');
+
+-- Policy: Only jeweller and karigar can read own settlements
+CREATE POLICY settlement_read_own ON settlements
+    FOR SELECT
+    USING (
+        (jeweller_id = CURRENT_USER_ID() OR karigar_id = CURRENT_USER_ID())
+        OR CURRENT_USER_ROLE() = 'agent'
+    );
+
+-- Policy: Captures readable by entry owner (jeweller/karigar)
+CREATE POLICY capture_read_own ON captures
+    FOR SELECT
+    USING (
+        party_id = CURRENT_USER_ID() OR CURRENT_USER_ROLE() = 'agent'
+    );
+
+-- Policy: Attestations readable by attesting party or agent
+CREATE POLICY attestation_read_own ON attestations
+    FOR SELECT
+    USING (
+        party_id = CURRENT_USER_ID() OR CURRENT_USER_ROLE() = 'agent'
+    );
