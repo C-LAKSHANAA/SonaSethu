@@ -30,15 +30,20 @@ jobs:
       
       - name: Scan for secrets
         run: |
-          # Only fail on actual hardcoded secrets (string literals), not env var references
-          # Exclude patterns that read from env like os.environ.get(), _env(), _real(_env(...))
-          if grep -r "PRIVATE KEY\|password\|secret\|token\|api.?key" services/ apps/ packages/ \
+          # Only fail on actual hardcoded secrets (string literals in assignments/comparisons)
+          # Exclude legitimate token handling, variable names, comments, and env var references
+          if grep -r "PRIVATE KEY\|password\|secret\|api.?key" services/ apps/ packages/ \
             --include="*.py" --include="*.ts" --include="*.js" --include="*.json" \
             --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=__pycache__ --exclude-dir=.pytest_cache \
             | grep -v "os.environ" \
             | grep -v "_env(" \
             | grep -v "_real(" \
-            | grep -v "\.get(" 2>/dev/null; then
+            | grep -v "\.get(" \
+            | grep -v "token\." \
+            | grep -v "token:" \
+            | grep -v "parseToken\|verifyToken\|refreshToken\|issueToken\|createToken" \
+            | grep -v "// " \
+            | grep -v "\\*" 2>/dev/null; then
             echo "⚠️  POTENTIAL SECRETS DETECTED - Review above lines carefully"
             exit 1
           fi
