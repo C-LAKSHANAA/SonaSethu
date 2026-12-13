@@ -4,3 +4,13 @@
 - Done and tested: `seed/` deterministic generator (3 jewellers, 6 karigars, 40 jobs, golden J-1042 exact; multi-jeweller karigar overloaded next week; drift pair; mismatches; lots; dispute), draft `shop_prior.json`, `seed.json` + `seed.sql` (reference data), API loader with dry run. 36 tests incl. Hypothesis over seeds; agent token only drafts.
 - Next: Task 2, analytics functions (benchmark_loss, forecast_risk, capacity_signal, trust_profile).
 - Blocked on: A for schema.sql column names, openapi request/response shapes, a dev-only login for the loader, and packages/finegold (golden fine check is skipped until then). Field interviews not yet booked.
+
+## Task 1b: Seed matched to A's contracts
+- Done and tested: seed.json uses schema.sql column names; seed.sql now writes only parties, relationships, scales (the rows with no API endpoint), so nothing is loaded twice; loader bodies follow openapi.yaml. 70 tests, including conformance tests that read contracts/ as data.
+- Next: Task 2, analytics functions.
+- Blocked on: A for contract additions G01–G21 (docs/contract-requests/D-001.md). The live loader refuses to run until they are merged; dry run works now.
+
+## Task 2: Analytics functions
+- Done and tested: benchmark_loss (shrinkage k=5, empirical from 20, CUSUM pattern; golden J-1042 = BORDERLINE), forecast_risk (seeded Monte Carlo from own history), capacity_signal, trust_profile (dual-signed only, mutual). 66 tests incl. Hypothesis and an openapi response check.
+- Next: Task 3, routers (analytics.py, documents.py) against A's repository interface.
+- Blocked on: A for G22 (risk level) and G23 (comparable weight) in D-001; both are additive and the functions work without them.
