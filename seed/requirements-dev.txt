@@ -4,3 +4,7 @@ pyyaml>=6
 # D's router tests (services/ledger/app/analytics/tests/test_router_analytics.py)
 fastapi>=0.109
 httpx<0.28
+# D's documents (services/ledger/app/documents); WeasyPrint also needs Pango and fonts from the OS
+weasyprint>=62
+qrcode>=7.4
+pypdf>=4

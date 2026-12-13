@@ -19,3 +19,8 @@
 - Done and tested: services/ledger/app/routers/analytics.py: GET /analytics/benchmark, /analytics/risk, /analytics/capacity/{karigar_id}, /profiles/{party_id}, with access rules from A's security.py, contract error bodies, and loss bp only through finegold. 21 router tests with a fake repository, run under Python 3.11 with the team's FastAPI 0.109 and pydantic 2.5 pins. Also fixed a seed test that did not compile on Python 3.11.
 - Next: Task 4, documents (PDF renderers) together with routers/documents.py and POST /profiles/share.
 - Blocked on: A for D-002 (repository methods and fields, 2 lines in main.py to include the router). Flagged an RLS precedence issue and a counter-staff access gap to A.
+
+## Task 4: Documents (+ documents router, Sona Patra sharing)
+- Done and tested: app/documents renderers (receipt, J-1042 statement, 3-copy GST challan, dispute pack with neutral summary, Sona Patra) in English with Hindi, ITC-04 CSV, signed share links; routers/documents.py (5 PDFs, ITC-04, share, public check). Byte-identical PDFs across processes; golden HTML for J-1042. 52 tests (PDF ones skip where WeasyPrint cannot load).
+- Next: Task 5, Docker Compose and CI (adds Pango and Noto fonts, and runs D's tests in CI).
+- Blocked on: A for D-003 (repository views, credentials table, 1 line in main.py) and G24–G27; a native speaker for the Hindi labels.

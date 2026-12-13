@@ -154,12 +154,16 @@ def test_golden_j1042_inputs_exact(data):
 
 
 def test_golden_fine_numbers_via_finegold_when_available(data):
-    """Fine gold is computed only in packages/finegold (person A). Skip until it exists."""
+    """Fine gold is computed only in packages/finegold (person A). Skip where it is not importable."""
     finegold = pytest.importorskip("finegold")
     j = job(data, "J-1042")
-    assert finegold.fine_mg(j["issue"]["gross_mg"], j["issue"]["purity_ppt"]) == 91600
-    assert finegold.fine_mg(j["return"]["piece_gross_mg"], j["return"]["piece_purity_ppt"]) == 87203
-    assert finegold.fine_mg(j["return"]["scrap_gross_mg"], j["return"]["scrap_purity_ppt"]) == 1374
+    fine = finegold.calculate_fine_gold
+    issued = fine(j["issue"]["gross_mg"], j["issue"]["purity_ppt"])
+    piece = fine(j["return"]["piece_gross_mg"], j["return"]["piece_purity_ppt"])
+    scrap = fine(j["return"]["scrap_gross_mg"], j["return"]["scrap_purity_ppt"])
+    assert (issued, piece, scrap) == (91600, 87203, 1374)
+    assert issued - piece - scrap == 3023
+    assert finegold.calculate_loss_bp(issued, piece + scrap) == 330
 
 
 def test_golden_shop_prior_row():

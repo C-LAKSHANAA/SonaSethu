@@ -6,7 +6,6 @@ same names and A's published rules (security.py on main), so this file also runs
 from __future__ import annotations
 
 import sys
-import types
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -21,43 +20,9 @@ pytest.importorskip("httpx")
 LEDGER = Path(__file__).resolve().parents[3]  # services/ledger
 if str(LEDGER) not in sys.path:
     sys.path.insert(0, str(LEDGER))
+from app.analytics.tests.standins import ensure_app_importable  # noqa: E402
 
-
-def _install_standins() -> None:
-    from pydantic import BaseModel
-
-    auth = types.ModuleType("app.routers.auth")
-
-    class TokenPayload(BaseModel):
-        party_id: UUID
-        role: str
-        exp: int = 0
-
-    async def get_current_user() -> TokenPayload:  # always overridden in these tests
-        raise RuntimeError("override get_current_user")
-
-    auth.TokenPayload, auth.get_current_user = TokenPayload, get_current_user
-    sec = types.ModuleType("app.security")
-    sec.can_read_analytics = lambda role: role in ("jeweller_owner", "counter_staff", "karigar")
-
-    def can_read_job(party_id, role, jeweller_id, karigar_id):
-        if role == "agent":
-            return True
-        if role in ("jeweller_owner", "counter_staff"):
-            return party_id == jeweller_id
-        if role in ("karigar", "karigar_helper"):
-            return party_id == karigar_id
-        return False
-
-    sec.can_read_job = can_read_job
-    sys.modules["app.routers.auth"], sys.modules["app.security"] = auth, sec
-
-
-try:
-    import app.routers.auth  # noqa: F401
-    import app.security  # noqa: F401
-except Exception:
-    _install_standins()
+ensure_app_importable()
 
 from fastapi import FastAPI  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

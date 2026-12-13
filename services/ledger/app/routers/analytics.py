@@ -150,6 +150,31 @@ def _may_read_job(user: TokenPayload, jeweller_id: Any, karigar_id: Any) -> bool
     return can_read_analytics(user.role) and can_read_job(user.party_id, user.role, _uuid(jeweller_id), _uuid(karigar_id))
 
 
+# ------------------------------------------------------------------------------------------ shared
+
+
+async def compute_benchmark(repo: Any, snap: Any, prior_for: Callable[[UUID], PriorTable]) -> Any:
+    """Benchmark for one returned job, or a contract error response. No access check here.
+    Also used by the documents router, so the statement PDF shows the same band as the API."""
+    current = history_job(snap)
+    if current is None or snap.returned_at is None:
+        return error(409, "NOT_RETURNED", "The piece has not been returned and signed yet, so there is no loss to judge.")
+    closed = await repo.get_closed_jobs(snap.jeweller_id, None, None, 200)
+    history = [h for h in (history_job(s) for s in closed) if h is not None]
+    try:
+        return benchmark_loss(current.design_category, current.weight_mg, current.loss_bp, history,
+                              prior_for(snap.jeweller_id), technique=current.technique, purity_ppt=current.purity_ppt,
+                              pending_recoverable_bp=current.pending_recoverable_bp, karigar_id=current.karigar_id,
+                              jeweller_id=current.jeweller_id, job_id=current.job_id, closed_at=current.closed_at)
+    except LookupError as e:
+        return error(422, "NO_PRIOR_ROW", str(e), design_category=current.design_category, technique=current.technique)
+
+
+async def profile_for(repo: Any, party_id: UUID, role: str) -> Any:
+    events = await repo.get_dual_signed_events(party_id, role, None, 500)
+    return trust_profile(role, profile_events(events))
+
+
 # ------------------------------------------------------------------------------------------ endpoints
 
 
@@ -164,18 +189,9 @@ async def get_benchmark(job_id: UUID = Query(...), user: TokenPayload = Depends(
         return error(404, "JOB_NOT_FOUND", "No such job.", job_id=str(job_id))
     if not _may_read_job(user, snap.jeweller_id, snap.karigar_id):
         return _forbidden("Only the jeweller and the karigar on this job can see its benchmark.")
-    current = history_job(snap)
-    if current is None or snap.returned_at is None:
-        return error(409, "NOT_RETURNED", "The piece has not been returned and signed yet, so there is no loss to judge.")
-    closed = await repo.get_closed_jobs(snap.jeweller_id, None, None, 200)
-    history = [h for h in (history_job(s) for s in closed) if h is not None]
-    try:
-        b = benchmark_loss(current.design_category, current.weight_mg, current.loss_bp, history, prior_for(snap.jeweller_id),
-                           technique=current.technique, purity_ppt=current.purity_ppt,
-                           pending_recoverable_bp=current.pending_recoverable_bp, karigar_id=current.karigar_id,
-                           jeweller_id=current.jeweller_id, job_id=current.job_id, closed_at=current.closed_at)
-    except LookupError as e:
-        return error(422, "NO_PRIOR_ROW", str(e), design_category=current.design_category, technique=current.technique)
+    b = await compute_benchmark(repo, snap, prior_for)
+    if isinstance(b, JSONResponse):
+        return b
     return b.to_dict(str(job_id))
 
 
@@ -229,5 +245,4 @@ async def get_profile(party_id: UUID, user: TokenPayload = Depends(get_current_u
         return _forbidden("A profile is shared only by its owner, through a Sona Patra link.")
     if user.role not in PROFILE_ROLES:
         return error(404, "NO_PROFILE", "Profiles exist for karigars and jewellers.")
-    events = await repo.get_dual_signed_events(party_id, user.role, None, 500)
-    return trust_profile(user.role, profile_events(events)).to_dict(str(party_id))
+    return (await profile_for(repo, party_id, user.role)).to_dict(str(party_id))

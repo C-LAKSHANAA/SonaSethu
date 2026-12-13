@@ -15,7 +15,7 @@ from seed.sql import rows
 from . import contract as C
 
 pytestmark = pytest.mark.skipif(not (C.SCHEMA.exists() and C.OPENAPI.exists()), reason="contracts/ not present")
-REQUEST_DOC = Path(__file__).resolve().parents[2] / "docs" / "contract-requests" / "D-001.md"
+REQUEST_DIR = Path(__file__).resolve().parents[2] / "docs" / "contract-requests"
 
 # seed.json keys that are not table columns on purpose (kept for the generator, the loader or C's fixtures)
 SEED_ONLY = {
@@ -61,7 +61,7 @@ def test_each_gap_is_really_missing_from_the_contract(gap):
 
 
 def test_request_to_a_names_every_gap():
-    text = REQUEST_DOC.read_text(encoding="utf-8")
+    text = "\n".join(p.read_text(encoding="utf-8") for p in sorted(REQUEST_DIR.glob("D-*.md")))
     for g in GAPS:
         assert re.search(rf"\b{g.id}\b", text), g.id
 
