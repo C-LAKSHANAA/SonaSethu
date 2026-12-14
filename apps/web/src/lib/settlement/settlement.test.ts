@@ -94,10 +94,10 @@ describe("parseSettlement: the contract's SettlementProposal", () => {
     expect(() => parseSettlement({ ...GOLDEN, ...over }, SHOP_SIDE)).toThrow();
   });
 
-  it("drops unknown fields (A's band and created_at included)", () => {
-    const out = JSON.stringify(parseSettlement({ ...GOLDEN_CONTRACT, band: "BORDERLINE", created_at: "2026-12-13T10:00:00", internal: "x" }, SHOP_SIDE));
-    expect(out).not.toContain("internal");
-    expect(out).not.toContain("created_at");
+  it("drops unknown fields; keeps created_at (read as UTC) for the status timeline", () => {
+    const p = parseSettlement({ ...GOLDEN_CONTRACT, band: "BORDERLINE", created_at: "2026-12-13T10:00:00", internal: "x" }, SHOP_SIDE);
+    expect(JSON.stringify(p)).not.toContain("internal");
+    expect(p.created_at).toBe("2026-12-13T10:00:00Z");
   });
 });
 

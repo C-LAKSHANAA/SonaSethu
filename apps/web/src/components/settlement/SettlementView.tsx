@@ -15,6 +15,7 @@ import { StatusBadge } from "../StatusBadge";
 import { ErrorBox, Loading } from "../ui";
 import { BenchmarkCard } from "./BenchmarkCard";
 import { labourLabel, LossPanel } from "./LossPanel";
+import { SettlementTimeline } from "./SettlementTimeline";
 import { SankeyChart } from "./SankeyChart";
 import { UpiPayment } from "./UpiPayment";
 
@@ -26,6 +27,13 @@ export function optionText(o: OptionDetail, t: T): string {
     metal: o.metal_mg !== null ? formatGrams(o.metal_mg, { unit: true }) : "",
     amount: o.amount_paise !== null ? formatPaise(o.amount_paise) : "",
   });
+}
+
+/** "Ravi Jewellers (the shop)": the name the ledger gave for my side, and which side that is. */
+function signerName(s: Settlement, t: T): string {
+  const side = t(s.my_side === "jeweller" ? "settle.side.jeweller" : "settle.side.karigar");
+  const name = s.my_side === "jeweller" ? s.jeweller_name : s.karigar_name;
+  return name ? `${name} (${side})` : side;
 }
 
 /** Hisaab settlement for either side. Nothing is final until both sign; nothing moves on a timer. */
@@ -92,6 +100,12 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
     ...(m.excess_mg > 0 ? [{ label: t("settle.excess"), value: formatGrams(m.excess_mg, { unit: true }) }] : []),
     ...(chosenDetail ? [{ label: t("settle.option"), value: optionText(chosenDetail, t) }] : []),
     { label: labourLabel(s, t), value: formatPaise(s.labour.labour_paise) },
+    { label: t("settle.effective"), value: formatPaise(s.labour.effective_earnings_paise) },
+    {
+      label: t("settle.goldRate"),
+      value: `${t("settle.ratePerG", { rate: formatPaise(s.rate.rate_paise_per_g) })} · ${s.rate.source ?? t("settle.sourceMissing")}`,
+    },
+    { label: t("settle.signingAs"), value: signerName(s, t) },
   ];
 
   const other = t(isShop ? "settle.side.karigar" : "settle.side.jeweller");
@@ -112,6 +126,8 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
           </p>
         )}
       </header>
+
+      <SettlementTimeline s={s} />
 
       <section aria-labelledby="flow-h" className="rounded-xl border border-gray-300 p-3">
         <h2 id="flow-h" className="mb-2 font-bold">
@@ -166,6 +182,7 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
           <SignatureButton
             key={option ?? "none"}
             summary={summary}
+            note={t("settle.signFinal")}
             disabled={needsOption && !option}
             onSign={async () => {
               const chosen = needsOption ? option : null;

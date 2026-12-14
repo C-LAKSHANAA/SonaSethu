@@ -70,6 +70,16 @@ export interface Settlement {
   chosen_option: SettlementOption | null;
   signatures: Signature[];
   payment: Payment | null;
+  /** When the ledger drafted it (UTC), or null if not sent. */
+  created_at: string | null;
+}
+
+/**
+ * INTERIM: A's ledger sends created_at without a zone ("2026-12-13T10:00:00"); the contract says
+ * ISO 8601 UTC. A zone-less timestamp is read as UTC so it isn't shifted by the phone's own zone.
+ */
+export function asUtc(ts: string): string {
+  return /(Z|[+-]\d{2}:?\d{2})$/.test(ts) ? ts : `${ts}Z`;
 }
 
 const SIDES = ["jeweller", "karigar"] as const;
@@ -163,6 +173,7 @@ export function parseSettlement(raw: unknown, viewer: Viewer, known: Known = {})
           confirmed_at: optStr(pay.confirmed_at, "payment.confirmed_at"),
         }
       : null,
+    created_at: o.created_at == null ? null : asUtc(str(o.created_at, "created_at")),
   };
 }
 

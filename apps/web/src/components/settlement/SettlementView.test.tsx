@@ -118,6 +118,37 @@ describe("signing", () => {
   });
 });
 
+describe("what is signed and where it stands", () => {
+  it("the review shows the money, the rate with its source, who signs, and that it is final", async () => {
+    serve(GOLDEN);
+    renderView();
+    fireEvent.click(await screen.findByLabelText(/Deduct ₹3,643.75/));
+    fireEvent.click(screen.getByRole("button", { name: /review and sign/i }));
+    const review = screen.getByRole("region", { name: /you are about to sign/i });
+    for (const text of ["₹42,840.00", "₹39,196.25", "₹13,250.00 per g fine · IBJA 999 PM", "Ravi Jewellers (the shop)", "Deduct ₹3,643.75 from labour at the stated rate"]) {
+      expect(review.textContent, text).toContain(text);
+    }
+    expect(review).toHaveTextContent(/final for your side/i);
+  });
+
+  it("shows the status timeline with the next step marked", async () => {
+    serve({ ...GOLDEN, settlement_status: "SIGNED_ONE", signatures: [signedBy("karigar")], settlement_option: "DEDUCT_AT_RATE", created_at: "2026-12-13T09:45:00Z" });
+    renderView();
+    const tl = await screen.findByRole("list", { name: /where this stands/i });
+    const items = Array.from(tl.querySelectorAll("li")).map((li) => li.textContent);
+    expect(items[0]).toMatch(/Worked out by the ledger/);
+    expect(items[1]).toMatch(/Karigar signed/);
+    expect(items[2]).toMatch(/Shop signs.*next/i);
+  });
+
+  it("after A's ATTESTED with no signer named, it says only that one side signed", async () => {
+    serve({ ...GOLDEN_CONTRACT, settlement_status: "ATTESTED" });
+    renderView();
+    const tl = await screen.findByRole("list", { name: /where this stands/i });
+    expect(tl).toHaveTextContent(/One side signed/);
+  });
+});
+
 describe("payment", () => {
   const both = { settlement_status: "SIGNED_BOTH", settlement_option: "DEDUCT_AT_RATE", signatures: [signedBy("jeweller"), signedBy("karigar")] };
   const goodUri = "upi://pay?pa=manjunath-demo@upi&pn=Manjunath%20K.&am=39196.25&cu=INR&tn=SonaSetu%20J-1042";

@@ -191,6 +191,7 @@ function settlementView() {
     settlement_option: settlement1042.chosen,
     signatures: settlement1042.signatures,
     payment: settlement1042.payment,
+    created_at: "2026-12-13T09:45:00Z",
   };
 }
 

@@ -15,11 +15,13 @@ interface Props {
   /** Calls the human attestation endpoint. Never called without an explicit confirm tap. */
   onSign: () => Promise<void>;
   disabled?: boolean;
+  /** Shown under the summary, before the confirm button (e.g. that the signature is final). */
+  note?: string;
 }
 
 type Phase = "idle" | "review" | "signing" | "signed";
 
-export function SignatureButton({ summary, onSign, disabled }: Props) {
+export function SignatureButton({ summary, onSign, disabled, note }: Props) {
   const { t } = useT();
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +71,7 @@ export function SignatureButton({ summary, onSign, disabled }: Props) {
           </div>
         ))}
       </dl>
+      {note && <p className="mb-3 text-sm text-gray-800">{note}</p>}
       {error && (
         <p role="alert" className="mb-3 rounded-md bg-red-50 p-2 text-sm text-red-800">
           {error}
