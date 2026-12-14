@@ -29,8 +29,7 @@ services:
 
   - type: web
     name: sonasetu-web
-    env: docker
-    dockerfilePath: ./infra/Dockerfile.web
+    env: node
     buildCommand: npm run build
     startCommand: npm start
     envVars:
