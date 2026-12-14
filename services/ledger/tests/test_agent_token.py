@@ -68,14 +68,14 @@ class TestAgentTokenForbiddenOperations:
         agent_id = uuid4()
         token = create_jwt_token(agent_id, Role.AGENT)
 
-        # Try to attest a settlement (would be PUT /settlements/{id}/attest)
+        # Try to attest a settlement (would be POST /settlements/{id}/attest)
         # This requires Authorization header with Bearer token
         response = client.post(
             f"/settlements/{uuid4()}/attest",
             headers={"Authorization": f"Bearer {token}"},
             json={
                 "settlement_option": "KARIGAR_RETURNS_METAL",
-                "attesting_party": "AGENT",
+                "attesting_party": "JEWELLER",
             },
         )
 
