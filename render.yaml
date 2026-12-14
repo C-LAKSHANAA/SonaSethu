@@ -1,0 +1,59 @@
+services:
+  - type: web
+    name: sonasetu-ledger
+    env: docker
+    dockerfilePath: ./infra/Dockerfile.ledger
+    port: 8000
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sonasetu-db
+          property: connectionString
+      - key: JWT_SECRET
+        sync: false
+      - key: ENVIRONMENT
+        value: production
+
+  - type: web
+    name: sonasetu-agents
+    env: docker
+    dockerfilePath: ./infra/Dockerfile.agents
+    port: 8001
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sonasetu-db
+          property: connectionString
+      - key: LYZR_API_KEY
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+
+  - type: web
+    name: sonasetu-web
+    env: docker
+    dockerfilePath: ./infra/Dockerfile.web
+    port: 3000
+    buildCommand: npm run build
+    startCommand: npm start
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: https://sonasetu-ledger.onrender.com
+      - key: NEXT_PUBLIC_AGENTS_URL
+        value: https://sonasetu-agents.onrender.com
+
+  - type: pserv
+    name: sonasetu-db
+    env: docker
+    repo: https://github.com/docker-library/postgres.git
+    plan: free
+    envVars:
+      - key: POSTGRES_DB
+        value: sonasetu_ledger
+      - key: POSTGRES_USER
+        value: ledger_user
+      - key: POSTGRES_PASSWORD
+        sync: false
+      - key: POSTGRES_INITDB_ARGS
+        value: "-c max_connections=20"
