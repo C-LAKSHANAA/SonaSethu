@@ -19,7 +19,7 @@ describe("sw.js precache asset pattern", () => {
     ]);
   });
 
-  it("never caches the ledger API or secret-link pages", () => {
+  it("never caches the ledger API or private-link pages", () => {
     expect(src).toContain("url.origin !== self.location.origin) return;");
     expect(src).toMatch(/NO_STORE = \/\^\\\/\(track\|lot\|verify\|credential\)\\\/\//);
   });
