@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { Action } from "@/lib/auth/permissions";
+import { ActionGate } from "./ActionGate";
 import { useT } from "@/lib/i18n/language";
 
 export interface SignedRow {
@@ -17,11 +19,21 @@ interface Props {
   disabled?: boolean;
   /** Shown under the summary, before the confirm button (e.g. that the signature is final). */
   note?: string;
+  /** What signing does, for the offline/role gate: a signature (default) or a payment confirmation. */
+  action?: Extract<Action, "sign" | "pay">;
 }
 
 type Phase = "idle" | "review" | "signing" | "signed";
 
-export function SignatureButton({ summary, onSign, disabled, note }: Props) {
+export function SignatureButton(props: Props) {
+  return (
+    <ActionGate action={props.action ?? "sign"}>
+      <SignatureButtonInner {...props} />
+    </ActionGate>
+  );
+}
+
+function SignatureButtonInner({ summary, onSign, disabled, note }: Props) {
   const { t } = useT();
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState<string | null>(null);

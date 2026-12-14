@@ -37,7 +37,7 @@ export default function MagicLinkPage() {
     try {
       const res = await api.post<VerifyResponse>("/auth/verify", { phone: l.phone, code: l.code } satisfies VerifyBody);
       const parsed = signIn(res.token, { remember: false });
-      if (!parsed.ok) setErrorKey(parsed.reason === "AGENT_NOT_ALLOWED" ? "login.agentRefused" : "magic.bad");
+      if (!parsed.ok) setErrorKey("magic.bad");
       else if (!homeFor(parsed.claims.role)) setErrorKey("login.noWebAccess");
       else link.current = null; // used: forget it
     } catch (err) {

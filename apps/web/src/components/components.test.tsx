@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { LanguageProvider } from "@/lib/i18n/language";
-import { SignatureButton } from "./SignatureButton";
+
+vi.mock("@/lib/auth/session", () => ({ useSession: () => ({ claims: { party_id: "p", role: "counter_staff" }, expired: false }) }));
+const { SignatureButton } = await import("./SignatureButton");
 import { WeightDisplay } from "./WeightDisplay";
 import { PurityChip } from "./PurityChip";
 import { StatusBadge } from "./StatusBadge";

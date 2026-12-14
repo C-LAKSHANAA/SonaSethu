@@ -1,5 +1,5 @@
 import { LOSS_BANDS, SETTLEMENT_OPTIONS, SETTLEMENT_STATUSES, type LossBand, type Role, type SettlementOption, type SettlementStatus } from "@/lib/api/types";
-import { arr, int, obj, oneOf, optInt, optOneOf, optStr, signedInt, str, uuid } from "@/lib/api/shape";
+import { arr, int, obj, oneOf, optInt, optOneOf, optStr, ShapeError, signedInt, str, uuid } from "@/lib/api/shape";
 import { parseRupeesToPaise } from "@/lib/format/parse";
 import type { Side } from "@/lib/capture/blindView";
 
@@ -72,12 +72,20 @@ export interface Settlement {
   payment: Payment | null;
   /** When the ledger drafted it (UTC), or null if not sent. */
   created_at: string | null;
+  /** ASSUMED (C-001): an agent prepared this draft. A person still has to check and sign it. */
+  drafted_by_agent: boolean;
 }
 
 /**
  * INTERIM: A's ledger sends created_at without a zone ("2026-12-13T10:00:00"); the contract says
  * ISO 8601 UTC. A zone-less timestamp is read as UTC so it isn't shifted by the phone's own zone.
  */
+function draftedByAgent(v: unknown): boolean {
+  if (v == null) return false;
+  if (typeof v !== "boolean") throw new ShapeError("drafted_by_agent", "must be true or false");
+  return v;
+}
+
 export function asUtc(ts: string): string {
   return /(Z|[+-]\d{2}:?\d{2})$/.test(ts) ? ts : `${ts}Z`;
 }
@@ -174,6 +182,7 @@ export function parseSettlement(raw: unknown, viewer: Viewer, known: Known = {})
         }
       : null,
     created_at: o.created_at == null ? null : asUtc(str(o.created_at, "created_at")),
+    drafted_by_agent: draftedByAgent(o.drafted_by_agent),
   };
 }
 

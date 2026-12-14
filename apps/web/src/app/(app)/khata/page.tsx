@@ -25,7 +25,7 @@ export default function KhataPage() {
     queryFn: async (): Promise<{ account: Account; savedAt: string | null }> => {
       const party = claims!.party_id;
       try {
-        const fresh = await ledger.getMyAccount();
+        const fresh = await ledger.getMyAccount(claims?.party_id);
         saveForOffline(party, "account", fresh);
         return { account: fresh, savedAt: null };
       } catch (e) {

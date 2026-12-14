@@ -36,6 +36,8 @@ const clip = (m: string) => (m.length > MAX_MESSAGE ? `${m.slice(0, MAX_MESSAGE 
  */
 function fromFastApiDetail(status: number, detail: unknown): ApiError | null {
   const code = CODE_BY_STATUS[status] ?? (status >= 500 ? "SERVER_ERROR" : "REQUEST_FAILED");
+  // FastAPI's own answer for a path or method it does not have: the feature is not on this server yet
+  if (status === 405 || (status === 404 && detail === "Not Found")) return new ApiError(status, "NOT_ON_SERVER", String(detail));
   if (typeof detail === "string") return new ApiError(status, code, clip(detail));
   if (Array.isArray(detail) && detail.length > 0 && detail.every((d) => isRecord(d) && typeof d.msg === "string")) {
     const items = detail as { msg: string; loc?: unknown }[];

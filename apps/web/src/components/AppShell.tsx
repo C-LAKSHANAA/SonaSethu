@@ -7,26 +7,14 @@ import { canAccess, navFor } from "@/lib/auth/navigation";
 import { useSession } from "@/lib/auth/session";
 import { useT } from "@/lib/i18n/language";
 import { captureQueue } from "@/lib/offline/queue";
+import { useOnline } from "@/lib/offline/useOnline";
 import { InstallButton } from "./InstallButton";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { QueueBanner } from "./QueueBanner";
+import { RoleBadge } from "./RoleBadge";
 import { SessionExpiryNotice } from "./SessionExpiryNotice";
 import { Loading } from "./ui";
 
-function useOnline(): boolean {
-  const [online, setOnline] = useState(true);
-  useEffect(() => {
-    const update = () => setOnline(navigator.onLine);
-    update();
-    window.addEventListener("online", update);
-    window.addEventListener("offline", update);
-    return () => {
-      window.removeEventListener("online", update);
-      window.removeEventListener("offline", update);
-    };
-  }, []);
-  return online;
-}
 
 /**
  * Logged-in frame: header, role-aware navigation (bottom bar on phones, top on wide screens)
@@ -68,6 +56,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <div className="flex flex-wrap items-center gap-2">
             <InstallButton />
+            <RoleBadge />
             <LanguageSwitcher />
             <button
               type="button"

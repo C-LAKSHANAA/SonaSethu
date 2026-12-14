@@ -10,6 +10,7 @@ import type { MessageKey } from "@/lib/i18n/dictionaries";
 import { useT } from "@/lib/i18n/language";
 import { settlementPhase, sideOf, withMySignature, type OptionDetail, type Settlement, type SettlementPhase } from "@/lib/settlement/settlement";
 import { formatDateTime } from "../khata/dates";
+import { ActionGate } from "../ActionGate";
 import { SignatureButton, type SignedRow } from "../SignatureButton";
 import { StatusBadge } from "../StatusBadge";
 import { ErrorBox, Loading } from "../ui";
@@ -120,6 +121,11 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
         {s.jeweller_name && s.karigar_name && (
           <p className="text-gray-700">{t("settle.parties", { jeweller: s.jeweller_name, karigar: s.karigar_name })}</p>
         )}
+        {s.drafted_by_agent && (
+          <p role="note" className="mt-1 rounded border border-amber-600 bg-amber-50 p-2 text-sm text-amber-900">
+            <strong>{t("agent.draftedLabel")}</strong> {t("agent.draftedHelp")}
+          </p>
+        )}
         {stale && (
           <p role="status" className="mt-1 rounded bg-gray-100 p-2 text-sm text-gray-800">
             {t("settle.notRefreshed")}
@@ -190,10 +196,12 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
               refresh(withMySignature(s, r.settlement_status, chosen, claims!.party_id, new Date().toISOString()));
             }}
           />
-          <DisputeButton
-            busy={busy}
-            onRaise={(note) => act(() => ledger.raiseDispute({ subject_type: "SETTLEMENT", subject_id: s.settlement_id, job_id: s.job_id, note }))}
-          />
+          <ActionGate action="dispute">
+            <DisputeButton
+              busy={busy}
+              onRaise={(note) => act(() => ledger.raiseDispute({ subject_type: "SETTLEMENT", subject_id: s.settlement_id, job_id: s.job_id, note }))}
+            />
+          </ActionGate>
         </div>
       )}
 
@@ -201,9 +209,11 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
 
       {phase === "awaiting_payment" &&
         (isShop ? (
-          <button type="button" className="btn-primary" disabled={busy} onClick={() => act(() => ledger.requestUpi(s.settlement_id))}>
-            {busy ? t("common.loading") : t("settle.requestUpi")}
-          </button>
+          <ActionGate action="pay">
+            <button type="button" className="btn-primary" disabled={busy} onClick={() => act(() => ledger.requestUpi(s.settlement_id))}>
+              {busy ? t("common.loading") : t("settle.requestUpi")}
+            </button>
+          </ActionGate>
         ) : (
           <p className="rounded-lg bg-amber-50 p-3 text-amber-900">{t("settle.awaitingPaymentKarigar")}</p>
         ))}
@@ -219,6 +229,7 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
             </>
           ) : (
             <SignatureButton
+              action="pay"
               summary={[
                 { label: t("capture.job"), value: s.job_ref ?? "—" },
                 { label: t("khata.jeweller"), value: s.jeweller_name ?? "—" },

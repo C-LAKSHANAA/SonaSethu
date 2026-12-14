@@ -32,6 +32,8 @@ test.describe("accessibility at 360 px in three languages", () => {
     await sweep(page, `/jobs/${IDS.J1043}`, "J-1043");
     await sweep(page, `/jobs/${IDS.J1042}`, "J-1042");
     await sweep(page, "/scale-check", "Counter scale A (1 mg)");
+    await sweep(page, "/settlements", "J-1042");
+    await sweep(page, `/jobs/${IDS.J1044}`, /Prepare the settlement|हिसाब तैयार करें|ಲೆಕ್ಕ ತಯಾರಿಸಿ/);
     await sweep(page, "/water-test", /Paani|पानी|ಪಾನಿ/);
     await sweep(page, `/settlements/${IDS.S1042}`, "91.600 g");
     // the review step of signing is its own state
@@ -44,6 +46,11 @@ test.describe("accessibility at 360 px in three languages", () => {
     await login(page, PHONES.owner);
     await sweep(page, "/karigars", "Manjunath K.");
     await sweep(page, "/passport", "Ravi Jewellers");
+  });
+
+  test("agent screen", async ({ page }) => {
+    await login(page, PHONES.agent);
+    await sweep(page, "/agent", /Agent · read-only|एजेंट · केवल देखने के लिए|ಏಜೆಂಟ್ · ನೋಡಲು ಮಾತ್ರ/);
   });
 
   test("karigar screens", async ({ page }) => {

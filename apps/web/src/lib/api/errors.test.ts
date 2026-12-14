@@ -88,3 +88,20 @@ describe("parseErrorResponse: A's FastAPI {detail} bodies (until the ledger uses
     expect((await parseErrorResponse(res(502, "<html>"))).code).toBe("UNEXPECTED_RESPONSE");
   });
 });
+
+describe("a route the server does not have yet is not the same as 'not found'", () => {
+  const res = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  it("FastAPI's own 404 for an unknown path reads as NOT_ON_SERVER", async () => {
+    expect((await parseErrorResponse(res(404, { detail: "Not Found" }))).code).toBe("NOT_ON_SERVER");
+  });
+  it("405 Method Not Allowed reads as NOT_ON_SERVER", async () => {
+    expect((await parseErrorResponse(res(405, { detail: "Method Not Allowed" }))).code).toBe("NOT_ON_SERVER");
+  });
+  it("a real 'Job not found' stays NOT_FOUND, with the server's words", async () => {
+    const e = await parseErrorResponse(res(404, { detail: "Job not found" }));
+    expect([e.code, e.message]).toEqual(["NOT_FOUND", "Job not found"]);
+  });
+  it("the contract's own NOT_FOUND error body is left alone", async () => {
+    expect((await parseErrorResponse(res(404, { error: { code: "NOT_FOUND", message: "Not Found" } }))).code).toBe("NOT_FOUND");
+  });
+});

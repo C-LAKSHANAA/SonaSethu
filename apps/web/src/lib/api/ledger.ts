@@ -198,7 +198,18 @@ export function ledgerApi(api: Client) {
       toBlindView(await api.get<unknown>(`/entries/${encodeURIComponent(id)}`)),
     submitCapture: async (body: CaptureBody): Promise<BlindEntry> => toBlindView(await api.post<unknown>("/captures", body)),
     /** CONTRACT: GET /me/account (karigar only). Parsed through a whitelist. */
-    getMyAccount: async (): Promise<Account> => parseAccount(await api.get<unknown>("/me/account")),
+    /**
+     * CONTRACT: GET /me/account. The team's task list names /khata/{id}; neither is on A's ledger yet.
+     * Use the contract path, and only if the server does not have it, try /khata/{my own id}.
+     */
+    getMyAccount: async (partyId?: string): Promise<Account> => {
+      try {
+        return parseAccount(await api.get<unknown>("/me/account"));
+      } catch (e) {
+        if (!partyId || !(e instanceof ApiError) || e.code !== "NOT_ON_SERVER") throw e;
+        return parseAccount(await api.get<unknown>(`/khata/${encodeURIComponent(partyId)}`));
+      }
+    },
     /** CONTRACT: GET /me/export, a PDF of everything (D renders it). */
     exportMyAccount: () => api.getBlob("/me/export", "application/pdf"),
     /** CONTRACT: POST /milestones/{id}/confirm, the karigar confirms a drafted milestone. */

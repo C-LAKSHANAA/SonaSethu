@@ -149,6 +149,21 @@ describe("what is signed and where it stands", () => {
   });
 });
 
+describe("drafted by an agent", () => {
+  it("tells the person an agent drafted it and that it needs their own signature", async () => {
+    serve({ ...GOLDEN, drafted_by_agent: true });
+    renderView();
+    expect(await screen.findByText(/Drafted by an agent: needs your signature/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /review and sign/i })).toBeInTheDocument();
+  });
+  it("says nothing when a person drafted it", async () => {
+    serve(GOLDEN);
+    renderView();
+    await screen.findByText("Borderline");
+    expect(screen.queryByText(/Drafted by an agent/)).toBeNull();
+  });
+});
+
 describe("payment", () => {
   const both = { settlement_status: "SIGNED_BOTH", settlement_option: "DEDUCT_AT_RATE", signatures: [signedBy("jeweller"), signedBy("karigar")] };
   const goodUri = "upi://pay?pa=manjunath-demo@upi&pn=Manjunath%20K.&am=39196.25&cu=INR&tn=SonaSetu%20J-1042";

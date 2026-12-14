@@ -101,6 +101,12 @@ describe("parseSettlement: the contract's SettlementProposal", () => {
   });
 });
 
+describe("drafted_by_agent (ASSUMED field, C-001)", () => {
+  it("is false when the ledger does not say", () => expect(parseSettlement(GOLDEN_CONTRACT, SHOP_SIDE).drafted_by_agent).toBe(false));
+  it("is read when sent", () => expect(parseSettlement({ ...GOLDEN_CONTRACT, drafted_by_agent: true }, SHOP_SIDE).drafted_by_agent).toBe(true));
+  it("refuses anything but a boolean", () => expect(() => parseSettlement({ ...GOLDEN_CONTRACT, drafted_by_agent: "yes" }, SHOP_SIDE)).toThrow());
+});
+
 describe("signing", () => {
   it("sends the contract's settlement_option, and the side from my own login (A's interim field)", () => {
     expect(attestBody("DEDUCT_AT_RATE", "jeweller")).toEqual({ settlement_option: "DEDUCT_AT_RATE", attesting_party: "JEWELLER" });

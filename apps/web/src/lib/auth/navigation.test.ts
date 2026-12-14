@@ -32,8 +32,14 @@ describe("role-aware navigation", () => {
     expect(canAccess("karigar_helper", "/approvals")).toBe(false);
   });
 
-  it("refiner, customer and agent get no logged-in navigation (public links only)", () => {
-    for (const r of ["refiner", "customer", "agent"] as const) {
+  it("an agent gets one read-only page and nothing else", () => {
+    expect(navFor("agent").map((i) => i.href)).toEqual(["/agent"]);
+    expect(homeFor("agent")).toBe("/agent");
+    for (const p of ["/settlements/x", "/approvals", "/jobs", "/khata", "/capture"]) expect(canAccess("agent", p)).toBe(false);
+  });
+
+  it("refiner and customer get no logged-in navigation (public links only)", () => {
+    for (const r of ["refiner", "customer"] as const) {
       expect(navFor(r)).toEqual([]);
       expect(homeFor(r)).toBeNull();
     }

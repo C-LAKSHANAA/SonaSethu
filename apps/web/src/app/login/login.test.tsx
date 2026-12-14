@@ -18,7 +18,6 @@ const session = {
   lastLogoutReason: null as null | string,
   signIn: vi.fn((t: string) => {
     const p = JSON.parse(atob(t.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/")));
-    if (p.role === "agent") return { ok: false, reason: "AGENT_NOT_ALLOWED" };
     session.claims = { party_id: p.party_id, role: p.role };
     return { ok: true, claims: session.claims };
   }),
@@ -120,10 +119,8 @@ describe("magic link landing (/login/link#phone=…&code=…)", () => {
     expect(window.location.hash).toBe("");
   });
 
-  it("an agent link is refused: this app is for people", async () => {
-    api.post.mockResolvedValue({ token: tokenFor("agent", "44444444-4444-4444-8444-444444444444") });
-    window.history.replaceState(null, "", "/login/link#phone=9876543212&code=123456");
-    wrap(<MagicLinkPage />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/for people only/);
+  it("an agent login lands on its read-only page", async () => {
+    await loginWithCode("agent", "44444444-4444-4444-8444-444444444444");
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/agent"));
   });
 });

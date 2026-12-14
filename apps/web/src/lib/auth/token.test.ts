@@ -22,11 +22,8 @@ describe("parseToken (reads claims for UI only; the server verifies the signatur
     expect(r.ok && r.claims.role).toBe("jeweller_owner");
   });
 
-  it("refuses the agent role: the web UI is for humans only", () => {
-    expect(parseToken(jwt({ party_id: PARTY, role: "agent" }), NOW)).toEqual({
-      ok: false,
-      reason: "AGENT_NOT_ALLOWED",
-    });
+  it("reads an agent login (it gets a read-only view; the ledger refuses it any signature)", () => {
+    expect(parseToken(jwt({ party_id: PARTY, role: "agent" }), NOW)).toEqual({ ok: true, claims: { party_id: PARTY, role: "agent" } });
   });
 
   it("refuses unknown roles", () => {
@@ -48,8 +45,8 @@ describe("parseToken (reads claims for UI only; the server verifies the signatur
     });
   });
 
-  it("an expired agent token is still refused as an agent", () => {
-    expect(parseToken(jwt({ party_id: PARTY, role: "agent", exp: NOW - 1 }), NOW)).toEqual({ ok: false, reason: "AGENT_NOT_ALLOWED" });
+  it("an expired agent token is expired like any other", () => {
+    expect(parseToken(jwt({ party_id: PARTY, role: "agent", exp: NOW - 1 }), NOW)).toMatchObject({ ok: false, reason: "EXPIRED" });
   });
 
   it.each(["", "abc", "a.b", "a.%%%.c", `${b64url({})}.${btoa("not json")}.x`])(

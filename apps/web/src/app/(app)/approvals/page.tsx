@@ -11,7 +11,8 @@ import { useT } from "@/lib/i18n/language";
 function KarigarApprovals() {
   const { t } = useT();
   const ledger = useLedger();
-  const account = useQuery({ queryKey: ["account"], queryFn: ledger.getMyAccount, refetchInterval: 15_000 });
+  const { claims } = useSession();
+  const account = useQuery({ queryKey: ["account"], queryFn: () => ledger.getMyAccount(claims?.party_id), refetchInterval: 15_000 });
   if (account.isLoading) return <Loading />;
   if (account.error || !account.data) return <ErrorBox error={account.error} onRetry={() => account.refetch()} />;
   return (

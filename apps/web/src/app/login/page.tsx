@@ -74,7 +74,7 @@ export default function LoginPage() {
       const res = await api.post<VerifyResponse>("/auth/verify", { phone, code } satisfies VerifyBody);
       const parsed = signIn(res.token, { remember });
       if (!parsed.ok) {
-        setErrorKey(parsed.reason === "AGENT_NOT_ALLOWED" ? "login.agentRefused" : "login.failed");
+        setErrorKey("login.failed");
         return;
       }
       if (!homeFor(parsed.claims.role)) setErrorKey("login.noWebAccess");

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Client } from "./client";
+import { ApiError } from "./errors";
 import { ledgerApi, type WaterTestRecord } from "./ledger";
 
 const record: WaterTestRecord = {
@@ -83,5 +84,32 @@ describe("settlement requests follow contracts/openapi.yaml", () => {
     const r = await ledgerApi({ post } as unknown as Client).attestSettlement(proposal.id, "DEDUCT_AT_RATE", "karigar");
     expect(post).toHaveBeenCalledWith(`/settlements/${proposal.id}/attest`, { settlement_option: "DEDUCT_AT_RATE", attesting_party: "KARIGAR" });
     expect(r).toEqual({ settlement_status: "SIGNED_ONE" });
+  });
+});
+
+describe("getMyAccount: the contract's /me/account, else /khata/{id}", () => {
+  const ACCOUNT = { karigar: { party_id: "33333333-3333-4333-8333-333333333333", name: "Manjunath K." }, as_of: "2026-12-14T07:00:00Z", jewellers: [], pending: [], totals: null };
+  const ME = "33333333-3333-4333-8333-333333333333";
+
+  it("uses /me/account when the server has it", async () => {
+    const get = vi.fn().mockResolvedValue(ACCOUNT);
+    await ledgerApi({ get } as unknown as Client).getMyAccount(ME);
+    expect(get.mock.calls.map((c) => c[0])).toEqual(["/me/account"]);
+  });
+  it("falls back to /khata/{my id} only when /me/account is not on the server", async () => {
+    const get = vi.fn().mockRejectedValueOnce(new ApiError(404, "NOT_ON_SERVER", "Not Found")).mockResolvedValueOnce(ACCOUNT);
+    const a = await ledgerApi({ get } as unknown as Client).getMyAccount(ME);
+    expect(get.mock.calls.map((c) => c[0])).toEqual(["/me/account", `/khata/${ME}`]);
+    expect(a.karigar.name).toBe("Manjunath K.");
+  });
+  it("never falls back on a refusal: a 403 is shown, not worked around", async () => {
+    const get = vi.fn().mockRejectedValue(new ApiError(403, "FORBIDDEN", "no"));
+    await expect(ledgerApi({ get } as unknown as Client).getMyAccount(ME)).rejects.toMatchObject({ status: 403 });
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+  it("asks only for its own id, escaped", async () => {
+    const get = vi.fn().mockRejectedValueOnce(new ApiError(405, "NOT_ON_SERVER", "x")).mockResolvedValueOnce(ACCOUNT);
+    await ledgerApi({ get } as unknown as Client).getMyAccount("a/b");
+    expect(get).toHaveBeenLastCalledWith("/khata/a%2Fb");
   });
 });
