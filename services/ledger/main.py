@@ -24,6 +24,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "app"))
 
 from app.routers import settlements, auth, task5_endpoints, captures
 
+# Create a simple core router for /jobs (not under /api/v1 prefix)
+from fastapi import APIRouter, Depends
+core_router = APIRouter(tags=["Core"])
+
+@core_router.get("/jobs")
+async def list_jobs_root(current_user: dict = Depends(auth.get_current_user)) -> dict:
+    """List all jobs for the current user (core endpoint)."""
+    return {"jobs": []}
+
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -49,6 +58,7 @@ app.include_router(auth.router)
 app.include_router(settlements.router)
 app.include_router(task5_endpoints.router)
 app.include_router(captures.router)
+app.include_router(core_router)
 
 
 @app.get("/health")

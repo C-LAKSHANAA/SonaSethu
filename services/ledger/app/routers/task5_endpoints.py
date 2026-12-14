@@ -34,7 +34,7 @@ from app.security import (
     ForbiddenRoleError,
 )
 
-router = APIRouter(tags=["Task 5 Endpoints"])
+router = APIRouter(prefix="/api/v1", tags=["Task 5 Endpoints"])
 
 # ============================================================================
 # Data Models
