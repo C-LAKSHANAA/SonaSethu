@@ -93,15 +93,21 @@ async def build_evidence_pack(c: LedgerClient, ctx: ToolContext, a: s.DisputeIdI
     return await c.request("GET", f"/disputes/{a.dispute_id}/pack", on_behalf_of=ctx.party_id, expect="bytes")
 
 
+async def analysis_summary(c: LedgerClient, ctx: ToolContext, a: s.JobIdIn) -> s.AnalysisSummary:
+    """PROPOSED P-8 (Person A): read-only mass balance computed by the ledger (finegold). POST only carries the
+    job id; the ledger changes nothing. Replaces POST /settlements/draft, which is a
+    settle operation and is forbidden to agent tokens."""
+    return s.AnalysisSummary.model_validate(
+        await c.request("POST", "/analysis/summary", json={"job_id": str(a.job_id)}, on_behalf_of=ctx.party_id))
+
+
+async def read_settlements(c: LedgerClient, ctx: ToolContext, a: s.SettlementReadIn) -> list[s.SettlementRow]:
+    data = await c.request("GET", "/settlements/read", params={"job_id": str(a.job_id)},
+                           on_behalf_of=ctx.party_id)
+    return [s.SettlementRow.model_validate(row) for row in (data or {}).get("items", [])]
+
+
 # ----------------------------------------------------------------- drafts
-async def compute_settlement_draft(c: LedgerClient, ctx: ToolContext, a: s.SettlementDraftIn) -> s.SettlementProposal:
-    """The ledger computes the mass balance (packages/finegold). We only read it."""
-    body: dict[str, Any] = {"job_id": str(a.job_id)}
-    if a.gold_rate_paise_per_g is not None:
-        body["gold_rate_paise_per_g"] = a.gold_rate_paise_per_g
-    return s.SettlementProposal.model_validate(
-        await c.request("POST", "/settlements/draft", json=body, on_behalf_of=ctx.party_id,
-                        idempotency_key=ctx.idempotency_key))
 
 
 async def draft_milestone(c: LedgerClient, ctx: ToolContext, a: s.DraftMilestoneIn) -> s.DraftCreated:
@@ -118,13 +124,6 @@ async def draft_entry(c: LedgerClient, ctx: ToolContext, a: s.DraftEntryIn) -> s
     return s.DraftCreated.model_validate(
         await c.request("POST", "/entries/draft", on_behalf_of=ctx.party_id, idempotency_key=ctx.idempotency_key,
                         json=a.model_dump(mode="json")))
-
-
-async def create_job_draft(c: LedgerClient, ctx: ToolContext, a: s.CreateJobDraftIn) -> s.Job:
-    """PROPOSED P-1: POST /jobs/draft (POST /jobs is not open to the agent role)."""
-    return s.Job.model_validate(await c.request("POST", "/jobs/draft", on_behalf_of=ctx.party_id,
-                                                idempotency_key=ctx.idempotency_key,
-                                                json=a.model_dump(mode="json", exclude_none=True)))
 
 
 async def send_reminder(c: LedgerClient, ctx: ToolContext, a: s.ReminderIn) -> dict[str, Any]:
@@ -150,19 +149,27 @@ TOOLS: dict[str, ToolDef] = {t.name: t for t in [
     ToolDef("get_risk", "GET", "/analytics/risk", "read", True, s.JobIdIn, get_risk, "Slippage forecast"),
     ToolDef("build_evidence_pack", "GET", "/disputes/{id}/pack", "read", True, s.DisputeIdIn,
             build_evidence_pack, "Dispute evidence pack PDF"),
-    ToolDef("compute_settlement_draft", "POST", "/settlements/draft", "draft", True, s.SettlementDraftIn,
-            compute_settlement_draft, "Ledger-computed mass balance and settlement proposal"),
+    ToolDef("analysis_summary", "POST", "/analysis/summary", "read", False, s.JobIdIn, analysis_summary,
+            "Read-only mass balance for a job, computed by the ledger (P-8: not in contracts/ yet)"),
+    ToolDef("read_settlements", "GET", "/settlements/read", "read", False, s.SettlementReadIn, read_settlements,
+            "Settlement rows for a job (rate, labour, status) (P-8: not in contracts/ yet)"),
     ToolDef("draft_milestone", "POST", "/milestones/draft", "draft", True, s.DraftMilestoneIn, draft_milestone,
             "Draft a milestone update (needs human confirmation)"),
     ToolDef("draft_entry", "POST", "/entries/draft", "draft", False, s.DraftEntryIn, draft_entry,
             "Draft a weight reading the person confirmed (P-1)"),
-    ToolDef("create_job_draft", "POST", "/jobs/draft", "draft", False, s.CreateJobDraftIn, create_job_draft,
-            "Draft a new job (P-1)"),
     ToolDef("send_reminder", "POST", "/jobs/{id}/remind", "remind", False, s.ReminderIn, send_reminder,
             "Ask the ledger to send a reminder (P-1)"),
 ]}
 
-# Paths an agent must never be able to reach. Checked by tests against TOOLS.
+# Operations that are always forbidden to agents (attest, lock, confirm_payment,
+# settle, create_job) and the path segments / paths that perform them.
+FORBIDDEN_OPERATIONS = ("attest", "lock", "confirm_payment", "settle", "create_job")
+FORBIDDEN_PATH_SEGMENTS = frozenset({"attest", "attestations", "lock", "confirm", "payments", "captures", "assay",
+                                     "settle", "resolve", "release", "approve", "sign"})
+FORBIDDEN_PATHS = frozenset({"/settlements/draft", "/jobs", "/jobs/draft"})   # forbidden as writes
+# POSTs that only read (the body carries the query); everything else that is not GET must be a draft/remind.
+READ_ONLY_POSTS = frozenset({"/analysis/summary"})
+# Kept for backwards compatibility with older tests and docs.
 FORBIDDEN_PATH_MARKERS = ("/attest", "/lock", "/confirm", "/payments", "/captures", "/assay")
 
 
@@ -170,9 +177,13 @@ def assert_no_protected_tools() -> None:
     for t in TOOLS.values():
         if t.kind not in ("read", "draft", "remind"):
             raise AssertionError(f"tool {t.name} has kind {t.kind}")
-        if t.method != "GET" and not (t.path.endswith("/draft") or t.path.endswith("/remind")):
+        if t.method != "GET" and t.path not in READ_ONLY_POSTS and not (
+                t.path.endswith("/draft") or t.path.endswith("/remind")):
             raise AssertionError(f"tool {t.name} writes to {t.path}")
-        if any(m in t.path for m in FORBIDDEN_PATH_MARKERS):
+        if t.kind == "read" and t.method != "GET" and t.path not in READ_ONLY_POSTS:
+            raise AssertionError(f"read tool {t.name} uses {t.method}")
+        segments = {seg for seg in t.path.lower().split("/") if seg}
+        if segments & FORBIDDEN_PATH_SEGMENTS or (t.method != "GET" and t.path in FORBIDDEN_PATHS):
             raise AssertionError(f"tool {t.name} reaches protected path {t.path}")
 
 

@@ -28,7 +28,7 @@ from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query, Requ
 from fastapi.responses import JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
-from .channels.base import ChannelName, InboundMessage, MediaRef, MessageType
+from .channels.base import ChannelError, ChannelName, InboundMessage, MediaRef, MessageType
 from .channels.telegram import parse_update, verify_secret
 from .channels.whatsapp import parse_webhook, verify_signature, verify_subscription
 from .config import load_settings
@@ -119,6 +119,14 @@ async def whatsapp_inbound(request: Request, background: BackgroundTasks,
     channel = services.whatsapp or services.simulator
     if services.whatsapp is None and messages:
         log.warning("WhatsApp sending is DISABLED (no token); replies go to the simulator outbox only")
+        if services.settings.simulator_enabled:
+            # Media uploaded through /simulator/media lives in the simulator; attach
+            # its transcript hint so the mock speech provider can "hear" it.
+            for i, msg in enumerate(messages):
+                hint = services.simulator.transcript_hint(msg.media.media_id) if msg.media else None
+                if hint and msg.media.transcript_hint is None:
+                    media = msg.media.model_copy(update={"transcript_hint": hint})
+                    messages[i] = msg.model_copy(update={"media": media})
     for msg in messages:
         background.add_task(services.orchestrator.handle, msg, channel)
     # Acknowledge fast: Meta retries slow webhooks, and dedup makes retries harmless.
@@ -203,6 +211,40 @@ async def simulator_message(body: SimulatorIn, request: Request) -> dict:
         "replies": [r.model_dump() for r in turn.replies],
         "audit": turn.audit.model_dump() if turn.audit else None,
     }
+
+
+class SimulatorMediaIn(BaseModel):
+    content_base64: str
+    transcript: Optional[str] = Field(default=None, max_length=2000,
+                                      description="what the voice note says (used only by mock speech)")
+
+
+def _require_simulator(services: Services) -> None:
+    if not services.settings.simulator_enabled:
+        raise HTTPException(status_code=404, detail="simulator disabled")
+
+
+@app.post("/simulator/media")
+async def simulator_media(body: SimulatorMediaIn, request: Request) -> dict:
+    """Upload media for a webhook-mode simulated message; returns a WhatsApp-style media id."""
+    services = _svc(request)
+    _require_simulator(services)
+    try:
+        media_id = services.simulator.register_media(_b64(body.content_base64), body.transcript)
+    except ChannelError:
+        raise HTTPException(status_code=413, detail="simulator media too large")
+    return {"id": media_id}
+
+
+@app.get("/simulator/outbox/{recipient}")
+async def simulator_outbox(recipient: str, request: Request) -> dict:
+    """Return and clear the replies the bot sent to ``recipient`` (webhook-mode simulator)."""
+    services = _svc(request)
+    _require_simulator(services)
+    if not recipient.lstrip("+").isdigit() or len(recipient) > 20:
+        raise HTTPException(status_code=400, detail="recipient must be a phone number")
+    replies = services.simulator.drain(recipient.lstrip("+"))
+    return {"replies": [r.model_dump() for r in replies]}
 
 
 # ----------------------------------------------------------------- internal

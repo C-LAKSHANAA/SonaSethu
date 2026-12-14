@@ -18,6 +18,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
+import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 
@@ -60,15 +61,22 @@ ACCOUNTS = {
 }
 
 # Golden test J-1042 (implementation plan 3.6). Fixture values, not computed here.
-SETTLEMENT_J1042 = {
-    "id": SETTLEMENT_1042, "job_id": JOB_1042,
-    "issued_fine_mg": 91600, "piece_fine_mg": 87203, "scrap_fine_mg": 1374,
+# Shape of the ledger's POST /analysis/summary (read-only, finegold) for the golden job.
+SUMMARY_J1042 = {
+    "job_id": JOB_1042, "job_status": "RETURNED", "computed_from": "LOCKED entries only",
+    "issued_fine_mg": 91600, "piece_fine_mg": 87203, "scrap_fine_mg": 1374, "returned_fine_mg": 88577,
     "actual_loss_mg": 3023, "actual_loss_bp": 330, "allowed_wastage_mg": 2748, "allowed_wastage_bp": 300,
-    "excess_mg": 275, "wastage_margin_mg": -275,
-    "labour_earned_paise": 952000, "effective_earnings_paise": 594500,
-    "gold_rate_paise_per_g": 1300000, "gold_rate_source": "MOCK fixture rate",
-    "settlement_status": "PROPOSED",
+    "excess_mg": 275, "band": "BORDERLINE", "notes": [],
 }
+# Shape of one GET /settlements/read row (contracts/schema.sql settlements columns).
+SETTLEMENT_ROW_J1042 = {
+    "id": SETTLEMENT_1042, "job_id": JOB_1042, "jeweller_id": None, "karigar_id": None,
+    "settlement_status": "PROPOSED", "settlement_option": None,
+    "labour_paise": 952000, "wastage_margin_mg": -275, "excess_mg": 275,
+    "gold_rate_paise_per_g": 1300000, "gold_rate_source": "MOCK fixture rate",
+}
+# Paths that perform settle / create_job: refused to agents exactly like the real ledger's agent guard.
+AGENT_FORBIDDEN_POSTS = ("/settlements/draft", "/jobs", "/jobs/draft")
 
 BENCHMARKS = {
     JOB_1042: {"job_id": JOB_1042, "band": "BORDERLINE", "expected_low_bp": 200, "expected_high_bp": 300,
@@ -108,15 +116,26 @@ def create_mock_ledger(token: str = MOCK_AGENT_TOKEN, directory: IdentityDirecto
     app.state.drafts = []          # everything the agents drafted
     app.state.reminders = []
     app.state.agent_runs = []
+    # Fault injection for tests: "timeout" makes every call except audit logging
+    # time out, "unavailable" answers 503. None = healthy.
+    app.state.fault = None
 
     @app.middleware("http")
     async def agent_rules(request: Request, call_next):
+        fault = app.state.fault
+        if fault and not request.url.path.startswith("/agent-runs"):
+            if fault == "timeout":
+                raise httpx.ReadTimeout("MOCK ledger timeout")
+            return _error(503, "LEDGER_UNAVAILABLE", "MOCK ledger unavailable")
         auth = request.headers.get("authorization", "")
         if auth != f"Bearer {token}":
             return _error(401, "UNAUTHORIZED", "missing or invalid agent token")
         path = request.url.path
+        if request.method != "GET" and path.rstrip("/") in AGENT_FORBIDDEN_POSTS:
+            return _error(403, "FORBIDDEN_ROLE", "The agent role cannot perform this action")
         allowed = (request.method == "GET" or path.endswith("/draft") or path.endswith("/remind")
-                   or (request.method == "POST" and path == "/agent-runs"))
+                   or (request.method == "POST" and path in ("/agent-runs", "/agent-runs/log",
+                                                             "/analysis/summary")))
         if not allowed:
             return _error(403, "FORBIDDEN_ROLE", "The agent role cannot perform this action")
         return await call_next(request)
@@ -204,14 +223,21 @@ def create_mock_ledger(token: str = MOCK_AGENT_TOKEN, directory: IdentityDirecto
             return _error(404, "NOT_FOUND", "Dispute not found")
         return Response(content=b"%PDF-1.4\n% MOCK evidence pack\n", media_type="application/pdf")
 
-    @app.post("/settlements/draft")
-    async def settlement_draft(request: Request):
+    @app.post("/analysis/summary")
+    async def analysis_summary(request: Request):
         body = await request.json()
-        if not job_or_404(request, str(body.get("job_id"))):
+        job = job_or_404(request, str(body.get("job_id")))
+        if not job:
             return _error(404, "NOT_FOUND", "Job not found")
-        if body.get("job_id") != JOB_1042:
-            return _error(409, "NOT_RETURNED", "The job has not been returned yet")
-        return JSONResponse(status_code=201, content=SETTLEMENT_J1042)
+        if body.get("job_id") == JOB_1042:
+            return SUMMARY_J1042
+        return {"job_id": body.get("job_id"), "job_status": job.get("status"), "notes": ["No locked ISSUE entry"]}
+
+    @app.get("/settlements/read")
+    async def settlements_read(request: Request, job_id: str | None = None):
+        rows = [SETTLEMENT_ROW_J1042] if job_or_404(request, JOB_1042) else []
+        rows = [r for r in rows if job_id in (None, r["job_id"])]
+        return {"items": rows, "count": len(rows), "total": len(rows)}
 
     async def _draft(request: Request, kind: str, job_id: str | None):
         body = await request.json()
@@ -235,10 +261,6 @@ def create_mock_ledger(token: str = MOCK_AGENT_TOKEN, directory: IdentityDirecto
     async def entry_draft(request: Request):
         body = await request.json()
         return await _draft(request, "entry", str(body.get("job_id")))
-
-    @app.post("/jobs/draft")           # PROPOSED P-1
-    async def job_draft(request: Request):
-        return await _draft(request, "job", None)
 
     @app.post("/jobs/{job_id}/remind")  # PROPOSED P-1
     async def remind(job_id: str, request: Request):

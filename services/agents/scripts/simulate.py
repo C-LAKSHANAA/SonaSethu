@@ -15,6 +15,12 @@ Interactive (keeps the conversation; --inprocess needs no running server):
   python scripts/simulate.py --interactive --inprocess --from 919100000101
   commands: /yes  /no  (press the last buttons)   /repeat  (resend last message id)
             /audio <file> | <transcript>   /image <file>   /as <phone>   /muhurat   /quit
+Through the real WhatsApp webhook (signed payload, replies read from the outbox):
+  python scripts/simulate.py --via-webhook --from 919100000101 --text "J-1042 95.200 gram 22 carat"
+  python scripts/simulate.py --via-webhook --inprocess --interactive --from 919100000101
+  python scripts/simulate.py --via-webhook --bad-signature --text "hi"    (expect HTTP 403)
+  Needs WHATSAPP_APP_SECRET (any local value, the same for the service and this script);
+  --inprocess makes one up. With no WHATSAPP_TOKEN, replies stay in the simulator outbox.
 Demo parties: 919100000101 Manjunath (karigar), 919100000102 Rakesh (karigar),
               919100000201 Suresh (helper), 919100000001 Ravi Jewellers (jeweller).
 """
@@ -25,6 +31,7 @@ import base64
 import json
 import os
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -36,16 +43,22 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")     # Hindi/Kannada on the Windows console
 
 
+def _check(r) -> dict:
+    if r.status_code >= 400:
+        raise SystemExit(f"HTTP {r.status_code}: {r.text[:300]}")
+    return r.json()
+
+
 class HttpTarget:
     def __init__(self, url: str) -> None:
         import httpx
         self._client = httpx.Client(base_url=url, timeout=60)
 
+    def raw(self, method: str, path: str, **kw):
+        return self._client.request(method, path, **kw)
+
     def post(self, path: str, body: dict | None = None) -> dict:
-        r = self._client.post(path, json=body)
-        if r.status_code >= 400:
-            raise SystemExit(f"HTTP {r.status_code}: {r.text[:300]}")
-        return r.json()
+        return _check(self.raw("POST", path, json=body))
 
 
 class InProcessTarget:
@@ -57,11 +70,110 @@ class InProcessTarget:
         self._cm = TestClient(app)
         self._client = self._cm.__enter__()
 
+    def raw(self, method: str, path: str, **kw):
+        return self._client.request(method, path, **kw)
+
     def post(self, path: str, body: dict | None = None) -> dict:
-        r = self._client.post(path, json=body)
-        if r.status_code >= 400:
-            raise SystemExit(f"HTTP {r.status_code}: {r.text[:300]}")
-        return r.json()
+        return _check(self.raw("POST", path, json=body))
+
+
+# ------------------------------------------------------------ webhook mode
+def load_app_secret() -> str:
+    """WHATSAPP_APP_SECRET from the environment, else from services/agents/.env.
+
+    This is the *local* signing secret the service checks; any value works for
+    local testing, no Meta account is needed. It is never printed.
+    """
+    secret = os.environ.get("WHATSAPP_APP_SECRET", "")
+    env_file = SERVICE_DIR / ".env"
+    if not secret and env_file.exists():
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            key, sep, value = line.partition("=")
+            if sep and key.strip() == "WHATSAPP_APP_SECRET":
+                secret = value.strip().strip('"').strip("'")
+    return secret
+
+
+def sign(raw: bytes, secret: str) -> str:
+    import hashlib
+    import hmac
+    return "sha256=" + hmac.new(secret.encode(), raw, hashlib.sha256).hexdigest()
+
+
+def whatsapp_payload(body: dict, media_id: str | None = None) -> dict:
+    """Turn a simulator body into a WhatsApp Cloud API webhook payload."""
+    msg: dict = {"from": body["sender"].lstrip("+"), "id": body["message_id"], "timestamp": str(int(time.time()))}
+    if body.get("button_id"):
+        msg.update(type="interactive", interactive={"type": "button_reply",
+                                                     "button_reply": {"id": body["button_id"], "title": "button"}})
+    elif body.get("audio_base64") is not None:
+        msg.update(type="audio", audio={"id": media_id, "mime_type": body.get("audio_mime", "audio/ogg")})
+    elif body.get("image_base64") is not None:
+        image = {"id": media_id, "mime_type": "image/jpeg"}
+        if body.get("text"):
+            image["caption"] = body["text"]
+        msg.update(type="image", image=image)
+    else:
+        msg.update(type="text", text={"body": body.get("text") or ""})
+    return {"object": "whatsapp_business_account",
+            "entry": [{"id": "SIMULATOR", "changes": [{"field": "messages", "value": {
+                "messaging_product": "whatsapp",
+                "metadata": {"display_phone_number": "SIMULATOR", "phone_number_id": "SIMULATOR"},
+                "contacts": [{"wa_id": msg["from"]}], "messages": [msg]}}]}]}
+
+
+class WebhookSender:
+    """Sends simulated messages through the real WhatsApp webhook (signature included)."""
+
+    def __init__(self, target, secret: str, wait: float = 10.0) -> None:
+        if not secret:
+            raise SystemExit(
+                "webhook mode needs WHATSAPP_APP_SECRET (any local value; no Meta account needed).\n"
+                "Set the same value for the service and this script, e.g. in PowerShell:\n"
+                "  $env:WHATSAPP_APP_SECRET = \"local-dev-secret\"   (before starting uvicorn and here)\n"
+                "or put WHATSAPP_APP_SECRET=... in services/agents/.env")
+        self.target, self.secret, self.wait = target, secret, wait
+
+    def send(self, body: dict, *, bad_signature: bool = False) -> dict:
+        media_id = None
+        b64 = body.get("audio_base64") or body.get("image_base64")
+        if b64 is not None:
+            media_id = _check(self.target.raw("POST", "/simulator/media", json={
+                "content_base64": b64, "transcript": body.get("transcript")}))["id"]
+        raw = json.dumps(whatsapp_payload(body, media_id), ensure_ascii=False).encode()
+        signature = sign(raw, "wrong-" + self.secret if bad_signature else self.secret)
+        r = self.target.raw("POST", "/webhooks/whatsapp", content=raw,
+                            headers={"Content-Type": "application/json", "X-Hub-Signature-256": signature})
+        ack = {"http_status": r.status_code, "body": r.json() if r.content else None}
+        replies: list[dict] = []
+        if r.status_code == 200:
+            sender = body["sender"].lstrip("+")
+            deadline = time.monotonic() + self.wait
+            while True:          # the webhook acks first and processes in the background
+                replies += _check(self.target.raw("GET", f"/simulator/outbox/{sender}"))["replies"]
+                if replies or time.monotonic() > deadline:
+                    break
+                time.sleep(0.3)
+        return {"webhook": ack, "message_id": body["message_id"], "sender": body["sender"], "replies": replies}
+
+
+def show_webhook(result: dict) -> list[str]:
+    ack = result["webhook"]
+    print(f"\n[SIMULATOR via webhook] in <- {result['sender']} id={result['message_id']}")
+    print(f"  POST /webhooks/whatsapp -> HTTP {ack['http_status']} {json.dumps(ack['body'], ensure_ascii=False)}")
+    if ack["http_status"] != 200:
+        return []
+    if not result["replies"]:
+        print("  (no reply: duplicate message id, or the bot is still working)")
+    buttons: list[str] = []
+    for rep in result["replies"]:
+        print(f"[SIMULATOR] out -> ({rep['kind']})")
+        for line in (rep.get("text") or "").splitlines():
+            print(f"    {line}")
+        for b in rep.get("buttons") or []:
+            print(f"    [ {b['title']} ]  id={b['id']}")
+            buttons.append(b["id"])
+    return buttons
 
 
 def b64file(path: str) -> str:
@@ -116,7 +228,7 @@ def build_body(sender: str, *, text=None, audio=None, transcript=None, image=Non
     return body
 
 
-def interactive(target, sender: str, verbose: bool) -> None:
+def interactive(target, sender: str, verbose: bool, webhook: "WebhookSender | None" = None) -> None:
     print("SonaSetu WhatsApp SIMULATOR. Type a message, or /help.")
     last_buttons: list[str] = []
     last_body: dict | None = None
@@ -158,7 +270,8 @@ def interactive(target, sender: str, verbose: bool) -> None:
         else:
             body = build_body(sender, text=line)
         last_body = body
-        buttons = show(target.post("/simulator/messages", body), verbose)
+        buttons = (show_webhook(webhook.send(body)) if webhook
+                   else show(target.post("/simulator/messages", body), verbose))
         if buttons:
             last_buttons = buttons
 
@@ -176,18 +289,31 @@ def main() -> None:
     ap.add_argument("--url", default=os.environ.get("AGENTS_URL", "http://localhost:8100"))
     ap.add_argument("--inprocess", action="store_true", help="run the service inside this process")
     ap.add_argument("--interactive", action="store_true")
+    ap.add_argument("--via-webhook", action="store_true",
+                    help="send a signed WhatsApp Cloud API payload to /webhooks/whatsapp (needs WHATSAPP_APP_SECRET)")
+    ap.add_argument("--bad-signature", action="store_true", help="with --via-webhook: sign with a wrong secret")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args()
 
+    webhook = None
+    if args.via_webhook:
+        secret = load_app_secret()
+        if args.inprocess and not secret:
+            secret = os.environ["WHATSAPP_APP_SECRET"] = f"inprocess-{uuid.uuid4().hex}"
     target = InProcessTarget() if args.inprocess else HttpTarget(args.url)
+    if args.via_webhook:
+        webhook = WebhookSender(target, secret)
     if args.interactive:
-        interactive(target, args.sender, args.verbose)
+        interactive(target, args.sender, args.verbose, webhook)
         return
     if not any([args.text, args.audio, args.image, args.button]):
         ap.error("give --text, --audio, --image or --button (or use --interactive)")
     body = build_body(args.sender, text=args.text, audio=args.audio, transcript=args.transcript, image=args.image,
                       button=args.button, message_id=args.message_id, language=args.lang)
-    show(target.post("/simulator/messages", body), verbose=True)
+    if webhook:
+        show_webhook(webhook.send(body, bad_signature=args.bad_signature))
+    else:
+        show(target.post("/simulator/messages", body), verbose=True)
 
 
 if __name__ == "__main__":

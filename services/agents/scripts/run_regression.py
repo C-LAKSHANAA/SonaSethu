@@ -18,6 +18,7 @@ for key in ("LEDGER_BASE_URL", "AGENT_TOKEN", "LYZR_API_KEY", "SARVAM_API_KEY", 
             "WHATSAPP_PHONE_ID", "TELEGRAM_BOT_TOKEN", "AGENTS_INTERNAL_TOKEN", "SCHEDULER_ENABLED"):
     os.environ.pop(key, None)          # force mock mode whatever is in .env or the shell
 os.environ["SIMULATOR_ENABLED"] = "1"
+os.environ["WHATSAPP_APP_SECRET"] = "regression-local-secret"   # signs webhook steps only
 os.environ["SONASETU_SKIP_DOTENV"] = "1"   # never read a real .env in tests
 os.environ.setdefault("USE_MOCK_LEDGER", "1")
 

@@ -21,14 +21,24 @@ class SimulatorChannel(Channel):
     def __init__(self) -> None:
         self.outbox: dict[str, list[OutboundMessage]] = defaultdict(list)
         self._media: dict[str, bytes] = {}
+        self._hints: dict[str, str] = {}
 
-    def register_media(self, content: bytes) -> str:
-        """Store uploaded simulator media in memory and return its media id."""
+    def register_media(self, content: bytes, transcript_hint: str | None = None) -> str:
+        """Store uploaded simulator media in memory and return its media id.
+
+        ``transcript_hint`` is what a simulated voice note says; only the mock
+        speech provider uses it (real speech providers ignore it).
+        """
         if len(content) > MAX_SIM_MEDIA_BYTES:
             raise ChannelError("simulator media too large")
         media_id = f"simmedia-{uuid.uuid4()}"
         self._media[media_id] = content
+        if transcript_hint:
+            self._hints[media_id] = transcript_hint[:2000]
         return media_id
+
+    def transcript_hint(self, media_id: str) -> str | None:
+        return self._hints.get(media_id)
 
     def _record(self, msg: OutboundMessage) -> OutboundMessage:
         msg.delivered = True
