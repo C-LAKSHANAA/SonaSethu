@@ -1,0 +1,149 @@
+"use client";
+
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
+import { EvidenceThumbnail } from "@/components/EvidenceThumbnail";
+import { ErrorBox, Field, Loading, useFieldError } from "@/components/ui";
+import { CHECK_WEIGHTS_MG, type ScaleCheckResult } from "@/lib/api/ledger";
+import { useLedger } from "@/lib/api/useLedger";
+import { parseGramsToMg } from "@/lib/format/parse";
+import { formatGrams } from "@/lib/format/units";
+import { useT } from "@/lib/i18n/language";
+
+/** Daily check weight (design doc 5.1): one photo each morning that answers "was the scale right?". */
+export default function ScaleCheckPage() {
+  const { t } = useT();
+  const fieldError = useFieldError();
+  const ledger = useLedger();
+  const qc = useQueryClient();
+  const scales = useQuery({ queryKey: ["scales"], queryFn: ledger.listScales });
+
+  const [scaleId, setScaleId] = useState("");
+  const [referenceMg, setReferenceMg] = useState<number>(50000);
+  const [reading, setReading] = useState("");
+  const [evidence, setEvidence] = useState<{ id: string; url: string } | null>(null);
+  const [touched, setTouched] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [result, setResult] = useState<ScaleCheckResult | null>(null);
+
+  const pReading = parseGramsToMg(reading, { min: 1 });
+
+  async function onPhoto(file: File | undefined) {
+    if (!file) return;
+    setBusy(true);
+    try {
+      const ev = await ledger.uploadEvidence(file, "CHECK_WEIGHT_PHOTO");
+      setEvidence({ id: ev.evidence_id, url: ev.url });
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (!scaleId || !pReading.ok) return;
+    setBusy(true);
+    setError(null);
+    setResult(null);
+    try {
+      const r = await ledger.submitScaleCheck({
+        scale_id: scaleId,
+        reference_mg: referenceMg,
+        reading_mg: pReading.value,
+        evidence_id: evidence?.id ?? null,
+      });
+      setResult(r);
+      qc.invalidateQueries({ queryKey: ["scales"] });
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (scales.isLoading) return <Loading />;
+  if (scales.error) return <ErrorBox error={scales.error} onRetry={() => scales.refetch()} />;
+
+  return (
+    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-4">
+      <h1 className="text-2xl font-bold">{t("nav.scaleCheck")}</h1>
+      <p className="text-gray-700">{t("scaleCheck.hint")}</p>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="field-label">{t("capture.scale")}</legend>
+        {scales.data?.map((s) => (
+          <label
+            key={s.scale_id}
+            className={`flex min-h-tap cursor-pointer items-center gap-3 rounded-lg border-2 p-3 ${
+              scaleId === s.scale_id ? "border-gold-700 bg-gold-50" : "border-gray-400"
+            }`}
+          >
+            <input type="radio" name="scale" className="h-5 w-5" checked={scaleId === s.scale_id} onChange={() => setScaleId(s.scale_id)} />
+            <span className="flex flex-col">
+              <span className="font-semibold">{s.name}</span>
+              <span className="text-sm text-gray-700">
+                {s.checked_today ? `✓ ${t("scaleCheck.checkedToday")}` : t("scaleCheck.notCheckedToday")}
+                {s.last_verified_on ? ` · ${t("scaleCheck.lastVerified", { date: s.last_verified_on })}` : ""}
+              </span>
+            </span>
+          </label>
+        ))}
+        {touched && !scaleId && <p className="text-sm font-semibold text-red-700">{fieldError("EMPTY")}</p>}
+      </fieldset>
+
+      <fieldset>
+        <legend className="field-label">{t("scaleCheck.reference")}</legend>
+        <div className="grid grid-cols-4 gap-2">
+          {CHECK_WEIGHTS_MG.map((w) => (
+            <button
+              key={w}
+              type="button"
+              aria-pressed={referenceMg === w}
+              onClick={() => setReferenceMg(w)}
+              className={`min-h-tap rounded-lg border-2 font-mono text-sm font-semibold ${
+                referenceMg === w ? "border-gold-700 bg-gold-700 text-white" : "border-gray-500"
+              }`}
+            >
+              {formatGrams(w)} g
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <Field id="reading" label={t("scaleCheck.reading")} error={touched && !pReading.ok ? fieldError(pReading.reason) : null}>
+        <input id="reading" className="field-input font-mono text-2xl" inputMode="decimal" placeholder="0.000" value={reading} onChange={(e) => setReading(e.target.value)} />
+      </Field>
+
+      <div className="flex items-center gap-3">
+        <label className="btn-secondary cursor-pointer">
+          {t("capture.takePhoto")}
+          <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => onPhoto(e.target.files?.[0])} />
+        </label>
+        {evidence && <EvidenceThumbnail kind="photo" url={evidence.url} />}
+        <span className="text-sm text-gray-700">{evidence ? t("capture.photoAttached") : t("scaleCheck.photo")}</span>
+      </div>
+
+      {result && (
+        <p
+          role="status"
+          className={`rounded-lg border-2 p-3 font-semibold ${
+            result.within_tolerance ? "border-green-600 bg-green-50 text-green-900" : "border-red-600 bg-red-50 text-red-900"
+          }`}
+        >
+          {t(result.within_tolerance ? "scaleCheck.ok" : "scaleCheck.bad", {
+            dev: formatGrams(result.deviation_mg, { unit: true, signed: true }),
+          })}
+        </p>
+      )}
+      {error ? <ErrorBox error={error} /> : null}
+
+      <button type="submit" className="btn-primary" disabled={busy}>
+        {busy ? t("common.loading") : t("scaleCheck.submit")}
+      </button>
+    </form>
+  );
+}

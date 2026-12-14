@@ -1,0 +1,77 @@
+version: '3.9'
+
+services:
+  # PostgreSQL Ledger Database (append-only)
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: sonasetu_ledger
+      POSTGRES_USER: ledger_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../contracts/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledger_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Ledger Service (FastAPI)
+  ledger:
+    build:
+      context: ..
+      dockerfile: Dockerfile.ledger
+    environment:
+      DATABASE_URL: postgresql://ledger_user:${DB_PASSWORD}@postgres:5432/sonasetu_ledger
+      JWT_SECRET: ${JWT_SECRET}
+      ENVIRONMENT: ${ENVIRONMENT}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../services/ledger:/app/ledger
+
+  # Agents Service (Lyzr + Sarvam)
+  agents:
+    build:
+      context: ..
+      dockerfile: Dockerfile.agents
+    environment:
+      DATABASE_URL: postgresql://ledger_user:${DB_PASSWORD}@postgres:5432/sonasetu_ledger
+      LYZR_API_KEY: ${LYZR_API_KEY}
+      SARVAM_API_KEY: ${SARVAM_API_KEY}
+    ports:
+      - "8001:8001"
+    depends_on:
+      - ledger
+    volumes:
+      - ../services/agents:/app/agents
+
+  # Frontend (Next.js)
+  frontend:
+    build:
+      context: ../apps/web
+      dockerfile: Dockerfile
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_AGENTS_URL: http://localhost:8001
+    ports:
+      - "3000:3000"
+    depends_on:
+      - ledger
+    volumes:
+      - ../apps/web:/app/web
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  default:
+    name: sonasetu-network
+    driver: bridge

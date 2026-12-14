@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "SonaSetu PR Review & Merge",
+  "description": "Automatically review PRs against SonaSetu's golden rules (integer-only arithmetic, J-1042 golden test, CODEOWNERS compliance, append-only ledger, agent read-and-draft only) and merge to main if valid. Flag contract changes requiring all-four approval.",
+  "version": "1",
+  "when": {
+    "type": "promptSubmit"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Review this PR against SonaSetu's golden rules:\n\n1. **Golden Rules Check:**\n   - No floating-point for gold/money (integer mg, ppt, bp, paise only)\n   - No LLM arithmetic (all numbers from deterministic code)\n   - J-1042 golden test passes (issued 100k mg @ 916 ppt → fine 91,600 mg; piece 95,200 mg → 87,203 mg; scrap 1,500 mg → 1,374 mg; loss 330 bp; excess 275 mg; band BORDERLINE)\n   - Append-only ledger with no auto-approval\n   - Agent tokens read-and-draft only (no attest/lock/payment endpoints)\n\n2. **CODEOWNERS Compliance:**\n   - Person A: services/ledger/, packages/finegold/, contracts/, infra/anchor/\n   - Person B: services/agents/, packages/prompts/\n   - Person C: apps/web/\n   - Person D: services/ledger/app/analytics/, services/ledger/app/documents/, services/ledger/app/routers/analytics.py, services/ledger/app/routers/documents.py, seed/, infra/, tests/e2e/, docs/, .github/\n   - contracts/ requires ALL FOUR approvals\n\n3. **Decision:**\n   - If all checks pass: \"APPROVED for merge\"\n   - If contract/ modified and not all-four-approval labeled: \"PENDING: needs all-four-approval label and B/C/D approvals\"\n   - If golden rules violated: \"REJECT: list specific violations\"\n   - If ownership violated: \"REJECT: Person X cannot edit Person Y's directory without approval\"\n\n4. **Action:** If APPROVED, merge to main with message describing compliance verification."
+  }
+}

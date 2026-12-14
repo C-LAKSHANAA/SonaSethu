@@ -1,0 +1,1262 @@
+openapi: 3.0.0
+info:
+  title: SonaSetu Ledger API
+  version: v1
+  description: Gold job-work ledger with blind dual capture and AI agents
+
+servers:
+  - url: http://localhost:8000
+    description: Local development
+  - url: https://api.sonasetu.example.com
+    description: Production
+
+paths:
+  /auth/request-code:
+    post:
+      summary: Request magic link and one-time code
+      operationId: requestCode
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone_number:
+                  type: string
+                  example: "+919876543210"
+              required: [phone_number]
+      responses:
+        '200':
+          description: Code sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "code_sent"
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /auth/verify:
+    post:
+      summary: Verify one-time code and get JWT
+      operationId: verifyCode
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone_number:
+                  type: string
+                code:
+                  type: string
+              required: [phone_number, code]
+      responses:
+        '200':
+          description: JWT token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    example: "eyJhbGc..."
+                  party_id:
+                    type: string
+                    format: uuid
+                  role:
+                    type: string
+                    enum: [jeweller_owner, counter_staff, karigar, karigar_helper, refiner, customer, agent]
+        '401':
+          $ref: '#/components/responses/AuthError'
+
+  /jobs:
+    post:
+      summary: Create a job
+      operationId: createJob
+      tags:
+        - Jobs
+      security:
+        - Bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                customer_id:
+                  type: string
+                  format: uuid
+                design_description:
+                  type: string
+                design_category:
+                  type: string
+                occasion_date:
+                  type: string
+                  format: date
+              required: [design_category, occasion_date]
+      responses:
+        '201':
+          description: Job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '403':
+          $ref: '#/components/responses/ForbiddenRole'
+
+    get:
+      summary: List jobs (role-filtered)
+      operationId: listJobs
+      tags:
+        - Jobs
+      security:
+        - Bearer: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Job'
+
+  /jobs/{id}:
+    get:
+      summary: Get a job by ID
+      operationId: getJob
+      tags:
+        - Jobs
+      security:
+        - Bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Job details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /captures:
+    post:
+      summary: Submit one independent reading for an entry
+      operationId: submitCapture
+      tags:
+        - Captures
+      security:
+        - Bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                entry_id:
+                  type: string
+                  format: uuid
+                value_mg:
+                  type: integer
+                source:
+                  type: string
+                  enum: [PHOTO_OCR, VOICE, TYPED, SCALE_DEVICE]
+                evidence_id:
+                  type: string
+                scale_id:
+                  type: string
+                  format: uuid
+              required: [entry_id, value_mg, source, scale_id]
+      responses:
+        '201':
+          description: Capture recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  entry_id:
+                    type: string
+                    format: uuid
+                  entry_status:
+                    type: string
+                    enum: [DRAFT, AWAITING_COUNTERPARTY, MISMATCH, LOCKED]
+                  message:
+                    type: string
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /attestations:
+    post:
+      summary: A party signs an entry or settlement
+      operationId: attestEntry
+      tags:
+        - Attestations
+      security:
+        - Bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                entry_id:
+                  type: string
+                  format: uuid
+                settlement_id:
+                  type: string
+                  format: uuid
+                settlement_option:
+                  type: string
+                  enum: [KARIGAR_RETURNS_METAL, DEDUCT_AT_RATE, HOLD_FOR_REFINER, CARRY_FORWARD]
+      responses:
+        '200':
+          description: Attestation recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+        '403':
+          $ref: '#/components/responses/ForbiddenRole'
+
+  /entries/{id}:
+    get:
+      summary: Read an entry
+      operationId: getEntry
+      tags:
+        - Entries
+      security:
+        - Bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Entry details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entry'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /entries/{id}/verify:
+    get:
+      summary: Verify entry hash chain and anchor
+      operationId: verifyEntry
+      tags:
+        - Entries
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid:
+                    type: boolean
+                  entry_hash:
+                    type: string
+                  chain_valid:
+                    type: boolean
+                  anchor_date:
+                    type: string
+                    format: date
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /scale-checks:
+    post:
+      summary: Daily check-weight reading and photo
+      operationId: submitScaleCheck
+      tags:
+        - Scales
+      security:
+        - Bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                scale_id:
+                  type: string
+                  format: uuid
+                check_weight_mg:
+                  type: integer
+                reading_mg:
+                  type: integer
+                photo_evidence_id:
+                  type: string
+      responses:
+        '201':
+          description: Check recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+
+  /milestones/draft:
+    post:
+      summary: Draft a milestone update (needs confirmation)
+      operationId: draftMilestone
+      tags:
+        - Milestones
+      security:
+        - Bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                job_id:
+                  type: string
+                  format: uuid
+                milestone_name:
+                  type: string
+                actual_date:
+                  type: string
+                  format: date
+      responses:
+        '201':
+          description: Milestone drafted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+
+  /milestones/{id}/confirm:
+    post:
+      summary: Karigar confirms a drafted milestone
+      operationId: confirmMilestone
+      tags:
+        - Milestones
+      security:
+        - Bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Milestone confirmed
+
+  /me/account:
+    get:
+      summary: Karigar's full cross-jeweller account
+      operationId: getMyAccount
+      tags:
+        - Account
+      security:
+        - Bearer: []
+      responses:
+        '200':
+          description: Account details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  karigar_id:
+                    type: string
+                    format: uuid
+                  balances_by_jeweller:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        jeweller_id:
+                          type: string
+                          format: uuid
+                        metal_balance_mg:
+                          type: integer
+                        money_balance_paise:
+                          type: integer
+
+  /me/export:
+    get:
+      summary: Export karigar's account as PDF
+      operationId: exportMyAccount
+      tags:
+        - Account
+      security:
+        - Bearer: []
+      responses:
+        '200':
+          description: PDF export
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+
+  /settlements/draft:
+    post:
+      summary: Compute mass balance and propose a settlement
+      operationId: draftSettlement
+      tags:
+        - Settlements
+      security:
+        - Bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                job_id:
+                  type: string
+                  format: uuid
+                gold_rate_paise_per_g:
+                  type: integer
+      responses:
+        '201':
+          description: Settlement drafted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettlementProposal'
+
+  /settlements/{id}/attest:
+    post:
+      summary: Sign with a chosen settlement option
+      operationId: attestSettlement
+      tags:
+        - Settlements
+      security:
+        - Bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                settlement_option:
+                  type: string
+                  enum: [KARIGAR_RETURNS_METAL, DEDUCT_AT_RATE, HOLD_FOR_REFINER, CARRY_FORWARD]
+      responses:
+        '200':
+          description: Settlement signed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+
+  /payments/upi-request:
+    post:
+      summary: Create UPI payment link and QR
+      operationId: createUPIRequest
+      tags:
+        - Payments
+      security:
+        - Bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                settlement_id:
+                  type: string
+                  format: uuid
+      responses:
+        '201':
+          description: UPI link and QR created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  upi_string:
+                    type: string
+                  qr_code:
+                    type: string
+                    format: base64
+
+  /payments/{id}/confirm:
+    post:
+      summary: Karigar confirms payment receipt
+      operationId: confirmPayment
+      tags:
+        - Payments
+      security:
+        - Bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Payment confirmed
+
+  /lots:
+    post:
+      summary: Create a Dhool Khata scrap lot
+      operationId: createScrapLot
+      tags:
+        - ScrapLots
+      security:
+        - Bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                job_ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                total_weight_mg:
+                  type: integer
+      responses:
+        '201':
+          description: Lot created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+
+  /lots/{id}/assay:
+    post:
+      summary: Record refiner assay result
+      operationId: submitAssay
+      tags:
+        - ScrapLots
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                recovered_fine_mg:
+                  type: integer
+                refiner_charges_paise:
+                  type: integer
+      responses:
+        '200':
+          description: Assay recorded and credit allocated
+
+  /lots/{id}:
+    get:
+      summary: Get scrap lot details
+      operationId: getScrapLot
+      tags:
+        - ScrapLots
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Lot details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  total_weight_mg:
+                    type: integer
+                  recovered_fine_mg:
+                    type: integer
+
+  /disputes:
+    post:
+      summary: Raise a dispute
+      operationId: createDispute
+      tags:
+        - Disputes
+      security:
+        - Bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                job_id:
+                  type: string
+                  format: uuid
+                summary:
+                  type: string
+      responses:
+        '201':
+          description: Dispute created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+
+  /disputes/{id}:
+    get:
+      summary: Get dispute details
+      operationId: getDispute
+      tags:
+        - Disputes
+      security:
+        - Bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Dispute details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  job_id:
+                    type: string
+                    format: uuid
+                  summary:
+                    type: string
+
+  /disputes/{id}/pack:
+    get:
+      summary: Generate evidence pack PDF
+      operationId: generateDisputePack
+      tags:
+        - Disputes
+      security:
+        - Bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Evidence pack PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+
+  /analytics/benchmark:
+    get:
+      summary: FairLoss benchmark for a job
+      operationId: getBenchmark
+      tags:
+        - Analytics
+      security:
+        - Bearer: []
+      parameters:
+        - name: job_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Benchmark result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BenchmarkResult'
+
+  /analytics/risk:
+    get:
+      summary: Deadline slippage forecast
+      operationId: getRiskForecast
+      tags:
+        - Analytics
+      security:
+        - Bearer: []
+      parameters:
+        - name: job_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Risk forecast
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  p_late:
+                    type: number
+                    format: float
+                  expected_finish:
+                    type: string
+                    format: date
+                  drivers:
+                    type: array
+                    items:
+                      type: string
+
+  /analytics/capacity/{karigar_id}:
+    get:
+      summary: Karigar's load forecast and capacity signal
+      operationId: getCapacitySignal
+      tags:
+        - Analytics
+      security:
+        - Bearer: []
+      parameters:
+        - name: karigar_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Capacity data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  level:
+                    type: string
+                    enum: [AVAILABLE, BUSY, FULL]
+                  utilisation_pct:
+                    type: integer
+
+  /profiles/{party_id}:
+    get:
+      summary: Trust profile for a party
+      operationId: getTrustProfile
+      tags:
+        - Profiles
+      parameters:
+        - name: party_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Trust profile
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  party_id:
+                    type: string
+                    format: uuid
+                  role:
+                    type: string
+                  components:
+                    type: array
+                    items:
+                      type: object
+                  reasons:
+                    type: array
+                    items:
+                      type: string
+
+  /profiles/share:
+    post:
+      summary: Create shareable credential
+      operationId: shareProfile
+      tags:
+        - Profiles
+      security:
+        - Bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                expires_in_days:
+                  type: integer
+      responses:
+        '201':
+          description: Credential created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  credential_url:
+                    type: string
+                  qr_code:
+                    type: string
+                    format: base64
+
+  /documents/challan/{job_id}:
+    get:
+      summary: Delivery challan PDF
+      operationId: getChallan
+      tags:
+        - Documents
+      security:
+        - Bearer: []
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Challan PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+
+  /documents/receipt/{entry_id}:
+    get:
+      summary: Receipt PDF for an entry
+      operationId: getReceipt
+      tags:
+        - Documents
+      security:
+        - Bearer: []
+      parameters:
+        - name: entry_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Receipt PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+
+  /documents/statement/{settlement_id}:
+    get:
+      summary: Settlement statement PDF
+      operationId: getStatement
+      tags:
+        - Documents
+      security:
+        - Bearer: []
+      parameters:
+        - name: settlement_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Statement PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+
+  /documents/itc04:
+    get:
+      summary: ITC-04 export as CSV
+      operationId: exportITC04
+      tags:
+        - Documents
+      security:
+        - Bearer: []
+      parameters:
+        - name: period_start
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: period_end
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: ITC-04 CSV
+          content:
+            text/csv:
+              schema:
+                type: string
+
+  /public/track/{token}:
+    get:
+      summary: Customer milestone view (no gold data)
+      operationId: getCustomerStatus
+      tags:
+        - Public
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Job milestones and status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id:
+                    type: string
+                    format: uuid
+                  milestones:
+                    type: array
+                    items:
+                      type: object
+                  expected_date:
+                    type: string
+                    format: date
+                  huid:
+                    type: string
+
+  /agent-runs:
+    post:
+      summary: Log an agent run
+      operationId: logAgentRun
+      tags:
+        - AgentAudit
+      security:
+        - AgentBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                agent_name:
+                  type: string
+                input_hash:
+                  type: string
+                tools_called:
+                  type: array
+                  items:
+                    type: string
+                output:
+                  type: object
+      responses:
+        '201':
+          description: Run logged
+
+components:
+  schemas:
+    Job:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        jeweller_id:
+          type: string
+          format: uuid
+        karigar_id:
+          type: string
+          format: uuid
+        design_category:
+          type: string
+        occasion_date:
+          type: string
+          format: date
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    Entry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        job_id:
+          type: string
+          format: uuid
+        entry_type:
+          type: string
+        gross_mg:
+          type: integer
+        purity_ppt:
+          type: integer
+        entry_status:
+          type: string
+        entry_hash:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    SettlementProposal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        job_id:
+          type: string
+          format: uuid
+        issued_fine_mg:
+          type: integer
+          example: 91600
+        piece_fine_mg:
+          type: integer
+          example: 87203
+        scrap_fine_mg:
+          type: integer
+          example: 1374
+        actual_loss_mg:
+          type: integer
+          example: 3023
+        actual_loss_bp:
+          type: integer
+          example: 330
+        allowed_wastage_mg:
+          type: integer
+          example: 2748
+        allowed_wastage_bp:
+          type: integer
+          example: 300
+        excess_mg:
+          type: integer
+          example: 275
+        labour_earned_paise:
+          type: integer
+        wastage_margin_mg:
+          type: integer
+        effective_earnings_paise:
+          type: integer
+        gold_rate_paise_per_g:
+          type: integer
+        gold_rate_source:
+          type: string
+        settlement_status:
+          type: string
+
+    BenchmarkResult:
+      type: object
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        band:
+          type: string
+          enum: [NORMAL, BORDERLINE, NEEDS_REVIEW]
+          example: BORDERLINE
+        expected_low_bp:
+          type: integer
+          example: 200
+        expected_high_bp:
+          type: integer
+          example: 300
+        actual_loss_bp:
+          type: integer
+          example: 330
+        comparables:
+          type: array
+          items:
+            type: object
+            properties:
+              job_id:
+                type: string
+                format: uuid
+              loss_bp:
+                type: integer
+        reasons:
+          type: array
+          items:
+            type: string
+          example: ["Design complexity", "High waste material"]
+        pattern_flag:
+          type: boolean
+          example: false
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: "VALIDATION_ERROR"
+            message:
+              type: string
+              example: "Invalid input"
+            details:
+              type: object
+
+  responses:
+    ValidationError:
+      description: Validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: "VALIDATION_ERROR"
+              message: "Invalid input"
+              details: {}
+
+    AuthError:
+      description: Authentication failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: "AUTH_FAILED"
+              message: "Invalid code"
+              details: {}
+
+    ForbiddenRole:
+      description: Role not authorized for this action
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: "FORBIDDEN_ROLE"
+              message: "Agent cannot perform this action"
+              details: {}
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: "NOT_FOUND"
+              message: "Entry not found"
+              details: {}
+
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token from /auth/verify
+
+    AgentBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Agent token for read/draft/remind operations

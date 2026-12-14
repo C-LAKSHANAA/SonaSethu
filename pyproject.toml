@@ -1,0 +1,83 @@
+[build-system]
+requires = ["setuptools>=65.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sonasetu"
+version = "0.1.0"
+description = "Gold ledger for job-work settlements"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "Internal"}
+authors = [
+    {name = "Person A", email = "person-a@sonasetu.local"},
+    {name = "Person B", email = "person-b@sonasetu.local"},
+    {name = "Person C", email = "person-c@sonasetu.local"},
+    {name = "Person D", email = "person-d@sonasetu.local"},
+]
+
+dependencies = [
+    "pydantic>=2.5.0",
+    "sqlalchemy>=2.0.0",
+    "fastapi>=0.109.0",
+    "uvicorn>=0.27.0",
+    "alembic>=1.13.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.12.0",
+    "ruff>=0.1.8",
+    "mypy>=1.8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["services/ledger/tests", "packages/finegold/tests", "tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+addopts = "--tb=short -v"
+asyncio_mode = "auto"
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+
+[tool.black]
+line-length = 100
+target-version = ['py311']
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | _build
+  | buck-out
+  | build
+  | dist
+)/
+'''
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = ["E", "F", "W"]
+ignore = ["E501"]  # line too long (handled by black)
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]
+
+[project.urls]
+Homepage = "https://github.com/C-LAKSHANAA/SonaSetu"
+Repository = "https://github.com/C-LAKSHANAA/SonaSetu.git"
+Documentation = "https://github.com/C-LAKSHANAA/SonaSetu"
+
