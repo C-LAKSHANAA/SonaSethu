@@ -22,7 +22,7 @@ _SETTLEMENT_RE = re.compile(r"\b(settle\w*|settlement|hisaab|hisab|statement|maj
 _BENCHMARK_RE = re.compile(r"\b(loss|ghat|ghatti|benchmark|wastage|fairloss|normal\?|ನಷ್ಟ|घट)\b")
 _JOBS_RE = re.compile(r"\b(jobs?|orders?|deadline|due|risk|kaam|kelasa|delivery date|muhurat|काम|ಕೆಲಸ)\b")
 _CAPACITY_RE = re.compile(r"\b(busy|capacity|load|workload|free|khali|ಬ್ಯುಸಿ)\b")
-_HELP_RE = re.compile(r"^(hi|hello|namaste|namaskar|help|menu|start|/start|नमस्ते|ನಮಸ್ಕಾರ)\b")
+_HELP_RE = re.compile(r"^(hi|hello|namaste|namaskara?|namaskaara|help|menu|start|/start|नमस्ते|ನಮಸ್ಕಾರ)\b")
 
 
 class Manager:

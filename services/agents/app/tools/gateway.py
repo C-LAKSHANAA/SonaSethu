@@ -31,13 +31,14 @@ AGENT_TOOLS: dict[str, frozenset[str]] = {
     "saathi": frozenset({"read_my_account", "list_jobs", "read_job", "find_job_by_ref", "read_draft",
                          "draft_entry", "draft_milestone", "capacity_check", "get_risk", "get_benchmark",
                          "build_evidence_pack", "send_reminder"}),
-    "munim": frozenset({"list_jobs", "read_job", "find_job_by_ref", "read_draft", "create_job_draft",
+    # No tool may create a job or a settlement: create_job and settle are forbidden to agents.
+    "munim": frozenset({"list_jobs", "read_job", "find_job_by_ref", "read_draft",
                         "draft_entry", "send_reminder", "capacity_check", "get_risk",
-                        "compute_settlement_draft"}),
+                        "analysis_summary", "read_settlements"}),
     "muhurat": frozenset({"list_jobs", "read_job", "find_job_by_ref", "capacity_check", "get_risk",
                           "draft_milestone", "send_reminder"}),
-    "hisaab": frozenset({"read_job", "find_job_by_ref", "read_draft", "compute_settlement_draft",
-                         "get_benchmark"}),
+    "hisaab": frozenset({"read_job", "find_job_by_ref", "read_draft", "analysis_summary",
+                         "read_settlements", "get_benchmark"}),
     "panch": frozenset({"read_job", "find_job_by_ref", "read_draft", "get_benchmark", "build_evidence_pack"}),
 }
 

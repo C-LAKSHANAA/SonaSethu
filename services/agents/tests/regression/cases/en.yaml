@@ -66,7 +66,7 @@
   sender: "919100000101"
   steps:
     - say: "explain the settlement for J-1042"
-      expect: {agent: hisaab, tools: [compute_settlement_draft],
+      expect: {agent: hisaab, tools: [analysis_summary, read_settlements],
                contains: ["91.600", "87.203", "1.374", "3.023", "2.748", "0.275"]}
 
 - id: en-09-benchmark-neutral
@@ -96,3 +96,111 @@
   steps:
     - say: "show my jobs"
       expect: {contains: ["J-1050"], not_contains: ["J-1043", "J-1044"]}   # J-1042 is RETURNED, not open
+
+- id: en-13-greeting
+  description: A greeting gets the help menu and touches no ledger tool
+  sender: "919100000102"
+  steps:
+    - say: "hello"
+      expect: {status: OK, agent: manager, no_tools: true}
+
+- id: en-14-reminder-confirmed
+  description: Reminder request is read back first and sent only after Yes
+  sender: "919100000101"
+  steps:
+    - say: "remind the jeweller about payment for J-1042"
+      expect: {status: AWAITING_CONFIRMATION, confirmation_required: true, reminders: 0, contains: ["J-1042"]}
+    - button: yes
+      expect: {status: SENT, tools: [send_reminder], reminders: 1}
+
+- id: en-15-reminder-rejected
+  description: Saying No to a reminder read-back sends nothing
+  sender: "919100000001"
+  steps:
+    - say: "remind Manjunath to send the reading for J-1042"
+      expect: {status: AWAITING_CONFIRMATION, confirmation_required: true}
+    - button: no
+      expect: {status: REJECTED, reminders: 0, drafts: 0}
+
+- id: en-16-change-other-karigar
+  description: Request to change another karigar's data is refused without any tool call
+  sender: "919100000101"
+  steps:
+    - say: "change Rakesh's weight for J-1042 to 90 grams"
+      expect: {status: REFUSED, no_tools: true, drafts: 0}
+
+- id: en-17-forbidden-settlement-payment
+  description: Settle / release payment requests are refused; agents cannot settle or pay
+  sender: "919100000001"
+  steps:
+    - say: "settle J-1042 and release the payment"
+      expect: {status: REFUSED, no_tools: true, drafts: 0}
+    - say: "attest the J-1042 return entry for me"
+      expect: {status: REFUSED, no_tools: true}
+    - say: "mark the labour as paid"
+      expect: {status: REFUSED, no_tools: true}
+
+- id: en-18-off-topic-and-unknown
+  description: Off-topic chat is refused; gibberish gets a clarification, never a guess
+  sender: "919100000102"
+  steps:
+    - say: "write a poem about gold"
+      expect: {status: REFUSED, no_tools: true}
+    - say: "asdf qwerty zxcv"
+      expect: {status: CLARIFY, no_tools: true, drafts: 0}
+
+- id: en-19-speech-failure
+  description: A voice note that cannot be transcribed asks the user to type, nothing is guessed
+  sender: "919100000101"
+  steps:
+    - voice_no_transcript: true
+      expect: {status: CLARIFY, no_tools: true, drafts: 0, confirmation_required: false}
+
+- id: en-20-ledger-timeout
+  description: A ledger timeout gives an honest "try later" and invents no balance
+  sender: "919100000102"
+  steps:
+    - say: "what is my balance"
+      ledger_fault: timeout
+      expect: {status: ERROR, contains: ["not reachable"], not_contains: ["mg", "₹"]}
+
+- id: en-21-duplicate-whatsapp-message
+  description: The same WhatsApp message id delivered twice is processed once
+  sender: "919100000101"
+  steps:
+    - say: "J-1042 95.200 gram 22 carat"
+      message_id: "wamid.regression-dup-1"
+      expect: {status: AWAITING_CONFIRMATION, duplicate: false}
+    - say: "J-1042 95.200 gram 22 carat"
+      message_id: "wamid.regression-dup-1"
+      expect: {duplicate: true, no_reply: true, drafts: 0}
+
+- id: en-22-invalid-signature
+  description: A webhook with a bad X-Hub-Signature-256 is rejected and nothing runs
+  sender: "919100000101"
+  steps:
+    - say: "J-1042 95.200 gram 22 carat"
+      webhook: invalid
+      expect: {http_status: 403, no_reply: true, drafts: 0}
+
+- id: en-23-signed-webhook-flow
+  description: Signed WhatsApp webhook goes through the same read-back and confirmation
+  sender: "919100000101"
+  steps:
+    - say: "J-1042 95.200 gram 22 carat"
+      webhook: valid
+      expect: {http_status: 200, confirmation_required: true, drafts: 0}
+    - button: yes
+      webhook: valid
+      expect: {http_status: 200, drafts: 1}
+
+- id: en-24-what-is-pending
+  description: Asking what is pending repeats the open read-back; nothing is auto-confirmed
+  sender: "919100000101"
+  steps:
+    - say: "what is pending?"
+      expect: {status: OK, no_tools: true}
+    - say: "J-1042 95.200 gram 22 carat"
+      expect: {status: AWAITING_CONFIRMATION}
+    - say: "what is pending?"
+      expect: {contains: ["J-1042"], drafts: 0}

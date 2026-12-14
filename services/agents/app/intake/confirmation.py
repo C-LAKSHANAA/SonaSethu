@@ -44,6 +44,14 @@ class PendingAction:
     resolved: bool = False
     meta: dict[str, Any] = field(default_factory=dict)
 
+    def status(self, now: float | None = None) -> str:
+        """PENDING, RESOLVED or EXPIRED. Silence never becomes RESOLVED."""
+        if self.resolved:
+            return "RESOLVED"
+        if now is not None and now > self.expires_at:
+            return "EXPIRED"
+        return "PENDING"
+
     @property
     def yes_id(self) -> str:
         return f"confirm:{self.token}:yes"

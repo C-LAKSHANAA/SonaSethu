@@ -36,7 +36,7 @@ def test_no_protected_tool_exists():
 @pytest.mark.anyio
 @pytest.mark.parametrize("path", ["/attestations", "/captures", "/settlements/s1/attest", "/milestones/m1/confirm",
                                   "/payments/upi-request", "/payments/p1/confirm", "/lots/l1/assay", "/jobs",
-                                  "/entries", "/disputes"])
+                                  "/entries", "/disputes", "/settlements/draft", "/jobs/draft"])
 async def test_agent_token_cannot_perform_protected_operations(path):
     client, app = mock_client()
     with pytest.raises(LedgerError) as err:
@@ -151,3 +151,28 @@ async def test_writes_are_not_retried():
     res = await gw.call(ToolContext(K1, "karigar", "saathi", "k"), "draft_milestone",
                         {"job_id": J1042_ID, "milestone_name": "casting", "actual_date": "2026-12-13"})
     assert not res.ok and calls == ["POST"]
+
+
+def test_no_tool_can_settle_or_create_a_job():
+    """create_job and settle are forbidden to agents: no tool, alias or allowlist entry reaches them."""
+    assert wrappers.FORBIDDEN_OPERATIONS == ("attest", "lock", "confirm_payment", "settle", "create_job")
+    for name, spec in TOOLS.items():
+        if spec.method != "GET":
+            assert spec.path not in ("/settlements/draft", "/jobs", "/jobs/draft"), name
+        assert name not in ("compute_settlement_draft", "create_job_draft", "settle", "create_job"), name
+    for agent, tools in AGENT_TOOLS.items():
+        assert not tools - set(TOOLS), agent        # every allowlisted tool is a real, checked tool
+
+
+@pytest.mark.anyio
+async def test_hisaab_reads_settlement_without_drafting():
+    client, app = mock_client()
+    gw = ToolGateway(client)
+    ctx = ToolContext(K1, "karigar", "hisaab")
+    summary = await gw.call(ctx, "analysis_summary", {"job_id": J1042_ID})
+    assert summary.ok and summary.data.excess_mg == 275 and summary.data.band == "BORDERLINE"
+    rows = await gw.call(ctx, "read_settlements", {"job_id": J1042_ID})
+    assert rows.ok and rows.data[0].gold_rate_paise_per_g == 1300000
+    assert app.state.drafts == []                    # reading never creates anything
+    with pytest.raises(ToolNotAllowed):
+        gw.check_allowed("panch", "analysis_summary", "karigar")

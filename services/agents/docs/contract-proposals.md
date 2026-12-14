@@ -10,6 +10,41 @@ mock ledger implements them so the demo works end to end.
 
 Each proposal says what is needed, why, and the smallest change that would do.
 
+## Status update (2026-12-14): what the agents service depends on
+
+**Ownership.** The ledger, its endpoints, data store, authentication, access control, RLS and
+Finegold belong to Person A. Person B (agents) calls the ledger only over HTTP with the agent
+Bearer token and never touches its database. Nothing in this document is a ledger
+implementation; every endpoint below is a **request to Person A**.
+
+**Correction.** An earlier version of this section said that agent endpoints were "implemented"
+in `services/ledger`. That was wrong. During an earlier session, uncommitted experimental files
+were written outside Person B's area (`services/ledger/main.py`,
+`services/ledger/tests/test_agent_token.py`, and untracked `services/ledger/app/agent_guard.py`,
+`agent_store.py`, `routers/agent_endpoints.py`). They are **not** part of Person B's work, are not
+committed, and are left for Person A to keep, adapt or delete. The agents service does not need
+them: against the real ledger, any endpoint not in `contracts/` is a dependency, and the
+in-process mock ledger stands in for it during development and tests.
+
+### How the agents service behaves today
+* Tools whose endpoint is in `contracts/openapi.yaml` are marked `verified=True` in
+  `app/tools/wrappers.py`; the rest are `verified=False` and fail cleanly against the real ledger
+  (the user is told the ledger cannot answer; no number is invented).
+* There is **no** agent tool for attest, lock, sign, confirm payment, settle/release money or
+  creating a job. `POST /settlements/draft` and `POST /jobs/draft` were removed from the agents
+  (they settle / create jobs) and **P-1 `/jobs/draft` is withdrawn**.
+* A ledger `403 FORBIDDEN_ROLE` is reported to the user as "not allowed"; it is never retried
+  another way.
+
+### Open dependencies on Person A (new)
+| Id | Needed | Used by | Today |
+|---|---|---|---|
+| **P-8** | Agent-readable, read-only settlement explanation: `POST /analysis/summary {job_id}` (mass balance computed by the ledger/Finegold) and `GET /settlements/read?job_id=` (settlement rows incl. `gold_rate_paise_per_g` and `gold_rate_source`) | Hisaab, Munim | mock only (`verified=False`); Hisaab says "not ready" when fields are missing |
+| **P-9** | Both parties' readings for a disputed job: e.g. `GET /entries?job_id=` returning both captures, and a way to find a dispute by job | Panch | Panch gives a neutral benchmark comparison and points to the evidence pack (`GET /disputes/{id}/pack`); it cannot list both sides itself |
+| **P-10** | Milestone list for a job: `GET /jobs/{id}/milestones` | Muhurat scheduler | milestone progress is inferred only from `get_risk` drivers and `expected_finish` |
+
+The earlier proposals P-0 to P-7 below are still open.
+
 ---
 
 ## P-0 Which endpoints accept the agent token? (blocking)
@@ -28,7 +63,7 @@ document the rule from the plan: the agent role may GET, call `*/draft` and `*/r
 | Needed by | Proposed endpoint | Why |
 |---|---|---|
 | Saathi / Munim (weight read-back confirmed on WhatsApp) | `POST /entries/draft` body `{job_id, entry_type: ISSUE\|RETURN_PIECE\|RETURN_SCRAP, value_mg:int, purity_ppt:int?, source: VOICE\|TYPED\|PHOTO_OCR, confirmed_by_party_id}` returns `{id, status:"DRAFT"}` | `POST /captures` is human-only (blind dual capture). The agent needs a *draft* the human then captures or attests in the app. |
-| Munim (jeweller dictates a new job) | `POST /jobs/draft` with the same body as `POST /jobs`, returns a DRAFT job | `POST /jobs` is not open to the agent role. |
+| ~~Munim (jeweller dictates a new job)~~ | ~~`POST /jobs/draft`~~: **withdrawn 2026-12-14**, because create_job is always forbidden to agents | |
 | Muhurat / Saathi reminders | `POST /jobs/{id}/remind` body `{reminder_type: PENDING_READING\|PENDING_SIGNATURE\|PAYMENT_DUE\|DEADLINE_RISK\|MILESTONE, to_party_id?}` | The plan says agents may "remind", but no remind endpoint exists. |
 
 All three should honour an `Idempotency-Key` header. The agents send `confirm-<token>`, so a
@@ -110,10 +145,10 @@ local file of fictional demo parties (`app/identity/demo_parties.json`).
 | get_risk | GET /analytics/risk?job_id | read | yes | saathi, munim, muhurat |
 | get_benchmark | GET /analytics/benchmark?job_id | read | yes | saathi, hisaab, panch |
 | build_evidence_pack | GET /disputes/{id}/pack | read | yes | saathi, panch |
-| compute_settlement_draft | POST /settlements/draft | draft | yes | munim, hisaab |
+| analysis_summary | POST /analysis/summary (read-only) | read | **P-8** | munim, hisaab |
+| read_settlements | GET /settlements/read | read | **P-8** | munim, hisaab |
 | draft_milestone | POST /milestones/draft | draft | yes | saathi, muhurat |
 | draft_entry | POST /entries/draft | draft | **P-1** | saathi, munim |
-| create_job_draft | POST /jobs/draft | draft | **P-1** | munim |
 | send_reminder | POST /jobs/{id}/remind | remind | **P-1** | saathi (not helpers), munim, muhurat |
 
 Intake and Manager call no tools. No tool exists for attest, lock, sign, confirm payment,

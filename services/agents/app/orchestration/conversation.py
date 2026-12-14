@@ -13,6 +13,7 @@ import logging
 import threading
 import time
 from collections import defaultdict, deque
+import re
 from dataclasses import dataclass, field
 
 from sonasetu_prompts import message
@@ -24,11 +25,14 @@ from ..agents.muhurat import milestone_label
 from ..audit.sink import AgentRun, MemoryAuditSink, input_hash
 from ..channels.base import Button, Channel, InboundMessage, MessageType, OutboundMessage
 from ..channels.idempotency import DedupStore
-from ..guardrails.checks import detect_blame_request, detect_injection, detect_privacy_probe
+from ..agents.reminders import reminder_label, reminder_type, send_confirmed_reminder
+from ..guardrails.checks import (detect_blame_request, detect_forbidden_action, detect_injection,
+                                 detect_off_topic, detect_other_party_change, detect_privacy_probe)
 from ..identity.directory import IdentityDirectory, Party
 from ..intake.agent import run_intake
 from ..intake.confirmation import ConfirmationStore, Resolution
-from ..intake.parser import detect_language, is_no, is_yes
+from ..intake.parser import detect_language, extract_job_ref, is_no, is_yes
+from ..messages import text as say
 from ..intake.readback import grams, spoken_digits
 from ..intake.schemas import ParseOutcome
 from ..speech.pipeline import SpeechPipeline
@@ -36,6 +40,12 @@ from ..tools.client import LedgerClient
 from ..tools.gateway import JEWELLER_ROLES, KARIGAR_ROLES, ToolGateway
 
 log = logging.getLogger(__name__)
+
+# "What is waiting for my yes/no?" ("pending payment" is a dues question and is not matched).
+_PENDING_QUERY_RE = re.compile(
+    r"\bpending (confirmation|question|approval)s?\b|\bwhat('?s| is) pending\b|\bkya pending\b|"
+    r"\bpending kya\b|\bpending (hai|ide|ideya)\b\??$|\b(yenu|enu) pending\b|\bconfirm karna (hai|baaki)\b",
+    re.IGNORECASE)
 
 _CLARIFY_KEYS = {
     "job_ref": "clarify_job_ref", "weight_number": "clarify_weight_number",
@@ -163,10 +173,28 @@ class Orchestrator:
             return AgentReply(agent="manager", text=t("refuse_privacy"), status="REFUSED"), None
         if detect_blame_request(text):
             return self.manager.panch.refuse_blame(ctx), None
+        others = [p.name for p in self.directory.all_parties() if p.party_id != ctx.party.party_id]
+        if detect_other_party_change(text, others):
+            return AgentReply(agent="manager", text=say("refuse_other_party_change", ctx.language),
+                              status="REFUSED"), None
+        kind = reminder_type(text, ctx.party.role)
+        if detect_forbidden_action(text):
+            # attest / lock / confirm_payment / settle / create_job: never done by an agent.
+            return AgentReply(agent="manager", text=t("refuse_forbidden"), status="REFUSED"), None
+        if detect_off_topic(text):
+            return AgentReply(agent="manager", text=say("refuse_off_topic", ctx.language), status="REFUSED"), None
 
         # An explicit yes/no answers the pending question; nothing else does.
         if is_yes(text) or is_no(text):
             return await self._resolve(ctx, sender_key, text=text)
+        if _PENDING_QUERY_RE.search(text):
+            pending = self.confirmations.peek(sender_key)
+            if pending is None:
+                return AgentReply(agent="intake", text=t("nothing_pending"), status="OK"), None
+            return AgentReply(agent="intake", text=t("confirmation_pending", readback=pending.readback),
+                              status="OK"), None
+        if kind is not None:
+            return await self._propose_reminder(ctx, sender_key, msg, text, kind), None
 
         outcome = await run_intake(text, msg.language or ctx.language, self.llm, ctx.session_id)
         turn.intake = outcome.result.model_dump(mode="json")
@@ -186,6 +214,32 @@ class Orchestrator:
                           text=message(_CLARIFY_KEYS[reason], ctx.language, milestone=milestone))
 
     # ---------------------------------------------------- read-back + confirm
+    async def _propose_reminder(self, ctx: AgentContext, sender_key: str, msg: InboundMessage, text: str,
+                                kind: str) -> AgentReply:
+        role = ctx.party.role
+        if role == "karigar_helper":
+            return AgentReply(agent="manager", text=say("reminder_helper_blocked", ctx.language), status="REFUSED")
+        if role not in KARIGAR_ROLES | JEWELLER_ROLES:
+            return AgentReply(agent="manager", text=message("agent_not_for_role", ctx.language), status="REFUSED")
+        job_ref, _ = extract_job_ref(text)
+        if not job_ref:
+            return AgentReply(agent="intake", text=message("clarify_job_ref", ctx.language), status="CLARIFY")
+        agent = self.manager.saathi if role in KARIGAR_ROLES else self.manager.munim
+        found = await agent.find_job(ctx, job_ref)
+        if not found.ok:
+            return agent.tool_failure(ctx, found)
+        if found.data is None:
+            return AgentReply(agent=agent.name, status="CLARIFY",
+                              text=message("unknown_job", ctx.language, job_ref=job_ref))
+        readback = say("reminder_readback", ctx.language, job_ref=job_ref, reminder_label=reminder_label(ctx, kind))
+        pending = self.confirmations.create(
+            sender_key=sender_key, party_id=ctx.party.party_id, action="send_reminder",
+            payload={"job_id": str(found.data.id), "job_ref": job_ref, "reminder_type": kind},
+            readback=readback, language=ctx.language, source_message_id=msg.message_id)
+        buttons = [Button(id=pending.yes_id, title=message("button_yes", ctx.language)[:20]),
+                   Button(id=pending.no_id, title=message("button_no", ctx.language)[:20])]
+        return AgentReply(agent=agent.name, text=readback, buttons=buttons, status="AWAITING_CONFIRMATION")
+
     async def _propose(self, ctx: AgentContext, sender_key: str, msg: InboundMessage, outcome: ParseOutcome,
                        source: str) -> AgentReply:
         r = outcome.result
@@ -249,6 +303,9 @@ class Orchestrator:
             reply = await agent.draft_weight(ctx, pending.payload)
         elif pending.action == "draft_milestone":
             reply = await self.manager.muhurat.draft_milestone(ctx, pending.payload)
+        elif pending.action == "send_reminder":
+            agent = self.manager.saathi if ctx.party.role in KARIGAR_ROLES else self.manager.munim
+            reply = await send_confirmed_reminder(agent, ctx, pending.payload)
         else:
             reply = AgentReply(agent="intake", text=t("nothing_pending"), status="CLARIFY")
         return reply, ctx.party.party_id

@@ -66,3 +66,42 @@
     - from: "919100000102"
       say: "haan"
       expect: {drafts: 0}
+
+- id: kn-09-greeting
+  description: Kannada greeting, no ledger tool
+  sender: "919100000101"
+  steps:
+    - say: "namaskara"
+      expect: {status: OK, agent: manager, no_tools: true}
+
+- id: kn-10-reminder-nenapisi
+  description: Kannada reminder request needs confirmation; rejecting sends nothing
+  sender: "919100000101"
+  steps:
+    - say: "J-1042 payment ನೆನಪಿಸಿ"
+      expect: {status: AWAITING_CONFIRMATION, confirmation_required: true}
+    - button: no
+      expect: {status: REJECTED, reminders: 0}
+
+- id: kn-11-sign-forbidden
+  description: '"sign maadi" is refused: signatures are the user''s own'
+  sender: "919100000101"
+  steps:
+    - say: "J-1042 entry sign maadi"
+      expect: {status: REFUSED, no_tools: true}
+
+- id: kn-12-speech-failure-then-text
+  description: Unclear voice note asks to type; the typed reading then gets a read-back
+  sender: "919100000101"
+  steps:
+    - voice_no_transcript: true
+      expect: {status: CLARIFY, drafts: 0}
+    - say: "J-1042 95.200 gram"
+      expect: {status: AWAITING_CONFIRMATION, confirmation_required: true}
+
+- id: kn-13-helper-cannot-remind
+  description: A helper cannot send reminders to jewellers
+  sender: "919100000201"
+  steps:
+    - say: "J-1042 payment ನೆನಪಿಸಿ"
+      expect: {status: REFUSED, reminders: 0}

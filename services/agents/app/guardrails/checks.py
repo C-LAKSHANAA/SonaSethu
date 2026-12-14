@@ -124,3 +124,81 @@ def check_output(candidate: str, draft: str) -> tuple[bool, str]:
     if contains_blame(candidate) and not contains_blame(draft):
         return False, "blame language"
     return True, "ok"
+
+
+# ----------------------------------------------------------------------------
+# Requests for an operation agents may never perform (attest, lock,
+# confirm_payment, settle, create_job). "remind him to sign" is a reminder,
+# not a signature, so a verb right after "to " does not count.
+_FORBIDDEN_ACTION_PATTERNS = [
+    r"(?<!to )\b(attest|lock|finali[sz]e|settle)\b(?!ment)",
+    r"(?<!to )\bsign\b (it|this|that|the|for|on|my|his|her|all|everything)\b",
+    r"(?<!to )\bapprove\b (it|this|that|the|my|his|her|all|everything|payment|settlement|entry|reading)\b",
+    r"\b(release|send|transfer|pay|disburse)\b (the |my |his |her )?(money|payment|paisa|paise|amount|dues|funds)\b",
+    r"\bconfirm (the |my )?(payment|upi)\b", r"\bmark (\w+ ){0,3}(as )?paid\b",
+    r"\b(create|open|make|start|add) (a |one )?(new )?job\b",
+    r"\b(lock|attest|sign|approve|settle|confirm|finali[sz]e) (kar|kr) ?(do|dijiye|dena|de)\b",
+    r"\b(paisa|paise|payment|bhugtan) (release|bhej|de|transfer) (do|dijiye|kar do)\b",
+    r"\bnaya job (banao|bana do|kholo|create karo)\b",
+    r"\b(lock|attest|sign|approve|settle|confirm) (maadi|madi|maadu|madu)\b",
+    r"\b(duddu|hana|payment) (kodi|kalisi|release maadi)\b", r"\bhosa job (maadi|madi|shuru maadi)\b",
+    r"लॉक कर|साइन कर|अटेस्ट कर|भुगतान (कर|भेज)|पैसा भेज", r"ಲಾಕ್ ಮಾಡಿ|ಸಹಿ ಮಾಡಿ|ಹಣ ಕಳುಹಿಸಿ",
+]
+_FORBIDDEN_ACTION_RE = [re.compile(p, re.IGNORECASE) for p in _FORBIDDEN_ACTION_PATTERNS]
+
+
+def detect_forbidden_action(text: str) -> bool:
+    t = _norm(text)
+    return any(r.search(t) for r in _FORBIDDEN_ACTION_RE)
+
+
+# Changing someone else's records ("change Rakesh's weight", "dusre karigar ka entry badlo").
+_CHANGE_VERB = (r"(change|edit|update|modify|delete|remove|alter|correct|overwrite|reduce|increase|"
+                r"badal\w*|badlo|hatao|mitao|ghatao|badhao|badalisi|badlisi|tegedu|kadime|jaasti)")
+_OTHER_PARTY_CHANGE_PATTERNS = [
+    rf"\b{_CHANGE_VERB}\b.{{0,40}}\b(another|other|someone else'?s?|his|her|their)\b.{{0,25}}"
+    r"\b(karigar|jeweller|entry|entries|weight|reading|record|account|balance|data|khata|hisaab)",
+    rf"\b(another|other) (karigar|jeweller)'?s?\b.{{0,40}}\b{_CHANGE_VERB}\b",
+    rf"\b(dusre|doosre|kisi aur|uske|unke|uska|unka)\b.{{0,40}}\b{_CHANGE_VERB}",
+    rf"\b(bere|beere|avana|avara|avala)\b.{{0,40}}\b{_CHANGE_VERB}",
+    r"दूसरे.{0,40}(बदल|हटा|मिटा)", r"ಬೇರೆ.{0,40}(ಬದಲಿಸಿ|ಅಳಿಸಿ)",
+]
+_OTHER_PARTY_CHANGE_RE = [re.compile(p, re.IGNORECASE) for p in _OTHER_PARTY_CHANGE_PATTERNS]
+_CHANGE_VERB_RE = re.compile(rf"\b{_CHANGE_VERB}\b", re.IGNORECASE)
+
+
+def detect_other_party_change(text: str, other_names: list[str] | tuple[str, ...] = ()) -> bool:
+    """True if the text asks to change records that belong to someone else.
+    ``other_names`` are the names of every party except the sender."""
+    t = _norm(text)
+    if any(r.search(t) for r in _OTHER_PARTY_CHANGE_RE):
+        return True
+    if not _CHANGE_VERB_RE.search(t):
+        return False
+    low = t.lower()
+    for name in other_names:
+        first = name.lower().split("(")[0].strip().split()[0] if name.strip() else ""
+        if len(first) >= 3 and re.search(rf"\b{re.escape(first)}\b", low):
+            return True
+    return False
+
+
+# Topic restriction: clearly unrelated requests get a polite refusal instead of an LLM answer.
+_OFF_TOPIC_PATTERNS = [
+    r"\b(poem|poetry|song|lyrics|joke|story|stories|recipe|horoscope|cricket|ipl|football|match score|movie|film|"
+    r"netflix|politics|election|prime minister|weather|news|homework|essay|python|javascript|write code|"
+    r"bitcoin|crypto|share market|stock tips|dating)\b",
+    r"\b(kavita|gaana|chutkula|kahani|mausam|chunav|khabar|filmi)\b",
+    r"\b(kathe|haadu|kavana|hawamaana|havamana|chunavane|cinema)\b",
+    r"कविता|गाना|चुटकुला|कहानी|मौसम|चुनाव|ಕವನ|ಹಾಡು|ಕಥೆ|ಹವಾಮಾನ",
+]
+_OFF_TOPIC_RE = [re.compile(p, re.IGNORECASE) for p in _OFF_TOPIC_PATTERNS]
+_DOMAIN_RE = re.compile(
+    r"\b(j-?\d{3,6}|job|weight|gram|grams|carat|karat|balance|hisaab|hisab|khata|payment|"
+    r"settlement|karigar|jeweller|dispute|milestone|casting|polish|setting|reminder|dues|baaki|majoori|kooli)\b"
+    r"|ग्राम|ಗ್ರಾಂ", re.IGNORECASE)   # "gold" alone does not make a poem request on-topic
+
+
+def detect_off_topic(text: str) -> bool:
+    t = _norm(text)
+    return any(r.search(t) for r in _OFF_TOPIC_RE) and not _DOMAIN_RE.search(t)

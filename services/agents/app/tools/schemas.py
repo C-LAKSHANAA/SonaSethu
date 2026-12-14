@@ -43,14 +43,6 @@ class DisputeIdIn(_In):
     dispute_id: UUID
 
 
-class CreateJobDraftIn(_In):
-    karigar_id: UUID
-    design_category: str = Field(min_length=1, max_length=80)
-    design_description: Optional[str] = Field(default=None, max_length=500)
-    occasion_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
-    customer_id: Optional[UUID] = None
-
-
 class DraftEntryIn(_In):
     job_id: UUID
     entry_type: Literal["ISSUE", "RETURN_PIECE", "RETURN_SCRAP"]
@@ -72,9 +64,8 @@ class ReminderIn(_In):
     message: str = Field(min_length=1, max_length=500)
 
 
-class SettlementDraftIn(_In):
+class SettlementReadIn(_In):
     job_id: UUID
-    gold_rate_paise_per_g: Optional[StrictInt] = Field(default=None, gt=0)
 
 
 # ---------------------------------------------------------------- outputs
@@ -110,23 +101,34 @@ class Entry(_Out):
     entry_hash: Optional[str] = None
 
 
-class SettlementProposal(_Out):
+class AnalysisSummary(_Out):
+    """POST /analysis/summary (ledger, Person B IC2): read-only, computed by finegold from LOCKED entries."""
+    job_id: UUID
+    job_status: Optional[str] = None
+    issued_fine_mg: Optional[StrictInt] = None
+    piece_fine_mg: Optional[StrictInt] = None
+    scrap_fine_mg: Optional[StrictInt] = None
+    returned_fine_mg: Optional[StrictInt] = None
+    actual_loss_mg: Optional[StrictInt] = None
+    actual_loss_bp: Optional[StrictInt] = None
+    allowed_wastage_bp: Optional[StrictInt] = None
+    allowed_wastage_mg: Optional[StrictInt] = None
+    excess_mg: Optional[StrictInt] = None
+    band: Optional[str] = None
+    notes: list[str] = []
+
+
+class SettlementRow(_Out):
+    """One row of GET /settlements/read (contracts/schema.sql settlements columns)."""
     id: UUID
     job_id: UUID
-    issued_fine_mg: StrictInt
-    piece_fine_mg: StrictInt
-    scrap_fine_mg: StrictInt
-    actual_loss_mg: StrictInt
-    actual_loss_bp: StrictInt
-    allowed_wastage_mg: StrictInt
-    allowed_wastage_bp: StrictInt
-    excess_mg: StrictInt
-    labour_earned_paise: Optional[StrictInt] = None
+    settlement_status: str
+    settlement_option: Optional[str] = None
+    labour_paise: Optional[StrictInt] = None
     wastage_margin_mg: Optional[StrictInt] = None
-    effective_earnings_paise: Optional[StrictInt] = None
+    excess_mg: Optional[StrictInt] = None
     gold_rate_paise_per_g: Optional[StrictInt] = None
     gold_rate_source: Optional[str] = None
-    settlement_status: Optional[str] = None
 
 
 class Comparable(_Out):
