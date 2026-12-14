@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 import logging
 from typing import Optional, Dict, List
 from app.security import enforce_agent_read_only
-from app.routers.auth import get_current_user
+from app.routers.auth import get_current_user, TokenPayload
 
 logger = logging.getLogger(__name__)
 
@@ -179,7 +179,7 @@ def calculate_entry_status(entry: dict) -> tuple[str, str]:
 )
 async def submit_capture(
     request: CaptureRequest,
-    current_user: dict = Depends(get_current_user)
+    current_user: TokenPayload = Depends(get_current_user)
 ) -> CaptureResponse:
     """
     Submit one party's reading for a do-kaanta (blind dual-weighing) entry.
@@ -210,8 +210,7 @@ async def submit_capture(
     """
     
     # Enforce agent read-only restriction
-    role = current_user.get("role")
-    enforce_agent_read_only(role, "submit_capture")
+    enforce_agent_read_only(current_user.role, "submit_capture")
 
     # Get or create entry
     entry = get_or_create_entry(request.entry_id)
