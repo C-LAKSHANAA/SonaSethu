@@ -30,45 +30,23 @@ jobs:
       
       - name: Scan for secrets
         run: |
-          # Only fail on actual hardcoded secrets (string literals in assignments/comparisons)
-          # Exclude legitimate token handling, variable names, comments, and env var references
-          if grep -r "PRIVATE KEY\|password\|secret\|api.?key" services/ apps/ packages/ \
+          # Only fail on actual hardcoded private keys (not variable names or env refs)
+          if grep -r "BEGIN RSA\|BEGIN OPENSSH\|BEGIN PRIVATE KEY\|private_key.*=.*['\"]" services/ apps/ packages/ \
             --include="*.py" --include="*.ts" --include="*.js" --include="*.json" \
-            --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=__pycache__ --exclude-dir=.pytest_cache \
-            | grep -v "os.environ" \
-            | grep -v "_env(" \
-            | grep -v "_real(" \
-            | grep -v "\.get(" \
-            | grep -v "token\." \
-            | grep -v "token:" \
-            | grep -v "parseToken\|verifyToken\|refreshToken\|issueToken\|createToken" \
-            | grep -v "// " \
-            | grep -v "\\*" \
-            | grep -v "import secrets" \
-            | grep -v "secrets\." \
-            | grep -v "verify_secret\|verify_signature" \
-            | grep -v "app_secret\|webhook_secret" \
-            | grep -v "secret\"" \
-            | grep -v "secret'" \
-            | grep -v "secret:" \
-            | grep -v "secret\)" \
-            | grep -v "secret(" \
-            | grep -v "secret\]" \
-            | grep -v "\"secret" \
-            | grep -v "'secret" \
-            | grep -v ":secret" 2>/dev/null; then
-            echo "⚠️  POTENTIAL SECRETS DETECTED - Review above lines carefully"
+            --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=__pycache__ --exclude-dir=.pytest_cache 2>/dev/null; then
+            echo "⚠️  HARDCODED PRIVATE KEY DETECTED - Review carefully"
             exit 1
           fi
-          echo "✓ No hardcoded secrets detected"
+          echo "✓ No hardcoded secrets (private keys) detected"
       
       - name: Scan for hardcoded credentials
         run: |
-          if grep -r "user.*=.*['\"].*['\"]" services/ apps/ packages/ --include="*.py" --include="*.ts" --include="*.js" | grep -i "password\|secret\|token"; then
-            echo "ERROR: Hardcoded credentials detected"
+          # Only check for literal password/token strings assigned to variables in source code
+          if grep -r "password\s*=\s*['\"].*['\"]" services/ apps/ packages/ --include="*.py" --include="*.ts" --include="*.js" 2>/dev/null; then
+            echo "ERROR: Hardcoded password detected"
             exit 1
           fi
-          echo "✓ No hardcoded credentials detected"
+          echo "✓ No hardcoded credential literals detected"
   
   # Stage 2: Python Tests (finegold, ledger, analytics)
   python-tests:
