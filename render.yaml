@@ -42,7 +42,6 @@ services:
   - type: pserv
     name: sonasetu-db
     plan: free
-    postgresVersion: "15"
     envVars:
       - key: POSTGRES_DB
         value: sonasetu_ledger
