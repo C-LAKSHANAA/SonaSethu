@@ -29,7 +29,7 @@ services:
 
   - type: web
     name: sonasetu-web
-    env: node
+    runtime: node
     buildCommand: npm run build
     startCommand: npm start
     envVars:
