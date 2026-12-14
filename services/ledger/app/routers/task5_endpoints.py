@@ -34,7 +34,7 @@ from app.security import (
     ForbiddenRoleError,
 )
 
-router = APIRouter(prefix="/api/v1", tags=["Task 5 Endpoints"])
+router = APIRouter(tags=["Task 5 Endpoints"])
 
 # ============================================================================
 # Data Models
@@ -418,6 +418,24 @@ async def verify_entry(
         missing_fields=missing_fields,
         verified_at=datetime.utcnow(),
     )
+
+# ============================================================================
+# JOBS ENDPOINTS
+# ============================================================================
+
+@router.get("/jobs")
+async def list_jobs(current_user: dict = Depends(get_current_user)) -> dict:
+    """
+    List all jobs for the current user.
+    
+    Agent can list jobs (read-only).
+    Other roles see their own jobs based on RLS policies.
+    """
+    # Enforce that agents can read jobs (this is allowed, not forbidden)
+    # Jobs are read-only for agents, which is permitted
+    
+    # Mock implementation: return empty list (in production, query database with RLS)
+    return {"jobs": []}
 
 # ============================================================================
 # PUBLIC TRACKING ENDPOINTS (No authentication required)

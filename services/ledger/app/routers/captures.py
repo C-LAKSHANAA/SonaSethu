@@ -11,12 +11,14 @@ API Contract:
   POST /captures - Submit one independent reading for an entry
 """
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, status, Depends
 from pydantic import BaseModel, Field
 from uuid import UUID, uuid4
 from datetime import datetime, timezone
 import logging
 from typing import Optional, Dict, List
+from app.security import enforce_agent_read_only
+from app.routers.auth import get_current_user
 
 logger = logging.getLogger(__name__)
 
@@ -175,7 +177,10 @@ def calculate_entry_status(entry: dict) -> tuple[str, str]:
     "Returns immediately with status. When both have submitted, entry is LOCKED "
     "(if readings match) or MISMATCH (if they differ significantly).",
 )
-async def submit_capture(request: CaptureRequest) -> CaptureResponse:
+async def submit_capture(
+    request: CaptureRequest,
+    current_user: dict = Depends(get_current_user)
+) -> CaptureResponse:
     """
     Submit one party's reading for a do-kaanta (blind dual-weighing) entry.
 
@@ -203,6 +208,10 @@ async def submit_capture(request: CaptureRequest) -> CaptureResponse:
     - All numbers are integers (milligrams only, no decimals)
     - J-1042 golden test: 100 g issued, 95.200 g piece, 1.5 g scrap verified
     """
+    
+    # Enforce agent read-only restriction
+    role = current_user.get("role")
+    enforce_agent_read_only(role, "submit_capture")
 
     # Get or create entry
     entry = get_or_create_entry(request.entry_id)
