@@ -49,7 +49,9 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
         ? t("common.networkError")
         : error.code === "FORBIDDEN_ROLE"
           ? t("common.notAllowed")
-          : `${error.message} (${error.code})`
+          : error.code === "NOT_ON_SERVER"
+            ? t("common.notOnServer")
+            : `${error.message} (${error.code})`
       : error instanceof ShapeError
         ? t("common.badData")
         : t("common.unexpected");

@@ -44,3 +44,28 @@
 - Done and tested: shared Loading with spinner and "still working" after 3 s; ErrorBox distinguishes network / no access / data the app did not understand / server message / unexpected; friendly 404 and crash screen; empty states. Playwright suite in apps/web/e2e (15 specs): axe WCAG 2.1 A/AA on every screen in en/hi/kn at 360 px with zero violations, tap targets >= 40 px, keyboard-only login; Do-Kaanta both sides; golden J-1042 settlement through UPI; water test; capacity privacy; public pages; offline queue and saved khata; emulated low-end phone (CPU x6 + slow 3G: first login 5.0 s, login to khata 1.4 s, repeat 0.9 s with 0 bytes). Fixed: a risk reason exposed the karigar's exact load % to jewellers. 373 unit/component tests.
 - Next: real-device test on a low-end Android phone; swap fixtures for the generated client when A's contract PR lands.
 - Blocked on: A (contract additions listed in earlier entries); D to wire `npm run e2e` into CI (see apps/web/e2e/README.md) and to keep risk reasons shown to jewellers coarse (no hours or %).
+
+## Task 10: settlement API matches the contract and A's ledger
+- Done and tested: parser reads the flat contract SettlementProposal (and A's DRAFT/ATTESTED/LOCKED); FastAPI `{detail}` errors read as ApiError; draft sends job_id + integer gold_rate_paise_per_g + gold_rate_source; attest sends settlement_option and attesting_party taken from the logged-in role only (interim, D-005); jeweller-side draft form (rupees -> whole paise, source required); drafted settlement cached so the page opens without GET; page keeps the last copy when the ledger cannot be asked again; fixtures use the flat shape.
+- Blocked on: A for GET /settlements/{id}, gold_rate_source, statuses, attesting_party removal (C-001, D-005).
+
+## Task 11: login lifetime
+- Done and tested: warning 15 min before the 24 h token ends with "Log in again now"; at expiry online the person is logged out with unsent readings kept and, if the same person logs back in, returned to the same page (never another person's); at expiry offline they stay and can read saved copies, and are asked to log in when back online (also after a reload offline); 401 goes the same way; /login/link#phone=&code= magic-link landing (code wiped from the address bar at once). No refresh endpoint exists on A, so none is used.
+- Blocked on: A to confirm the magic-link format (C-001 2.1).
+
+## Task 12: settlement workflow
+- Done and tested: sign review lists labour, effective earnings, gold rate with source, who signs, and that the signature is final; "Where this stands" timeline from the ledger's status (times only when sent; "one side signed" when A does not say which); /settlements for the shop groups jobs into to prepare / being signed / disputed / closed from GET /jobs.
+
+## Task 13: agent read-only view
+- Done and tested: permission table (agents read, draft, remind; never sign, lock or pay); guardLedger refuses an agent's sign/lock/pay call on the phone before any request; agent login lands on /agent with "Agent · read-only", may/never lists with reasons, read-only drafts, and no sign/lock/attest/pay control anywhere; people see "Drafted by an agent: needs your signature". Fixture agent 9000000006; the fixture ledger refuses agents every signature and payment.
+- Blocked on: A to refuse agents on attest/lock/payment server-side (C-001 2.3) and to send drafted_by_agent.
+
+## Task 14: role indicators, not-on-server states, contract request
+- Done and tested: RoleBadge in the header (role, can / cannot); missing routes (FastAPI 404 "Not Found", 405) shown as "not switched on yet on the server", real 404s keep their words; khata uses /me/account and only if the server lacks it /khata/{own id}; D-006 demo range 1.90%-3.10%. Request to A: docs/contract-requests/C-001.md.
+
+## Task 15: offline and auth-required actions
+- Done and tested: readings queue offline (and after an ended login) and send on reconnect; signatures, locks, payments, drafts and disputes are never queued: offline their controls are replaced by the reason and come back with the network; ended login says to log in again; public link pages unaffected.
+
+## Task 16: Playwright
+- Done and tested: new specs auth (magic link, broken link, expiry warning + return, ended login online, other person after expiry, offline ended login with saved khata), settlement-workflow (J-1044 draft validation, review, timeline, settlements list), agent (read-only page, no controls, cannot open settlements, agent draft -> shop sees label and signs), offline-actions (sign/dispute/draft gated offline and restored); a11y sweeps for /settlements, the draft form and /agent in en/hi/kn. Fixture J-1044 (same weights as J-1042, karigar Abdul Rahim) waits for a draft. 551 unit/component tests, 28 Playwright tests, typecheck, lint, build green.
+- Next: swap ASSUMED fields as C-001 items land; real-device check of the expiry and offline screens.

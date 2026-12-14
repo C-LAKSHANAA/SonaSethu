@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { Action } from "@/lib/auth/permissions";
+import { ActionGate } from "./ActionGate";
 import { useT } from "@/lib/i18n/language";
 
 export interface SignedRow {
@@ -15,11 +17,23 @@ interface Props {
   /** Calls the human attestation endpoint. Never called without an explicit confirm tap. */
   onSign: () => Promise<void>;
   disabled?: boolean;
+  /** Shown under the summary, before the confirm button (e.g. that the signature is final). */
+  note?: string;
+  /** What signing does, for the offline/role gate: a signature (default) or a payment confirmation. */
+  action?: Extract<Action, "sign" | "pay">;
 }
 
 type Phase = "idle" | "review" | "signing" | "signed";
 
-export function SignatureButton({ summary, onSign, disabled }: Props) {
+export function SignatureButton(props: Props) {
+  return (
+    <ActionGate action={props.action ?? "sign"}>
+      <SignatureButtonInner {...props} />
+    </ActionGate>
+  );
+}
+
+function SignatureButtonInner({ summary, onSign, disabled, note }: Props) {
   const { t } = useT();
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +83,7 @@ export function SignatureButton({ summary, onSign, disabled }: Props) {
           </div>
         ))}
       </dl>
+      {note && <p className="mb-3 text-sm text-gray-800">{note}</p>}
       {error && (
         <p role="alert" className="mb-3 rounded-md bg-red-50 p-2 text-sm text-red-800">
           {error}

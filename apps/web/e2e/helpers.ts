@@ -1,11 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
-export const PHONES = { owner: "9000000001", counter: "9000000002", karigar: "9000000003" } as const;
+export const PHONES = { owner: "9000000001", counter: "9000000002", karigar: "9000000003", agent: "9000000006" } as const;
+export const PARTIES = {
+  counter: "22222222-2222-4222-8222-222222222222",
+  karigar: "33333333-3333-4333-8333-333333333333",
+} as const;
 export const IDS = {
   J1042: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
   J1043: "bbbbbbbb-1043-4bbb-8bbb-bbbbbbbb1043",
   S1042: "5e771e00-0000-4000-8000-000000001042",
+  J1044: "bbbbbbbb-1044-4bbb-8bbb-bbbbbbbb1044",
   ENTRY1042: "aaaaaaaa-1042-4aaa-8aaa-aaaaaaaa1042",
   TAMPERED: "deaddead-dead-4ead-8ead-deaddeaddead",
   TRACK1042: "trk_J1042_demo_8f3k2m9q",
@@ -60,4 +65,13 @@ export async function expectAccessible(page: Page, where: string) {
     return out;
   });
   expect(small, `tap targets under 40 px on ${where}`).toEqual([]);
+}
+
+/**
+ * A demo-mode token that ends at a chosen time. Fixtures mode never checks signatures, so this is
+ * only for driving the expiry screens; it has no meaning against a real ledger.
+ */
+export function demoToken(role: string, partyId: string, expSeconds: number): string {
+  const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
+  return `${b64({ alg: "none" })}.${b64({ party_id: partyId, role, exp: expSeconds })}.fixture`;
 }

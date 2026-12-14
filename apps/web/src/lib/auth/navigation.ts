@@ -3,8 +3,8 @@ import type { MessageKey } from "@/lib/i18n/dictionaries";
 
 /**
  * Which screens each role can open. This only shapes the UI; the ledger service enforces
- * real access (section 3.3). Refiners and customers use signed public links, and the agent
- * role never uses the web app, so they get no logged-in navigation.
+ * real access (section 3.3). Refiners and customers use signed public links, so they get no
+ * logged-in navigation. An agent gets one read-only page (drafts and reminders, never signatures).
  */
 
 export interface NavItem {
@@ -35,7 +35,7 @@ const NAV: Record<Role, readonly NavItem[]> = {
   karigar_helper: [{ href: "/capture", labelKey: "nav.capture" }],
   refiner: [],
   customer: [],
-  agent: [],
+  agent: [{ href: "/agent", labelKey: "nav.agent" }],
 };
 
 /** Pages a role may open that are reached from a link, not from the menu. */

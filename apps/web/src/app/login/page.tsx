@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ApiError } from "@/lib/api/errors";
 import type { RequestCodeBody, VerifyBody, VerifyResponse } from "@/lib/api/types";
+import { takeReturn } from "@/lib/auth/expiry";
 import { homeFor } from "@/lib/auth/navigation";
 import { useSession } from "@/lib/auth/session";
 import { isValidCode, normaliseCode, normalisePhone } from "@/lib/auth/validate";
@@ -28,15 +29,18 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [remember, setRemember] = useState(false);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(
-    lastLogoutReason === "expired" ? "login.expired" : null,
+    lastLogoutReason === "expired" ? "login.expired" : lastLogoutReason === "renew" ? "login.renew" : null,
   );
   const codeRef = useRef<HTMLInputElement>(null);
+  const leaving = useRef(false);
 
   useEffect(() => {
-    if (ready && claims) {
-      const home = homeFor(claims.role);
-      if (home) router.replace(home);
-    }
+    if (!ready || !claims || leaving.current) return;
+    const home = homeFor(claims.role);
+    if (!home) return;
+    leaving.current = true;
+    // back to the page they were on when the login ended, if it was theirs; otherwise home
+    router.replace(takeReturn(claims) ?? home);
   }, [ready, claims, router]);
 
   useEffect(() => {
@@ -70,7 +74,7 @@ export default function LoginPage() {
       const res = await api.post<VerifyResponse>("/auth/verify", { phone, code } satisfies VerifyBody);
       const parsed = signIn(res.token, { remember });
       if (!parsed.ok) {
-        setErrorKey(parsed.reason === "AGENT_NOT_ALLOWED" ? "login.agentRefused" : "login.failed");
+        setErrorKey("login.failed");
         return;
       }
       if (!homeFor(parsed.claims.role)) setErrorKey("login.noWebAccess");

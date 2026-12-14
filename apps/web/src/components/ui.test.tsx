@@ -26,6 +26,7 @@ describe("ErrorBox says what actually went wrong", () => {
     [new ShapeError("x", "y"), /did not understand/i],
     [new ApiError(409, "ALREADY_LOCKED", "Entry is already locked"), /Entry is already locked \(ALREADY_LOCKED\)/],
     [new Error("boom"), /something went wrong/i],
+    [new ApiError(404, "NOT_ON_SERVER", "Not Found"), /not switched on yet on the server/i],
   ])("%s", (err, text) => {
     wrap(<ErrorBox error={err} />);
     expect(screen.getByRole("alert")).toHaveTextContent(text);

@@ -42,28 +42,31 @@ export function LossPanel({ s }: { s: Settlement }) {
         <h2 id="pay-h" className="mb-2 font-bold">
           {t("settle.payTitle")}
         </h2>
-        <Row
-          label={t("settle.labour", {
-            rate: formatPaise(s.labour.labour_rate_paise_per_g),
-            weight: formatGrams(s.labour.net_weight_mg, { unit: true }),
-          })}
-          value={formatPaise(s.labour.labour_paise)}
-        />
-        {s.labour.effective_earnings_paise !== null && (
-          <Row strong label={t("settle.effective")} value={formatPaise(s.labour.effective_earnings_paise)} />
-        )}
-        {s.rate && (
-          <p className="mt-2 text-sm text-gray-700">
-            {t("settle.rate", {
-              rate: formatPaise(s.rate.rate_paise_per_g),
-              source: s.rate.source,
-              time: formatDateTime(s.rate.fixed_at, lang),
-            })}
-          </p>
-        )}
+        <Row label={labourLabel(s, t)} value={formatPaise(s.labour.labour_paise)} />
+        <Row strong label={t("settle.effective")} value={formatPaise(s.labour.effective_earnings_paise)} />
+        <p className="mt-2 text-sm text-gray-700">{rateLine(s, t, lang)}</p>
       </section>
     </div>
   );
+}
+
+type T = ReturnType<typeof useT>["t"];
+
+/** "Labour: ₹450.00 per g × 95.200 g" when the ledger sends the breakdown, otherwise just "Labour". */
+export function labourLabel(s: Settlement, t: T): string {
+  const { labour_rate_paise_per_g: rate, net_weight_mg: weight } = s.labour;
+  return rate !== null && weight !== null
+    ? t("settle.labour", { rate: formatPaise(rate), weight: formatGrams(weight, { unit: true }) })
+    : t("settle.labourTotal");
+}
+
+/** The rate always appears with its source; a missing source is said out loud, never left blank. */
+export function rateLine(s: Settlement, t: T, lang: Parameters<typeof formatDateTime>[1]): string {
+  const rate = formatPaise(s.rate.rate_paise_per_g);
+  const source = s.rate.source ?? t("settle.sourceMissing");
+  return s.rate.fixed_at
+    ? t("settle.rate", { rate, source, time: formatDateTime(s.rate.fixed_at, lang) })
+    : t("settle.rateNoTime", { rate, source });
 }
 
 function Row({ label, value, hint, strong }: { label: string; value: string; hint?: string; strong?: boolean }) {

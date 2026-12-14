@@ -16,9 +16,14 @@ export default function JobsPage() {
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t("nav.jobs")}</h1>
-        <Link href="/jobs/new" className="btn-primary">
-          {t("nav.newJob")}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/settlements" className="btn-secondary">
+            {t("settlements.title")}
+          </Link>
+          <Link href="/jobs/new" className="btn-primary">
+            {t("nav.newJob")}
+          </Link>
+        </div>
       </div>
 
       {jobs.isLoading && <Loading />}

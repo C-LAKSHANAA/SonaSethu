@@ -2,23 +2,24 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useParams } from "next/navigation";
 import { CaptureFlow } from "@/components/capture/CaptureFlow";
+import { DraftSettlementForm } from "@/components/settlement/DraftSettlementForm";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ErrorBox, Loading } from "@/components/ui";
 import { useLedger } from "@/lib/api/useLedger";
+import { useSession } from "@/lib/auth/session";
 import { formatBp, formatPaise } from "@/lib/format/units";
 import { useT } from "@/lib/i18n/language";
+import { sideOf } from "@/lib/settlement/settlement";
 
 export default function JobPage() {
   const { t } = useT();
   const { id } = useParams<{ id: string }>();
   const ledger = useLedger();
   const job = useQuery({ queryKey: ["job", id], queryFn: () => ledger.getJob(id) });
-  const router = useRouter();
-  const [preparing, setPreparing] = useState(false);
-  const [prepareError, setPrepareError] = useState<unknown>(null);
+  const { claims } = useSession();
+  const mySide = claims ? sideOf(claims.role) : null;
 
   if (job.isLoading) return <Loading />;
   if (job.error || !job.data) return <ErrorBox error={job.error} onRetry={() => job.refetch()} />;
@@ -47,27 +48,9 @@ export default function JobPage() {
         <Link href={`/settlements/${j.settlement_id}`} className="btn-primary">
           {t("settle.open")}
         </Link>
-      ) : j.job_status === "RETURNED" ? (
-        <button
-          type="button"
-          className="btn-primary"
-          disabled={preparing}
-          onClick={async () => {
-            setPreparing(true);
-            setPrepareError(null);
-            try {
-              const s = await ledger.draftSettlement(j.job_id);
-              router.push(`/settlements/${s.settlement_id}`);
-            } catch (e) {
-              setPrepareError(e);
-              setPreparing(false);
-            }
-          }}
-        >
-          {preparing ? t("common.loading") : t("settle.prepare")}
-        </button>
+      ) : j.job_status === "RETURNED" && mySide === "jeweller" ? (
+        <DraftSettlementForm jobId={j.job_id} jobRef={j.job_ref} />
       ) : null}
-      {prepareError ? <ErrorBox error={prepareError} /> : null}
       <Link href={`/water-test?job=${j.job_id}`} className="btn-secondary">
         {t("water.open")}
       </Link>

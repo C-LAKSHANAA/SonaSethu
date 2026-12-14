@@ -14,7 +14,7 @@ import { parseToken } from "@/lib/auth/token";
  *
  * Demo logins (code 123456):
  *   9000000001 jeweller_owner · 9000000002 counter_staff · 9000000003 karigar
- *   9000000004 karigar_helper · 9000000005 refiner (no web nav)
+ *   9000000004 karigar_helper · 9000000005 refiner (no web nav) · 9000000006 agent (read-only)
  */
 
 const FIXTURE_CODE = "123456";
@@ -26,6 +26,7 @@ const FIXTURE_PARTIES: Record<string, { party_id: string; role: Role }> = {
   "+919000000003": { party_id: KARIGAR_MANJU, role: "karigar" },
   "+919000000004": { party_id: "44444444-4444-4444-8444-444444444444", role: "karigar_helper" },
   "+919000000005": { party_id: "55555555-5555-4555-8555-555555555555", role: "refiner" },
+  "+919000000006": { party_id: "77777777-7777-4777-8777-777777777777", role: "agent" },
 };
 
 /** Golden values only (plan section 3.6). Anything else: null, "computed by the ledger". */
@@ -103,9 +104,26 @@ const store = {
       settlement_id: null,
       track_token: "trk_J1043_demo_4q7w1z2x",
     },
+    {
+      // Second piece of the same order as J-1042, made to the same weights by another karigar, so the
+      // ledger's numbers are the golden ones. Returned and waiting for a settlement draft (shop or agent).
+      job_id: "bbbbbbbb-1044-4bbb-8bbb-bbbbbbbb1044",
+      job_ref: "J-1044",
+      customer_name: "Lakshmi R.",
+      design: "Temple necklace (pair)",
+      category: "necklace",
+      occasion_date: "2027-02-14",
+      karigar_id: "66666666-6666-4666-8666-666666666666",
+      karigar_name: "Abdul Rahim",
+      job_status: "RETURNED",
+      terms: { allowed_wastage_bp: 300, labour_rate_paise_per_g: 45000 },
+      issue_entry_id: null,
+      settlement_id: null,
+      track_token: null,
+    },
   ] as Job[],
   entries: new Map<string, StoredEntry>(),
-  nextRef: 1044,
+  nextRef: 1045,
 };
 
 // J-1042 has already been issued and returned (golden numbers, plan section 3.6).
@@ -146,46 +164,66 @@ const PAYABLE_1042: Record<Opt, { paise: number; am: string }> = {
   CARRY_FORWARD: { paise: 4284000, am: "42840.00" },
 };
 
-function settlementView(side: "jeweller" | "karigar") {
+/** The rate the demo's golden numbers were worked out at; the fixture computes nothing, so it accepts only this one. */
+const RATE_1042 = 1325000;
+let rateSource1042 = "IBJA 999 PM (fixture rate)";
+let draftedByAgent1042 = false;
+
+/** J-1044's settlement once drafted: same numbers as J-1042, its own id, status and signatures. */
+const J1044 = "bbbbbbbb-1044-4bbb-8bbb-bbbbbbbb1044";
+const S1044 = "5e771e00-0000-4000-8000-000000001044";
+let settlement1044: (ReturnType<typeof settlementView> & { settlement_status: string }) | null = null;
+
+/**
+ * Contract SettlementProposal (flat, contracts/openapi.yaml) plus the extras requested from A in
+ * docs/contract-requests/C-001.md (names, breakdown, options with amounts, signatures, payment).
+ */
+function settlementView() {
   return {
-    settlement_id: S1042,
+    id: S1042,
     job_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    issued_fine_mg: 91600,
+    piece_fine_mg: 87203,
+    scrap_fine_mg: 1374,
+    actual_loss_mg: 3023,
+    actual_loss_bp: 330,
+    allowed_wastage_bp: 300,
+    allowed_wastage_mg: 2748,
+    excess_mg: 275,
+    band: "BORDERLINE",
+    labour_earned_paise: 4284000,
+    wastage_margin_mg: -275,
+    effective_earnings_paise: 3919625,
+    gold_rate_paise_per_g: RATE_1042,
+    gold_rate_source: rateSource1042,
+    settlement_status: settlement1042.status,
+    // ---- extras requested in C-001 ----
     job_ref: "J-1042",
     jeweller_name: "Ravi Jewellers",
     karigar_name: "Manjunath K.",
-    settlement_status: settlement1042.status,
-    my_side: side,
-    mass_balance: {
-      issued_fine_mg: 91600,
-      piece_fine_mg: 87203,
-      scrap_fine_mg: 1374,
-      pending_recoverable_mg: 0,
-      unrecovered_mg: 3023,
-      actual_loss_mg: 3023,
-      actual_loss_bp: 330,
-      allowed_bp: 300,
-      allowed_mg: 2748,
-      excess_mg: 275,
-      wastage_margin_mg: -275,
-    },
-    labour: { net_weight_mg: 95200, labour_rate_paise_per_g: 45000, labour_paise: 4284000, effective_earnings_paise: 3919625 },
-    rate: { rate_paise_per_g: 1325000, source: "IBJA 999 PM (fixture rate)", fixed_at: "2026-12-13T09:30:00Z" },
+    pending_recoverable_mg: 0,
+    unrecovered_mg: 3023,
+    labour_weight_mg: 95200,
+    labour_rate_paise_per_g: 45000,
+    gold_rate_timestamp: "2026-12-13T09:30:00Z",
     options: [
       { option: "KARIGAR_RETURNS_METAL", metal_mg: 275 },
       { option: "DEDUCT_AT_RATE", amount_paise: 364375 },
       { option: "HOLD_FOR_REFINER" },
       { option: "CARRY_FORWARD", metal_mg: 275 },
     ],
-    chosen_option: settlement1042.chosen,
+    settlement_option: settlement1042.chosen,
     signatures: settlement1042.signatures,
     payment: settlement1042.payment,
+    created_at: "2026-12-13T09:45:00Z",
+    drafted_by_agent: draftedByAgent1042,
   };
 }
 
 const BENCHMARK_1042 = {
   band: "BORDERLINE",
-  expected_low_bp: 200,
-  expected_high_bp: 320,
+  expected_low_bp: 190, // D-006: matches D's analytics on the shop prior
+  expected_high_bp: 310,
   comparables: [
     { job_ref: "J-0931", category: "necklace", weight_mg: 98000, loss_bp: 280 },
     { job_ref: "J-0957", category: "necklace", weight_mg: 102500, loss_bp: 305 },
@@ -194,7 +232,7 @@ const BENCHMARK_1042 = {
     { job_ref: "J-1019", category: "necklace", weight_mg: 101000, loss_bp: 290 },
   ],
   reasons: [
-    "Loss of 3.30% is above the usual range of 2.00% to 3.20% for temple necklaces of 90 to 110 g (shop prior plus 5 signed jobs).",
+    "Loss of 3.30% is above the usual range of 1.90% to 3.10% for handmade necklaces of 60–120 g in 22K.",
     "It is within the upper band, so it is marked Borderline, not Needs review.",
     "No pending recoverable gold was booked for this job; sending dust to the refiner may recover part of it.",
   ],
@@ -591,6 +629,10 @@ export function createFixtureClient(getToken: () => string | null = () => null):
       r.claims.role === "karigar" || r.claims.role === "karigar_helper" ? "karigar" : "jeweller";
     return { ...r.claims, side };
   }
+  /** Only humans sign, lock or move money: the fixture ledger refuses an agent like the real one must. */
+  function refuseAgent(role: Role) {
+    if (role === "agent") throw new ApiError(403, "FORBIDDEN_ROLE", "Agents never sign, lock or move money");
+  }
   function requireJewellerSide(role: Role) {
     if (role !== "jeweller_owner" && role !== "counter_staff") throw new ApiError(403, "FORBIDDEN_ROLE", "Jeweller side only");
   }
@@ -711,28 +753,75 @@ export function createFixtureClient(getToken: () => string | null = () => null):
     }
 
     if (path === "/settlements/draft") {
-      const { job_id } = body as { job_id: string };
+      if (me.role !== "agent") requireJewellerSide(me.role); // agents draft; they never sign
+      const { job_id, gold_rate_paise_per_g, gold_rate_source } = body as { job_id: string; gold_rate_paise_per_g: unknown; gold_rate_source?: unknown };
+      if (!Number.isInteger(gold_rate_paise_per_g) || (gold_rate_paise_per_g as number) < 1)
+        throw new ApiError(422, "VALIDATION_ERROR", "gold_rate_paise_per_g must be a whole number of paise", { field: "gold_rate_paise_per_g" });
       const job = store.jobs.find((j) => j.job_id === job_id);
       if (!job) throw notFound("Job");
+      if (job.job_id === J1044 && !job.settlement_id) {
+        if (gold_rate_paise_per_g !== RATE_1042)
+          throw new ApiError(422, "VALIDATION_ERROR", "Demo data uses ₹13,250.00 per g", { field: "gold_rate_paise_per_g" });
+        const src = typeof gold_rate_source === "string" ? gold_rate_source.trim() : "";
+        settlement1044 = {
+          ...settlementView(),
+          id: S1044,
+          job_id: J1044,
+          job_ref: "J-1044",
+          karigar_name: "Abdul Rahim",
+          gold_rate_source: src || rateSource1042,
+          gold_rate_timestamp: now(),
+          settlement_status: "PROPOSED",
+          settlement_option: null,
+          signatures: [],
+          payment: null,
+          created_at: now(),
+          drafted_by_agent: me.role === "agent",
+        };
+        job.settlement_id = S1044;
+        job.job_status = "SETTLING";
+        return settlement1044 as T;
+      }
       if (job.settlement_id !== S1042) throw new ApiError(409, "NOT_RETURNED", "Nothing returned yet for this job");
-      return settlementView(me.side) as T;
+      if (gold_rate_paise_per_g !== RATE_1042)
+        throw new ApiError(422, "VALIDATION_ERROR", "Demo data uses ₹13,250.00 per g", { field: "gold_rate_paise_per_g" });
+      if (typeof gold_rate_source === "string" && gold_rate_source.trim()) rateSource1042 = gold_rate_source.trim();
+      draftedByAgent1042 = me.role === "agent";
+      return settlementView() as T;
     }
     const sa = /^\/settlements\/([^/]+)\/attest$/.exec(path);
     if (sa) {
+      refuseAgent(me.role);
+      if (settlement1044 && decodeURIComponent(sa[1]!) === S1044) {
+        const st = settlement1044;
+        const opt = (body as { settlement_option?: Opt | null }).settlement_option ?? null;
+        if (me.side !== "jeweller") throw notFound("Settlement");
+        if (st.signatures.some((x) => x.side === "jeweller")) throw new ApiError(409, "ALREADY_SIGNED", "You already signed");
+        if (!opt) throw new ApiError(422, "VALIDATION_ERROR", "Choose how to settle the excess", { field: "settlement_option" });
+        st.settlement_option = opt;
+        st.signatures = [...st.signatures, { side: "jeweller", party_id: me.party_id, option: opt, signed_at: now() }];
+        st.settlement_status = "SIGNED_ONE";
+        return { status: "SIGNED_ONE" } as T;
+      }
       if (decodeURIComponent(sa[1]!) !== S1042) throw notFound("Settlement");
-      const { option } = body as { option: Opt | null };
+      const { settlement_option: option = null, attesting_party } = body as { settlement_option?: Opt | null; attesting_party?: string };
+      // interim shim (D-005): a party may only sign for its own side
+      if (attesting_party !== undefined && attesting_party !== (me.side === "jeweller" ? "JEWELLER" : "KARIGAR"))
+        throw new ApiError(403, "FORBIDDEN", "You can only sign for your own side");
       const st = settlement1042;
       if (st.status === "DISPUTED") throw new ApiError(409, "DISPUTED", "Settlement is under dispute");
       if (st.status === "SIGNED_BOTH" || st.status === "CLOSED") throw new ApiError(409, "ALREADY_SIGNED", "Both have signed");
       if (st.signatures.some((x) => x.side === me.side)) throw new ApiError(409, "ALREADY_SIGNED", "You already signed");
-      if (!option) throw new ApiError(422, "VALIDATION_ERROR", "Choose how to settle the excess", { field: "option" });
-      if (st.chosen && option !== st.chosen) throw new ApiError(409, "OPTION_MISMATCH", "Sign the option already chosen, or raise a dispute");
-      st.chosen = option;
-      st.signatures.push({ side: me.side, party_id: me.party_id, option, signed_at: now() });
+      const chosen = option ?? st.chosen;
+      if (!chosen) throw new ApiError(422, "VALIDATION_ERROR", "Choose how to settle the excess", { field: "settlement_option" });
+      if (st.chosen && chosen !== st.chosen) throw new ApiError(409, "OPTION_MISMATCH", "Sign the option already chosen, or raise a dispute");
+      st.chosen = chosen;
+      st.signatures.push({ side: me.side, party_id: me.party_id, option: chosen, signed_at: now() });
       st.status = st.signatures.length === 2 ? "SIGNED_BOTH" : "SIGNED_ONE";
-      return settlementView(me.side) as T;
+      return { status: st.status } as T; // contract: attest answers with the new status only
     }
     if (path === "/payments/upi-request") {
+      refuseAgent(me.role);
       requireJewellerSide(me.role);
       const st = settlement1042;
       if (st.status !== "SIGNED_BOTH" || !st.chosen) throw new ApiError(409, "NOT_SIGNED_BOTH", "Both must sign first");
@@ -749,6 +838,7 @@ export function createFixtureClient(getToken: () => string | null = () => null):
     }
     const pc = /^\/payments\/([^/]+)\/confirm$/.exec(path);
     if (pc) {
+      refuseAgent(me.role);
       if (me.role !== "karigar") throw new ApiError(403, "FORBIDDEN_ROLE", "Only the karigar confirms he was paid");
       const st = settlement1042;
       if (!st.payment || decodeURIComponent(pc[1]!) !== st.payment.payment_id) throw notFound("Payment");
@@ -770,6 +860,7 @@ export function createFixtureClient(getToken: () => string | null = () => null):
     }
 
     if (path === "/attestations") {
+      refuseAgent(me.role);
       const { subject_id } = body as { subject_id: string };
       const e = store.entries.get(subject_id);
       if (!e) throw notFound("Entry");
@@ -828,13 +919,17 @@ export function createFixtureClient(getToken: () => string | null = () => null):
     }
     const sg = /^\/settlements\/([^/]+)$/.exec(path);
     if (sg) {
+      if (settlement1044 && decodeURIComponent(sg[1]!) === S1044) {
+        if (me.side === "karigar") throw notFound("Settlement");
+        return settlement1044 as T;
+      }
       if (decodeURIComponent(sg[1]!) !== S1042) throw notFound("Settlement");
       if (me.side === "karigar" && me.party_id !== KARIGAR_MANJU) throw notFound("Settlement");
-      return settlementView(me.side) as T;
+      return settlementView() as T;
     }
     if (path.startsWith("/analytics/benchmark?")) {
       const jobId = new URLSearchParams(path.split("?")[1]).get("job_id");
-      if (jobId !== "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb") throw notFound("Benchmark");
+      if (jobId !== "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" && jobId !== J1044) throw notFound("Benchmark");
       return BENCHMARK_1042 as T;
     }
     const cap = /^\/analytics\/capacity\/([^/]+)$/.exec(path);

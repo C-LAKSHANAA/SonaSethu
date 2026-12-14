@@ -1,6 +1,9 @@
 import { ROLES, type Role, type TokenClaims } from "@/lib/api/types";
 
 /**
+ * Agent logins are read (they get a read-only view, see lib/auth/permissions); the ledger refuses
+ * an agent every signature, lock and payment whatever this file says.
+ *
  * Reads JWT claims for UI decisions (which menu to show). It does NOT verify the
  * signature: the ledger service does that on every request and is the only authority
  * on what a party may see (section 3.3). Hiding a menu item is convenience, not security.
@@ -8,7 +11,9 @@ import { ROLES, type Role, type TokenClaims } from "@/lib/api/types";
 
 export type ParseResult =
   | { ok: true; claims: TokenClaims }
-  | { ok: false; reason: "MALFORMED" | "BAD_CLAIMS" | "EXPIRED" | "AGENT_NOT_ALLOWED" };
+  | { ok: false; reason: "MALFORMED" | "BAD_CLAIMS" }
+  /** Ended, but well formed: says whose it was, so an offline phone can keep showing that person's saved copy. */
+  | { ok: false; reason: "EXPIRED"; claims: TokenClaims };
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -41,10 +46,8 @@ export function parseToken(token: string, nowSeconds = Math.floor(Date.now() / 1
     return { ok: false, reason: "BAD_CLAIMS" };
   }
   const role = p.role as Role;
-  if (role === "agent") return { ok: false, reason: "AGENT_NOT_ALLOWED" };
-  if (typeof p.exp === "number" && p.exp <= nowSeconds) return { ok: false, reason: "EXPIRED" };
-
   const claims: TokenClaims = { party_id: p.party_id, role };
   if (typeof p.exp === "number") claims.exp = p.exp;
+  if (typeof p.exp === "number" && p.exp <= nowSeconds) return { ok: false, reason: "EXPIRED", claims };
   return { ok: true, claims };
 }
