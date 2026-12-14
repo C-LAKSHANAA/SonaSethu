@@ -3,8 +3,6 @@ services:
     name: sonasetu-ledger
     env: docker
     dockerfilePath: ./infra/Dockerfile.ledger
-    port: 8000
-    healthCheckPath: /health
     envVars:
       - key: DATABASE_URL
         fromDatabase:
@@ -19,7 +17,6 @@ services:
     name: sonasetu-agents
     env: docker
     dockerfilePath: ./infra/Dockerfile.agents
-    port: 8001
     envVars:
       - key: DATABASE_URL
         fromDatabase:
@@ -34,7 +31,6 @@ services:
     name: sonasetu-web
     env: docker
     dockerfilePath: ./infra/Dockerfile.web
-    port: 3000
     buildCommand: npm run build
     startCommand: npm start
     envVars:
@@ -45,9 +41,8 @@ services:
 
   - type: pserv
     name: sonasetu-db
-    env: docker
-    repo: https://github.com/docker-library/postgres.git
     plan: free
+    postgresVersion: "15"
     envVars:
       - key: POSTGRES_DB
         value: sonasetu_ledger
@@ -55,5 +50,3 @@ services:
         value: ledger_user
       - key: POSTGRES_PASSWORD
         sync: false
-      - key: POSTGRES_INITDB_ARGS
-        value: "-c max_connections=20"
