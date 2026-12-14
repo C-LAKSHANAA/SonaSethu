@@ -3,11 +3,13 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LanguageProvider } from "@/lib/i18n/language";
 import type { Client } from "@/lib/api/client";
-import { GOLDEN } from "@/lib/settlement/golden";
+import { ApiError } from "@/lib/api/errors";
+import { GOLDEN, GOLDEN_CONTRACT } from "@/lib/settlement/golden";
 
 const api = { get: vi.fn(), post: vi.fn(), postForm: vi.fn(), getBlob: vi.fn() };
+const login = { party_id: "11111111-1111-4111-8111-111111111111", role: "counter_staff" };
 vi.mock("@/lib/auth/session", () => ({
-  useSession: () => ({ claims: { party_id: GOLDEN.signatures[0] ?? "x", role: "counter_staff" }, api: api as unknown as Client, usingFixtures: false, ready: true }),
+  useSession: () => ({ claims: login, api: api as unknown as Client, usingFixtures: false, ready: true }),
 }));
 vi.mock("qrcode", () => ({ default: { toDataURL: vi.fn().mockResolvedValue("data:image/png;base64,QR") } }));
 
@@ -36,14 +38,18 @@ function renderView() {
   return render(
     <QueryClientProvider client={qc}>
       <LanguageProvider>
-        <SettlementView settlementId={GOLDEN.settlement_id} />
+        <SettlementView settlementId={GOLDEN.id} />
       </LanguageProvider>
     </QueryClientProvider>,
   );
 }
 const body = () => document.body.textContent ?? "";
 
-beforeEach(() => Object.values(api).forEach((f) => f.mockReset()));
+beforeEach(() => {
+  Object.values(api).forEach((f) => f.mockReset());
+  login.role = "counter_staff";
+  login.party_id = J;
+});
 
 describe("Settlement page reproduces golden J-1042 exactly", () => {
   it("shows every golden number", async () => {
@@ -73,7 +79,7 @@ describe("Settlement page reproduces golden J-1042 exactly", () => {
 describe("signing", () => {
   it("needs an option before it can sign, then posts that option once", async () => {
     serve(GOLDEN);
-    api.post.mockResolvedValue({ ...GOLDEN, settlement_status: "SIGNED_ONE", chosen_option: "DEDUCT_AT_RATE", signatures: [signedBy("jeweller")] });
+    api.post.mockResolvedValue({ status: "SIGNED_ONE" }); // the contract's attest response
     renderView();
     const sign = await screen.findByRole("button", { name: /review and sign/i });
     expect(sign).toBeDisabled();
@@ -83,13 +89,26 @@ describe("signing", () => {
     expect(api.post).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /yes, i sign this/i }));
     await waitFor(() =>
-      expect(api.post).toHaveBeenCalledWith(`/settlements/${GOLDEN.settlement_id}/attest`, { option: "DEDUCT_AT_RATE" }),
+      expect(api.post).toHaveBeenCalledWith(`/settlements/${GOLDEN.id}/attest`, { settlement_option: "DEDUCT_AT_RATE", attesting_party: "JEWELLER" }),
     );
     expect(api.post).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText(/waiting for the karigar/i)).toBeInTheDocument();
+  });
+
+  it("works with A's interim attest reply (DRAFT/ATTESTED/LOCKED names)", async () => {
+    serve(GOLDEN);
+    api.post.mockResolvedValue({ settlement_id: GOLDEN.id, status: "ATTESTED", attestations: [], message: "ok" });
+    renderView();
+    fireEvent.click(await screen.findByLabelText(/Deduct ₹3,643.75/));
+    fireEvent.click(screen.getByRole("button", { name: /review and sign/i }));
+    fireEvent.click(screen.getByRole("button", { name: /yes, i sign this/i }));
+    expect(await screen.findByText(/waiting for the karigar/i)).toBeInTheDocument();
   });
 
   it("the second side can only sign the option already chosen", async () => {
-    serve({ ...GOLDEN, my_side: "karigar", settlement_status: "SIGNED_ONE", chosen_option: "CARRY_FORWARD", signatures: [{ ...signedBy("jeweller"), option: "CARRY_FORWARD" }] });
+    login.role = "karigar";
+    login.party_id = K;
+    serve({ ...GOLDEN, settlement_status: "SIGNED_ONE", settlement_option: "CARRY_FORWARD", signatures: [{ ...signedBy("jeweller"), option: "CARRY_FORWARD" }] });
     renderView();
     expect(await screen.findByText(/chosen by the other side/i)).toBeInTheDocument();
     const radios = screen.getAllByRole("radio");
@@ -100,7 +119,7 @@ describe("signing", () => {
 });
 
 describe("payment", () => {
-  const both = { settlement_status: "SIGNED_BOTH", chosen_option: "DEDUCT_AT_RATE", signatures: [signedBy("jeweller"), signedBy("karigar")] };
+  const both = { settlement_status: "SIGNED_BOTH", settlement_option: "DEDUCT_AT_RATE", signatures: [signedBy("jeweller"), signedBy("karigar")] };
   const goodUri = "upi://pay?pa=manjunath-demo@upi&pn=Manjunath%20K.&am=39196.25&cu=INR&tn=SonaSetu%20J-1042";
 
   it("shows the QR and deep link for the exact ledger amount, paying the karigar", async () => {
@@ -120,11 +139,51 @@ describe("payment", () => {
   });
 
   it("the karigar confirms receipt with a two-step sign", async () => {
-    serve({ ...GOLDEN, ...both, my_side: "karigar", payment: { payment_id: PAY, status: "REQUESTED", amount_paise: 3919625, upi_uri: goodUri } });
+    login.role = "karigar";
+    login.party_id = K;
+    serve({ ...GOLDEN, ...both, payment: { payment_id: PAY, status: "REQUESTED", amount_paise: 3919625, upi_uri: goodUri } });
     api.post.mockResolvedValue({});
     renderView();
     fireEvent.click(await screen.findByRole("button", { name: /review and sign/i }));
     fireEvent.click(screen.getByRole("button", { name: /yes, i sign this/i }));
     await waitFor(() => expect(api.post).toHaveBeenCalledWith(`/payments/${PAY}/confirm`, {}));
+  });
+});
+
+describe("with only the contract's fields (A's ledger today)", () => {
+  it("shows every number the contract carries and says plainly what is missing", async () => {
+    serve({ ...GOLDEN_CONTRACT, settlement_status: "DRAFT", band: "BORDERLINE", created_at: "2026-12-13T10:00:00" });
+    renderView();
+    await screen.findByText("Borderline");
+    for (const s of ["91.600 g", "87.203 g", "1.374 g", "3.023 g (3.30%)", "2.748 g (3.00%)", "0.275 g fine", "₹42,840.00", "₹39,196.25", "₹13,250.00 per g fine · IBJA 999 PM"]) {
+      expect(body(), s).toContain(s);
+    }
+    expect(body()).not.toContain("Pending"); // no pending row when the ledger did not say
+    expect(screen.getAllByRole("radio")).toHaveLength(4); // all four options, amounts only when sent
+  });
+
+  it("a rate with no source says so", async () => {
+    const { gold_rate_source: _, ...noSource } = GOLDEN_CONTRACT;
+    serve(noSource);
+    renderView();
+    expect(await screen.findByText(/source not stated by the ledger/)).toBeInTheDocument();
+  });
+
+  it("keeps showing a drafted settlement when the ledger cannot fetch it again", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { parseSettlement } = await import("@/lib/settlement/settlement");
+    qc.setQueryData(["settlement", GOLDEN.id], parseSettlement(GOLDEN_CONTRACT, { my_side: "jeweller" }, { job_ref: "J-1042" }));
+    api.get.mockImplementation((path: string) =>
+      path.startsWith("/analytics/benchmark") ? Promise.resolve(BENCH) : Promise.reject(new ApiError(405, "REQUEST_FAILED", "Method Not Allowed")),
+    );
+    render(
+      <QueryClientProvider client={qc}>
+        <LanguageProvider>
+          <SettlementView settlementId={GOLDEN.id} />
+        </LanguageProvider>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Settlement for J-1042")).toBeInTheDocument();
+    expect(body()).toContain("₹39,196.25");
   });
 });

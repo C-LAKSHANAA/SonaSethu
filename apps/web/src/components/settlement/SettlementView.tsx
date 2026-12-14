@@ -4,16 +4,17 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { SettlementOption } from "@/lib/api/types";
 import { useLedger } from "@/lib/api/useLedger";
+import { useSession } from "@/lib/auth/session";
 import { formatBp, formatGrams, formatPaise } from "@/lib/format/units";
 import type { MessageKey } from "@/lib/i18n/dictionaries";
 import { useT } from "@/lib/i18n/language";
-import { settlementPhase, type OptionDetail, type Settlement, type SettlementPhase } from "@/lib/settlement/settlement";
+import { settlementPhase, sideOf, withMySignature, type OptionDetail, type Settlement, type SettlementPhase } from "@/lib/settlement/settlement";
 import { formatDateTime } from "../khata/dates";
 import { SignatureButton, type SignedRow } from "../SignatureButton";
 import { StatusBadge } from "../StatusBadge";
 import { ErrorBox, Loading } from "../ui";
 import { BenchmarkCard } from "./BenchmarkCard";
-import { LossPanel } from "./LossPanel";
+import { labourLabel, LossPanel } from "./LossPanel";
 import { SankeyChart } from "./SankeyChart";
 import { UpiPayment } from "./UpiPayment";
 
@@ -32,13 +33,19 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
   const { t, lang } = useT();
   const ledger = useLedger();
   const qc = useQueryClient();
+  const { claims } = useSession();
+  const mySide = claims ? sideOf(claims.role) : null;
   const key = ["settlement", settlementId];
   const q = useQuery({
     queryKey: key,
-    queryFn: () => ledger.getSettlement(settlementId),
+    queryFn: () => ledger.getSettlement(settlementId, { my_side: mySide ?? "jeweller" }),
+    enabled: mySide !== null,
+    // a settlement just drafted is already in the cache; don't ask again straight away
+    staleTime: 30_000,
     refetchInterval: (query) => {
       const s = query.state.data as Settlement | undefined;
-      return s && POLL.has(settlementPhase(s)) ? 4000 : false;
+      // stop polling if the ledger cannot be asked (GET /settlements/{id} is not served yet)
+      return s && !query.state.error && POLL.has(settlementPhase(s)) ? 4000 : false;
     },
   });
   const [picked, setPicked] = useState<SettlementOption | null>(null);
@@ -46,8 +53,9 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
   const [busy, setBusy] = useState(false);
 
   if (q.isLoading) return <Loading />;
-  if (q.error || !q.data) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />;
+  if (!q.data) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />;
   const s = q.data;
+  const stale = Boolean(q.error);
   const phase = settlementPhase(s);
   const m = s.mass_balance;
   const isShop = s.my_side === "jeweller";
@@ -77,13 +85,13 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
   }
 
   const summary: SignedRow[] = [
-    { label: t("capture.job"), value: s.job_ref },
+    { label: t("capture.job"), value: s.job_ref ?? "—" },
     { label: t("settle.issued"), value: formatGrams(m.issued_fine_mg, { unit: true }) },
     { label: t("settle.actualLoss"), value: `${formatGrams(m.actual_loss_mg, { unit: true })} (${formatBp(m.actual_loss_bp)})` },
     { label: t("settle.allowed"), value: `${formatGrams(m.allowed_mg, { unit: true })} (${formatBp(m.allowed_bp)})` },
     ...(m.excess_mg > 0 ? [{ label: t("settle.excess"), value: formatGrams(m.excess_mg, { unit: true }) }] : []),
     ...(chosenDetail ? [{ label: t("settle.option"), value: optionText(chosenDetail, t) }] : []),
-    { label: t("settle.labour", { rate: formatPaise(s.labour.labour_rate_paise_per_g), weight: formatGrams(s.labour.net_weight_mg, { unit: true }) }), value: formatPaise(s.labour.labour_paise) },
+    { label: labourLabel(s, t), value: formatPaise(s.labour.labour_paise) },
   ];
 
   const other = t(isShop ? "settle.side.karigar" : "settle.side.jeweller");
@@ -92,10 +100,17 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
     <div className="flex max-w-2xl flex-col gap-4">
       <header>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold">{t("settle.title", { job: s.job_ref })}</h1>
+          <h1 className="text-2xl font-bold">{s.job_ref ? t("settle.title", { job: s.job_ref }) : t("settle.titleNoJob")}</h1>
           <StatusBadge status={s.settlement_status} />
         </div>
-        <p className="text-gray-700">{t("settle.parties", { jeweller: s.jeweller_name, karigar: s.karigar_name })}</p>
+        {s.jeweller_name && s.karigar_name && (
+          <p className="text-gray-700">{t("settle.parties", { jeweller: s.jeweller_name, karigar: s.karigar_name })}</p>
+        )}
+        {stale && (
+          <p role="status" className="mt-1 rounded bg-gray-100 p-2 text-sm text-gray-800">
+            {t("settle.notRefreshed")}
+          </p>
+        )}
       </header>
 
       <section aria-labelledby="flow-h" className="rounded-xl border border-gray-300 p-3">
@@ -153,8 +168,9 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
             summary={summary}
             disabled={needsOption && !option}
             onSign={async () => {
-              const next = await ledger.attestSettlement(s.settlement_id, needsOption ? option : null);
-              refresh(next);
+              const chosen = needsOption ? option : null;
+              const r = await ledger.attestSettlement(s.settlement_id, chosen, s.my_side);
+              refresh(withMySignature(s, r.settlement_status, chosen, claims!.party_id, new Date().toISOString()));
             }}
           />
           <DisputeButton
@@ -187,8 +203,8 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
           ) : (
             <SignatureButton
               summary={[
-                { label: t("capture.job"), value: s.job_ref },
-                { label: t("khata.jeweller"), value: s.jeweller_name },
+                { label: t("capture.job"), value: s.job_ref ?? "—" },
+                { label: t("khata.jeweller"), value: s.jeweller_name ?? "—" },
                 { label: t("settle.amount"), value: formatPaise(s.payment.amount_paise) },
               ]}
               onSign={async () => {

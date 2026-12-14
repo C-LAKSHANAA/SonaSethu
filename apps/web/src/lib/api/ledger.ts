@@ -1,8 +1,17 @@
 import type { Client } from "./client";
 import type { CaptureSource, EntryType, JobStatus } from "./types";
-import { toBlindView, type BlindEntry } from "@/lib/capture/blindView";
+import { toBlindView, type BlindEntry, type Side } from "@/lib/capture/blindView";
 import { parseAccount, type Account } from "@/lib/khata/account";
-import { parseBenchmark, parseSettlement, type Benchmark, type Settlement } from "@/lib/settlement/settlement";
+import {
+  attestBody,
+  parseAttestResult,
+  parseBenchmark,
+  parseSettlement,
+  type Benchmark,
+  type Known,
+  type Settlement,
+  type Viewer,
+} from "@/lib/settlement/settlement";
 import type { SettlementOption } from "./types";
 import { ApiError } from "./errors";
 import {
@@ -148,6 +157,13 @@ export interface CaptureBody {
   captured_offline_at?: string;
 }
 
+/** POST /settlements/draft: the jeweller states the day's rate and where it came from. */
+export interface DraftSettlementBody {
+  job_id: string;
+  gold_rate_paise_per_g: number;
+  gold_rate_source: string;
+}
+
 export function ledgerApi(api: Client) {
   return {
     listJobs: () => api.get<Job[]>("/jobs"),
@@ -189,15 +205,26 @@ export function ledgerApi(api: Client) {
     confirmMilestone: (id: string) => api.post<unknown>(`/milestones/${encodeURIComponent(id)}/confirm`, {}),
 
     // ---------- Settlement (Hisaab) ----------
-    /** CONTRACT: POST /settlements/draft. The ledger computes the mass balance and proposes. */
-    draftSettlement: async (jobId: string): Promise<Settlement> =>
-      parseSettlement(await api.post<unknown>("/settlements/draft", { job_id: jobId })),
-    /** ASSUMED: GET /settlements/{id} (not in section 3.5). */
-    getSettlement: async (id: string): Promise<Settlement> =>
-      parseSettlement(await api.get<unknown>(`/settlements/${encodeURIComponent(id)}`)),
-    /** CONTRACT: POST /settlements/{id}/attest with the chosen option (null when there is no excess). */
-    attestSettlement: async (id: string, option: SettlementOption | null): Promise<Settlement> =>
-      parseSettlement(await api.post<unknown>(`/settlements/${encodeURIComponent(id)}/attest`, { option })),
+    /**
+     * CONTRACT: POST /settlements/draft {job_id, gold_rate_paise_per_g}. The ledger computes the mass
+     * balance and proposes. gold_rate_source is sent too: every conversion states its source (C-001
+     * asks A to accept it; the ledger ignores it until then).
+     */
+    draftSettlement: async (body: DraftSettlementBody, ctx: Viewer & Known): Promise<Settlement> => {
+      if (!Number.isInteger(body.gold_rate_paise_per_g) || body.gold_rate_paise_per_g < 1) {
+        throw new Error("gold_rate_paise_per_g must be a whole number of paise, at least 1");
+      }
+      const source = body.gold_rate_source.trim();
+      if (!source) throw new Error("gold_rate_source is required: every rate states where it came from");
+      const raw = await api.post<unknown>("/settlements/draft", { job_id: body.job_id, gold_rate_paise_per_g: body.gold_rate_paise_per_g, gold_rate_source: source });
+      return parseSettlement(raw, ctx, ctx);
+    },
+    /** ASSUMED: GET /settlements/{id} (not in the contract yet; requested in C-001). */
+    getSettlement: async (id: string, ctx: Viewer & Known): Promise<Settlement> =>
+      parseSettlement(await api.get<unknown>(`/settlements/${encodeURIComponent(id)}`), ctx, ctx),
+    /** CONTRACT: POST /settlements/{id}/attest. Returns the new status; the signer is this login. */
+    attestSettlement: async (id: string, option: SettlementOption | null, mySide: Side) =>
+      parseAttestResult(await api.post<unknown>(`/settlements/${encodeURIComponent(id)}/attest`, attestBody(option, mySide))),
     /** CONTRACT (owner D): GET /analytics/benchmark?job_id= */
     getBenchmark: async (jobId: string): Promise<Benchmark> =>
       parseBenchmark(await api.get<unknown>(`/analytics/benchmark?job_id=${encodeURIComponent(jobId)}`)),

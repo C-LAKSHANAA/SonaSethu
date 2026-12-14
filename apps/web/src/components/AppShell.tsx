@@ -10,6 +10,7 @@ import { captureQueue } from "@/lib/offline/queue";
 import { InstallButton } from "./InstallButton";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { QueueBanner } from "./QueueBanner";
+import { SessionExpiryNotice } from "./SessionExpiryNotice";
 import { Loading } from "./ui";
 
 function useOnline(): boolean {
@@ -82,6 +83,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </div>
+        <SessionExpiryNotice />
         <nav aria-label={t("nav.menu")} className="mx-auto hidden max-w-5xl gap-1 px-3 pb-2 md:flex">
           {items.map((i) => (
             <NavLink key={i.href} href={i.href} active={isActive(pathname, i.href, items.map((x) => x.href))}>

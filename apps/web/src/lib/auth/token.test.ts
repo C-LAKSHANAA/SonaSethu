@@ -44,7 +44,12 @@ describe("parseToken (reads claims for UI only; the server verifies the signatur
     expect(parseToken(jwt({ party_id: PARTY, role: "karigar", exp: NOW - 1 }), NOW)).toEqual({
       ok: false,
       reason: "EXPIRED",
+      claims: { party_id: PARTY, role: "karigar", exp: NOW - 1 }, // whose it was: offline they may still read their saved copy
     });
+  });
+
+  it("an expired agent token is still refused as an agent", () => {
+    expect(parseToken(jwt({ party_id: PARTY, role: "agent", exp: NOW - 1 }), NOW)).toEqual({ ok: false, reason: "AGENT_NOT_ALLOWED" });
   });
 
   it.each(["", "abc", "a.b", "a.%%%.c", `${b64url({})}.${btoa("not json")}.x`])(
