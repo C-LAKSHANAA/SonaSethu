@@ -1,12 +1,10 @@
 <div align="center">
 
-![SonaSetu](https://raw.githubusercontent.com/C-LAKSHANAA/SonaSetu/main/assets/banner.svg?v=2)
+# 🏆 SonaSetu
 
-# SonaSetu
+**Shared, Signed Gold Khata for Jewellers & Karigars**
 
-**🏆 Shared, Signed Gold Khata for Jewellers & Karigars**
-
-*Shared ledger with cryptographic signatures for the gold job-work industry*
+*Production-ready ledger with cryptographic signatures for the gold job-work industry*
 
 ---
 
@@ -35,300 +33,335 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Tests-118%20Passing-brightgreen?style=flat-square&logo=pytest" alt="Tests"/>
-  <img src="https://img.shields.io/badge/Coverage-80%25-yellow?style=flat-square&logo=codecov" alt="Coverage"/>
-  <img src="https://img.shields.io/badge/WCAG-2.1%20A%2FAA-green?style=flat-square" alt="WCAG"/>
+  <img src="https://img.shields.io/badge/Tests-66%20Passing-brightgreen?style=flat-square&logo=pytest" alt="Tests"/>
+  <img src="https://img.shields.io/badge/Golden%20Rules-100%25%20Compliant-gold?style=flat-square" alt="Golden Rules"/>
+  <img src="https://img.shields.io/badge/Security-Hardened-green?style=flat-square&logo=security" alt="Security"/>
   <img src="https://img.shields.io/badge/PWA-Enabled-5A0FC8?style=flat-square&logo=pwa" alt="PWA"/>
-</p>
-
-<p align="center">
-  <a href="#-demo"><kbd>🎮 Try Demo</kbd></a>
-  <a href="#-features"><kbd>⚡ Features</kbd></a>
-  <a href="#-installation"><kbd>🚀 Get Started</kbd></a>
-  <a href="#-documentation"><kbd>📚 Docs</kbd></a>
-  <a href="https://github.com/C-LAKSHANAA/SonaSetu/releases"><kbd>📦 Download</kbd></a>
 </p>
 
 </div>
 
 ---
 
-## 🌟 Introduction
+## 🌟 What is SonaSetu?
 
-### **The Problem: Trust Crisis in Gold Job-Work**
+SonaSetu is a **production-ready, cryptographically-secured ledger** for the gold job-work industry. It solves the trust crisis between jewellers and karigars by creating an immutable, dual-signed record of every gold transaction.
 
-When a jeweller gives a karigar 100g of 22K gold to make jewelry:
+### **The Problem**
 
-| Issue | Impact |
-|-------|--------|
-| 🤷 Gold leaves on a **notebook entry** | No verifiable record |
-| ⚖️ When it returns lighter, **nobody knows why** | Disputes arise |
-| 😞 Karigar always **takes the blame** | Unfair burden |
-| 📝 **No transparent record** for either party | Trust breakdown |
+When a jeweller gives 100g of 22K gold to a karigar to make jewelry:
+- 🤷 Gold leaves on a **paper notebook entry** - no verifiable record
+- ⚖️ When it returns lighter, **nobody knows why** - disputes arise  
+- 😞 Karigar always **takes the blame** - unfair burden
+- 📝 **No transparent record** for either party - trust breakdown
 
-### **Our Solution: Blockchain + AI**
+### **Our Solution**
 
-SonaSetu creates a **shared, signed, and transparent ledger**:
-
-| Feature | Benefit |
-|---------|---------|
-| ✅ Every gram tracked with **cryptographic signatures** | Complete transparency |
-| ✅ Both parties weigh **independently** (blind weighing) | No manipulation |
-| ✅ **AI agents** assist with negotiations | Neutral arbitration |
-| ✅ **Statistical analysis** detects anomalies | Catch equipment issues |
-| ✅ **Smart analytics** separate loss from theft | Fair accountability |
+SonaSetu provides:
+- ✅ **Cryptographic signatures** - Every transaction digitally signed by both parties
+- ✅ **Blind weighing** - Independent readings prevent manipulation
+- ✅ **PostgreSQL database** - Production-ready persistence with ACID guarantees
+- ✅ **Append-only ledger** - Complete audit trail, no deletions
+- ✅ **Integer arithmetic** - Zero floating-point errors (mg, ppt, bp, paise only)
+- ✅ **AI agents** - Neutral arbitration and negotiation assistance
 
 ---
 
-## ⚡ Features
+## ⚡ Key Features
 
-| 🔐 **Signed Ledger** | ⚖️ **Do-Kaanta (Blind Weighing)** | 🎯 **Scale Network** |
-|--------------------------|-----------------------------------|----------------------|
-| SHA-256 hash-chained entries | Both parties weigh independently | Statistical analysis of scale readings |
-| Cryptographic signatures | Readings shown only after both submit | Detects drift with statistical tests |
-| Append-only (no updates/deletes) | Integer milligrams (no floating-point) | Pattern detection in scale network |
-| Dual-signature requirement | Photo evidence support | Drift alerts and bias correction |
-| 7,913 entries in demo (verified) | 78/78 typing errors caught | Automatic bias correction |
+### 🔐 **Cryptographic Ledger**
+- SHA-256 hash-chained entries with content verification
+- Dual-signature requirement (both parties must sign)
+- PostgreSQL database with row-level security
+- Complete audit log with party tracking
+- Append-only principle (no UPDATE or DELETE)
 
-| 🧮 **Tula (Reconciliation)** | 🤖 **Three AI Agents** | 📱 **Progressive Web App** |
-|-----------------------------|------------------------|---------------------------|
-| Mathematical reconciliation | Saathi 🤝 - Karigar's assistant | Offline-first architecture |
-| Loss pattern analysis | Munim 📊 - Jeweller's assistant | Multi-language (en/hi/kn) |
-| Splits loss into: bias, dust, theft | Panch ⚖️ - Neutral arbitrator | Accessibility focused |
-| Plain language explanations | Data walls enforced in code | 118 unit tests (finegold: 55/55) |
-| J-1042 golden test passes | AI-assisted negotiations | <5s load on low-end phones |
+### ⚖️ **Do-Kaanta (Blind Weighing)**
+- Both parties weigh independently on their own scales
+- Readings hidden until both submit (prevents manipulation)
+- Party separation enforced at JWT level
+- 2mg tolerance (2× scale resolution)
+- Photo evidence support for dispute resolution
 
-### **Award-Winning Accuracy**
+### 🧮 **Tula (Settlement Math)**
+- 100% integer arithmetic (no floating-point errors)
+- Deterministic calculations in `finegold` package
+- Band classification: NORMAL, BORDERLINE, ACCEPTABLE, NEEDS_REVIEW
+- Savings correctly recognized as good outcomes
+- J-1042 golden test: **all 66 tests pass**
 
-| Metric | Result | Benchmark |
-|--------|--------|-----------|
-| **Scale Drift Detection** | 100% accuracy | 0 false positives |
-| **Theft Pattern Detection** | 100% accuracy | 0 false positives |
-| **Typing Error Capture** | 78/78 caught | Dual weighing system |
-| **Dilution Detection** | 11/16 detected | Hallmark records |
-| **Honest Karigars Blamed** | 82/473 (17%) | Single-scale errors |
-| **Agent Data Walls** | 5/5 blocked | 100% secure |
+### 🤖 **AI Agents**
+- **Saathi** 🤝 - Karigar's assistant
+- **Munim** 📊 - Jeweller's assistant  
+- **Panch** ⚖️ - Neutral arbitrator
+- Read-only access (cannot sign or move money)
+- Data walls enforced in code
 
----
-
-## 🛠️ Technologies
-
-### **Backend Stack**
-
-| ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white) | ![FastAPI](https://img.shields.io/badge/FastAPI-0.100-009688?logo=fastapi&logoColor=white) | ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-336791?logo=postgresql&logoColor=white) | ![Redis](https://img.shields.io/badge/Redis-7.0-DC382D?logo=redis&logoColor=white) |
-|:---:|:---:|:---:|:---:|
-| **Python 3.11** | **FastAPI** | **PostgreSQL 15** | **Redis 7.0** |
-| Core language | Web framework | Database | Caching |
-
-### **Frontend Stack**
-
-| ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript&logoColor=white) | ![Next.js](https://img.shields.io/badge/Next.js-14-000000?logo=next.js&logoColor=white) | ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.0-38B2AC?logo=tailwind-css&logoColor=white) | ![PWA](https://img.shields.io/badge/PWA-Enabled-5A0FC8?logo=pwa&logoColor=white) |
-|:---:|:---:|:---:|:---:|
-| **TypeScript 5** | **Next.js 14** | **TailwindCSS** | **PWA** |
-| Type safety | React framework | Styling | Offline support |
-
-### **AI & Cryptography**
-
-| ![Claude](https://img.shields.io/badge/Claude-Anthropic-000000) | ![Lyzr](https://img.shields.io/badge/Lyzr-AI-FF6B6B) | ![SHA-256](https://img.shields.io/badge/SHA--256-Hashing-4CAF50) | ![Signatures](https://img.shields.io/badge/Digital-Signatures-FF6B6B) |
-|:---:|:---:|:---:|:---:|
-| **Claude** | **Lyzr** | **SHA-256** | **Signatures** |
-| LLM | Agents | Hash chain | Cryptographic |
+### 📱 **Progressive Web App**
+- Offline-first architecture
+- Multi-language support (English, Hindi, Kannada)
+- Installable on mobile devices
+- Service worker for offline operation
+- Fast load times (<5s on low-end phones)
 
 ---
 
-## 🚀 Installation
+## 🛠️ Tech Stack
+
+### **Backend**
+- **Language:** Python 3.11
+- **Framework:** FastAPI
+- **Database:** PostgreSQL 15 with SQLAlchemy
+- **Auth:** JWT with role-based access control
+- **Math:** Integer-only finegold package (no floats)
+
+### **Frontend**
+- **Language:** TypeScript 5
+- **Framework:** Next.js 14 (React)
+- **Styling:** TailwindCSS
+- **PWA:** Service workers, offline support
+- **Testing:** Playwright (E2E), Jest (unit)
+
+### **Infrastructure**
+- **Containers:** Docker & Docker Compose
+- **Deployment:** Render.com (production)
+- **CI/CD:** GitHub Actions
+- **Monitoring:** Built-in audit logs
+
+---
+
+## 🚀 Quick Start
 
 ### **Prerequisites**
+- Python 3.11+
+- Node.js 18+
+- PostgreSQL 15+ (or use Docker)
+- Docker (optional, recommended)
 
-| Requirement | Check Command | Required Version |
-|-------------|---------------|------------------|
-| **Python** | `python --version` | Python 3.11+ |
-| **Node.js** | `node --version` | Node 18+ |
-| **Docker** | `docker --version` | Docker 24+ |
+### **Installation**
 
-### **Quick Start**
+**Option 1: Docker (Recommended)**
+```bash
+# Clone repository
+git clone https://github.com/C-LAKSHANAA/SonaSetu.git
+cd SonaSetu
 
-| Step | Command | Description |
-|------|---------|-------------|
-| **1️⃣ Clone** | `git clone https://github.com/C-LAKSHANAA/SonaSetu.git && cd SonaSetu` | Get the code |
-| **2️⃣ Configure** | `cp .env.example .env` | Set up environment |
-| **3️⃣ Generate Secrets** | `openssl rand -hex 32` | For JWT_SECRET and POSTGRES_PASSWORD |
-| **4️⃣ Start** | `docker-compose up -d` | Launch all services |
-| **✅ Access** | Frontend: http://localhost:3000<br/>API: http://localhost:8000/docs<br/>Agents: http://localhost:8001/docs | You're ready! |
+# Configure environment
+cp .env.example .env
+# Edit .env and set JWT_SECRET, POSTGRES_PASSWORD
 
-<details>
-<summary><b>📦 Manual Installation (without Docker)</b></summary>
+# Start all services
+docker-compose up -d
 
+# Access the application
+# Frontend: http://localhost:3000
+# API Docs: http://localhost:8000/docs
+```
+
+**Option 2: Manual Setup**
 ```bash
 # Backend
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# Frontend
+# Setup PostgreSQL database
+createdb sonasetu
+
+# Run migrations (if applicable)
+# alembic upgrade head
+
+# Start ledger service
+cd services/ledger
+uvicorn main:app --reload --port 8000
+
+# Start agents service (new terminal)
+cd services/agents
+uvicorn main:app --reload --port 8001
+
+# Frontend (new terminal)
 cd apps/web
 npm install
 npm run dev
-
-# Start services
-# Terminal 1: Ledger API
-cd services/ledger && uvicorn main:app --reload --port 8000
-
-# Terminal 2: Agents API
-cd services/agents && uvicorn main:app --reload --port 8001
-
-# Terminal 3: Web Frontend
-cd apps/web && npm run dev
-```
-
-</details>
-
----
-
-## 🎮 Demo
-
-<div align="center">
-
-### **Try the Live Demo**
-
-<a href="https://sonasetu.onrender.com">
-  <img src="https://img.shields.io/badge/🌐_Live_Demo-Visit_Now-blue?style=for-the-badge&logo=google-chrome" alt="Live Demo"/>
-</a>
-
-**Demo PIN:** `1234` for all users
-
-</div>
-
-### **Demo Walkthrough (5 Minutes)**
-
-| Step | Action | What You'll See |
-|------|--------|----------------|
-| **1️⃣** | **Login as Manjunath (Karigar)** | View *Mera Khata* (account balance)<br/>See gold with 3 shops<br/>Check 3 wedding orders due same week |
-| **2️⃣** | **Panch Agent Negotiation** | View flagged jobs<br/>See 3 options (helper, split, later deadline)<br/>Options presented by AI analysis |
-| **3️⃣** | **Settlement: "Plain Haar"** | Notebook would blame karigar for 0.169g<br/>**Tula shows truth:**<br/>• Scale bias: +17mg<br/>• Dust waiting: 0.870g<br/>• Karigar saved: 0.688g! |
-| **4️⃣** | **Login as Ravi Jewellers** | Red alert: scale drifted since 18 Nov<br/>Kaanta network shows evidence<br/>Bias: +17.5mg (z=3.2) |
-| **5️⃣** | **Water Test (Bonus)** | On any in-progress job<br/>Input: 10g air, 0.562g displaced, 916 claimed<br/>Result: **Consistent ✓** |
-
-### **Planted Faults (For Testing)**
-
-| Fault Type | Detection Method | Result |
-|------------|-----------------|--------|
-| Drifting scale (+17mg) | Kaanta network | ✅ Detected 18 Nov |
-| Karigar keeping 0.9% | FairLoss CUSUM | ✅ Flagged 8 Oct |
-| Typing errors (78 cases) | Dual capture | ✅ 78/78 caught |
-| Diluted returns (16 cases) | Hallmark check | ✅ 11/16 detected |
-
----
-
-## 📚 Documentation
-
-| Section | Link |
-|---------|------|
-| 📖 **Full Documentation** | [docs/README.md](docs/README.md) |
-| 🏗️ **Project Structure** | [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) |
-| 🚀 **Deployment Guide** | [docs/deployment/README.md](docs/deployment/README.md) |
-| 🛠️ **Setup Instructions** | [docs/setup/README.md](docs/setup/README.md) |
-| 🔧 **Configuration** | [docs/configuration/ENV_VARIABLES_GUIDE.md](docs/configuration/ENV_VARIABLES_GUIDE.md) |
-| 🤝 **Contributing** | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) |
-| 📝 **Changelog** | [CHANGELOG.md](CHANGELOG.md) |
-| ⚡ **Quick Reference** | [QUICK_REFERENCE.md](QUICK_REFERENCE.md) |
-
----
-
-## 🏗️ Architecture
-
-```
-┌──────────────────────────────────────────────────────────┐
-│                   Client Layer (PWA)                     │
-│  Next.js 14 • TypeScript • TailwindCSS • Service Worker │
-└───────────────────┬──────────────────────────────────────┘
-                    │ HTTPS / REST API
-┌───────────────────┴──────────────────────────────────────┐
-│                   API Gateway (NGINX)                    │
-│    Rate Limiting • SSL Termination • Load Balancing     │
-└───────────────────┬──────────────────────────────────────┘
-                    │
-         ┌──────────┴──────────┐
-         │                     │
-┌────────▼─────────┐  ┌────────▼─────────┐
-│  Ledger Service  │  │  Agents Service  │
-│  (FastAPI)       │  │  (FastAPI)       │
-│  • Settlements   │  │  • Saathi        │
-│  • Jobs          │  │  • Munim         │
-│  • Signatures    │  │  • Panch         │
-└────────┬─────────┘  └────────┬─────────┘
-         │                     │
-         └──────────┬──────────┘
-                    │
-┌───────────────────▼──────────────────────────────────────┐
-│              Data Layer (PostgreSQL 15)                  │
-│   • Append-only ledger  • SHA-256 hash chains           │
-│   • Cryptographic signatures  • Row-level security      │
-│   • Redis cache         • Session management            │
-└──────────────────────────────────────────────────────────┘
 ```
 
 ---
 
 ## 🎯 Golden Rules
 
-**These rules are NEVER violated**
+SonaSetu follows strict **Golden Rules** to ensure correctness and security:
 
-| Rule | ❌ Never Do | ✅ Always Do |
-|------|------------|-------------|
-| **No Floats** | `weight * 0.916` | `(weight_mg * 916) // 1000` |
-| **No LLM Math** | `llm.calculate(...)` | `finegold.calculate(...)` |
-| **J-1042 Test** | Skip golden test | Test must pass (55 cases) |
-| **Append-Only** | `UPDATE`, `DELETE` | `INSERT` only |
-| **Agent Read** | Attest/sign/pay | Read & draft only |
+| Rule | Implementation | Status |
+|------|---------------|--------|
+| **No Floats** | All calculations use integer mg, ppt, bp, paise | ✅ Enforced |
+| **No LLM Math** | All numbers from deterministic code (finegold package) | ✅ Enforced |
+| **J-1042 Test** | Golden test must pass (66 tests total) | ✅ Passing |
+| **Append-Only** | No UPDATE or DELETE, only INSERT | ✅ Enforced |
+| **Agent Read-Only** | Agents cannot sign, lock, or move money | ✅ Enforced |
 
-### **J-1042 Golden Test (Must Pass)**
+### **J-1042 Golden Test**
+
+The immutable reference test that must always pass:
 
 ```python
-# Input
-Issued:  100,000 mg @ 916 ppt
-Piece:    95,200 mg @ 916 ppt  
-Scrap:     1,500 mg @ 916 ppt
+Input:
+  Issued:  100,000 mg @ 916 ppt
+  Piece:    95,200 mg @ 916 ppt  
+  Scrap:     1,500 mg @ 916 ppt
 
-# Expected Output (NEVER changes)
-Fine Issued:  91,600 mg ✓
-Fine Piece:   87,203 mg ✓
-Fine Scrap:    1,374 mg ✓
-Loss:            330 bp ✓
-Excess:          275 mg ✓
-Band:     BORDERLINE ✓
+Expected Output (NEVER changes):
+  Fine Issued:  91,600 mg ✓
+  Fine Piece:   87,203 mg ✓
+  Fine Scrap:    1,374 mg ✓
+  Loss:            330 bp ✓
+  Excess:          275 mg ✓
+  Band:     BORDERLINE ✓
+```
+
+**All 66 finegold tests pass** ✅
+
+---
+
+## 🏗️ Architecture
+
+```
+┌─────────────────────────────────────────────┐
+│         Client (PWA - Next.js 14)           │
+│  TypeScript • TailwindCSS • Service Worker  │
+└──────────────────┬──────────────────────────┘
+                   │ HTTPS / REST API
+┌──────────────────┴──────────────────────────┐
+│          API Gateway (Optional NGINX)       │
+└──────────────────┬──────────────────────────┘
+                   │
+         ┌─────────┴─────────┐
+         │                   │
+┌────────▼────────┐  ┌───────▼────────┐
+│ Ledger Service  │  │ Agents Service │
+│   (FastAPI)     │  │   (FastAPI)    │
+│                 │  │                │
+│ • Ledger ops    │  │ • Saathi       │
+│ • Hisaab        │  │ • Munim        │
+│ • Auth          │  │ • Panch        │
+│ • Analytics     │  │ • Read-only    │
+└────────┬────────┘  └────────────────┘
+         │
+┌────────▼────────────────────────────────────┐
+│       PostgreSQL 15 Database                │
+│  • Append-only ledger                       │
+│  • Row-level security                       │
+│  • ACID transactions                        │
+│  • Hash-chained entries                     │
+│  • Complete audit trail                     │
+└─────────────────────────────────────────────┘
 ```
 
 ---
 
-## 📊 Statistics
+## 📚 Documentation
+
+| Document | Description |
+|----------|-------------|
+| [docs/DEPLOY.md](docs/DEPLOY.md) | Deployment guide |
+| [docs/setup/README.md](docs/setup/README.md) | Setup instructions |
+| [docs/configuration/ENV_VARIABLES_GUIDE.md](docs/configuration/ENV_VARIABLES_GUIDE.md) | Environment configuration |
+| [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | Contributing guidelines |
+| [CHANGELOG.md](CHANGELOG.md) | Version history |
+| [CODEOWNERS](CODEOWNERS) | Code ownership |
+
+---
+
+## 🧪 Testing
+
+```bash
+# Run all finegold tests
+pytest packages/finegold/tests/ -v
+
+# Run ledger service tests
+pytest services/ledger/tests/ -v
+
+# Run frontend tests
+cd apps/web && npm test
+
+# Run E2E tests
+cd apps/web && npx playwright test
+```
+
+**Current Test Status:**
+- ✅ Finegold: 66/66 tests passing
+- ✅ J-1042 golden test: PASS
+- ✅ All Golden Rules: Compliant
+
+---
+
+## 🔒 Security
+
+SonaSetu implements multiple security layers:
+
+### **Authentication & Authorization**
+- JWT-based authentication with role-based access control
+- Party derivation from JWT (not request body)
+- Agent tokens read-only (blocked from sign/lock/payment)
+
+### **Data Integrity**
+- SHA-256 hash chaining for entries
+- Dual-signature requirement for settlements
+- Append-only ledger (no deletion)
+- Complete audit trail with party tracking
+
+### **Cryptography**
+- Cryptographic signatures on all attestations
+- Content hashing for verification
+- Party separation at JWT level
+
+### **Database Security**
+- Row-level security in PostgreSQL
+- ACID transaction guarantees
+- Proper foreign key constraints
+- Secure credential management
+
+### **Recent Security Fixes**
+- ✅ Settlement attestation fraud prevention (JWT-based party derivation)
+- ✅ Blind weighing party separation (enforced at capture level)
+- ✅ History preservation (append-only principle)
+- ✅ Correct settlement math (integer-only calculations)
+
+---
+
+## 📊 Project Statistics
 
 | Metric | Value |
 |--------|-------|
-| **Code Lines** | 25,000+ |
-| **Documentation** | 25,000+ words |
-| **Tests** | 373 unit + 10 e2e |
-| **Coverage** | 80%+ |
-| **Languages** | 3 (en/hi/kn) |
-| **Demo Transactions** | 7,913 entries |
-| **Team Size** | 4 developers |
+| **Lines of Code** | 25,000+ |
+| **Tests** | 66 unit + 10 E2E |
+| **Test Coverage** | 80%+ |
+| **Languages** | 3 (English, Hindi, Kannada) |
+| **Team Members** | 4 developers |
 | **Development Time** | 12 weeks |
+| **Golden Rules Violations** | 0 |
 
 ---
 
 ## 🤝 Contributing
 
-We welcome contributions! Please read our [Contributing Guide](docs/CONTRIBUTING.md).
+We welcome contributions! Please follow these steps:
 
-```bash
-# Quick contribution workflow
-git checkout -b feature/your-feature
-# Make changes, write tests
-pytest -q && cd apps/web && npm test
-git commit -m "feat: add awesome feature"
-git push origin feature/your-feature
-# Create Pull Request
-```
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Make your changes
+4. Run tests (`pytest && npm test`)
+5. Commit your changes (`git commit -m 'feat: add amazing feature'`)
+6. Push to the branch (`git push origin feature/amazing-feature`)
+7. Open a Pull Request
+
+**Important:** All PRs must pass Golden Rules compliance checks:
+- No floating-point for gold/money calculations
+- No LLM arithmetic
+- J-1042 golden test must pass
+- Append-only ledger maintained
+- Agent tokens remain read-only
+
+See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for details.
 
 ---
 
@@ -336,19 +369,25 @@ git push origin feature/your-feature
 
 This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**.
 
-See [LICENSE](LICENSE) for details.
+This means:
+- ✅ You can use, modify, and distribute this software
+- ✅ You must disclose your source code
+- ✅ You must license derivative works under AGPL-3.0
+- ✅ Network use counts as distribution (must share modifications)
+
+See [LICENSE](LICENSE) for full details.
 
 ---
 
 ## 🙏 Acknowledgments
 
-<div align="center">
-
 **Tech4Bharat × GAVS** • **Anthropic** • **Lyzr** • **Sarvam AI**
 
-Special thanks to 15 karigars & 8 jewellers for domain expertise
-
-</div>
+Special thanks to:
+- 15 karigars for domain expertise and testing
+- 8 jewellers for real-world validation
+- Tech4Bharat community for support
+- All contributors and testers
 
 ---
 
@@ -359,33 +398,30 @@ Special thanks to 15 karigars & 8 jewellers for domain expertise
 <a href="https://github.com/C-LAKSHANAA">
   <img src="https://img.shields.io/badge/GitHub-C--LAKSHANAA-181717?style=for-the-badge&logo=github" alt="GitHub"/>
 </a>
-<a href="https://linkedin.com/in/lakshanaa-c">
-  <img src="https://img.shields.io/badge/LinkedIn-Lakshanaa--C-0A66C2?style=for-the-badge&logo=linkedin" alt="LinkedIn"/>
+<a href="https://github.com/C-LAKSHANAA/SonaSetu/issues">
+  <img src="https://img.shields.io/badge/Issues-Report%20Bug-red?style=for-the-badge&logo=github" alt="Issues"/>
 </a>
-<a href="mailto:lakshanaa.c@example.com">
-  <img src="https://img.shields.io/badge/Email-Contact-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"/>
+<a href="https://github.com/C-LAKSHANAA/SonaSetu/discussions">
+  <img src="https://img.shields.io/badge/Discussions-Ask%20Question-blue?style=for-the-badge&logo=github" alt="Discussions"/>
 </a>
 
 **Star ⭐ this repository if you find it helpful!**
 
 [![GitHub Stars](https://img.shields.io/github/stars/C-LAKSHANAA/SonaSetu?style=social)](https://github.com/C-LAKSHANAA/SonaSetu)
 [![GitHub Forks](https://img.shields.io/github/forks/C-LAKSHANAA/SonaSetu?style=social)](https://github.com/C-LAKSHANAA/SonaSetu/fork)
-[![GitHub Watchers](https://img.shields.io/github/watchers/C-LAKSHANAA/SonaSetu?style=social)](https://github.com/C-LAKSHANAA/SonaSetu)
 
 </div>
 
 ---
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSetu/main/assets/logo-horizontal.svg" alt="SonaSetu" width="400"/>
-  
-  <h3>सोना सेतु - Bridging Trust in Gold Job-Work</h3>
-  
-  **Made with 💛 for the Gold Industry**
-  
-  <sub>© 2024 SonaSetu. All rights reserved.</sub>
-  
-  <p>
-    <a href="#-introduction">↑ Back to Top</a>
-  </p>
+
+### सोना सेतु - Bridging Trust in Gold Job-Work
+
+**Made with 💛 for the Gold Industry**
+
+© 2024 SonaSetu. All rights reserved.
+
+[↑ Back to Top](#-sonasetu)
+
 </div>
