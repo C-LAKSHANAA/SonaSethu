@@ -15,7 +15,9 @@ class Base(DeclarativeBase):
 
 def _make_engine(url: str) -> Engine:
     if url.startswith("postgres://"):
-        url = "postgresql://" + url[len("postgres://"):]  # Render/Heroku style URLs
+        url = "postgresql+psycopg://" + url[len("postgres://"):]  # Render/Heroku style URLs
+    elif url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url[len("postgresql://"):]  # Use psycopg v3 driver
     kwargs: dict = {"pool_pre_ping": True}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}
