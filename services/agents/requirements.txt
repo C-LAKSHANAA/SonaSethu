@@ -8,3 +8,5 @@ PyYAML>=6.0
 APScheduler>=3.10,<4
 # tests
 pytest>=8
+# local packages - install at build time
+../../packages/prompts
