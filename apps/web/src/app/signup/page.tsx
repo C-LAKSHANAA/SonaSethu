@@ -58,19 +58,21 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-6 px-5 py-6">
-      <Link href="/" className="flex items-center gap-2.5">
-        <Mark className="h-10 w-10" />
-        <span className="font-display text-[1.7rem] leading-none text-ink">{t("app.name")}</span>
-      </Link>
-      <LanguageSwitcher />
-      <section className="panel flex flex-col gap-5 p-6">
+    <main className="mx-auto flex min-h-screen w-full max-w-md animate-fadeIn flex-col justify-center gap-6 px-5 py-8">
+      <header className="flex items-center justify-between gap-3">
+        <Link href="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-90">
+          <Mark className="h-10 w-10" />
+          <span className="font-display text-[1.7rem] leading-none text-ink">{t("app.name")}</span>
+        </Link>
+        <LanguageSwitcher />
+      </header>
+      <section className="panel flex flex-col gap-5 p-6 sm:p-7">
         <div>
-          <h1 className="font-display text-[2rem] leading-tight">{t("signup.title")}</h1>
-          <p className="mt-1 text-kasauti-600">{t("signup.intro")}</p>
+          <h1 className="font-display text-[2rem] leading-tight text-ink">{t("signup.title")}</h1>
+          <p className="mt-1.5 text-kasauti-600">{t("signup.intro")}</p>
         </div>
         {error && (
-          <p role="alert" className="rounded-xl border border-bahi-500 bg-bahi-50 p-3 text-bahi-800">
+          <p role="alert" className="rounded-xl border border-terracotta-500/40 bg-terracotta-50 p-3.5 text-sm font-medium text-terracotta-800">
             {error}
           </p>
         )}

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import { Icon } from "@/components/Icon";
 import { StatusBadge } from "@/components/StatusBadge";
-import { ErrorBox, Loading } from "@/components/ui";
+import { EmptyState, ErrorBox, Loading } from "@/components/ui";
 import type { Job } from "@/lib/api/ledger";
 import { useLedger } from "@/lib/api/useLedger";
 import type { MessageKey } from "@/lib/i18n/dictionaries";
@@ -32,15 +33,20 @@ export default function SettlementsPage() {
   const any = GROUPS.some((g) => groups[g.key].length > 0);
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">{t("settlements.title")}</h1>
-      {!any && <p className="text-kasauti-600">{t("settlements.empty")}</p>}
+    <div className="flex max-w-3xl flex-col gap-6">
+      <div className="border-b border-paper-line pb-4">
+        <h1 className="page-title">{t("settlements.title")}</h1>
+      </div>
+      {!any && <EmptyState icon="sign" title={t("settlements.empty")} />}
       {GROUPS.filter((g) => groups[g.key].length > 0).map((g) => (
-        <section key={g.key} aria-labelledby={`g-${g.key}`} className="flex flex-col gap-2">
-          <h2 id={`g-${g.key}`} className="text-lg font-bold">
-            {t(g.title)} ({groups[g.key].length})
+        <section key={g.key} aria-labelledby={`g-${g.key}`} className="flex flex-col gap-2.5">
+          <h2 id={`g-${g.key}`} className="flex items-center gap-2 font-display text-xl text-ink">
+            <span>{t(g.title)}</span>
+            <span className="rounded-full bg-paper-deep px-2.5 py-0.5 font-sans text-xs font-semibold text-bahi-700">
+              {groups[g.key].length}
+            </span>
           </h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-2.5">
             {groups[g.key].map((j) => (
               <li key={j.job_id}>
                 <JobRow job={j} />
@@ -57,14 +63,17 @@ function JobRow({ job }: { job: Job }) {
   const { t } = useT();
   const href = job.settlement_id ? `/settlements/${encodeURIComponent(job.settlement_id)}` : `/jobs/${encodeURIComponent(job.job_id)}`;
   return (
-    <Link href={href} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-paper-line p-3 hover:bg-paper">
+    <Link href={href} className="card-interactive flex flex-wrap items-center justify-between gap-3">
       <span>
-        <span className="font-mono text-lg font-bold">{job.job_ref}</span>
+        <span className="font-mono text-lg font-bold text-bahi-700">{job.job_ref}</span>
         <span className="block text-sm text-kasauti-600">
           {t("jobForm.karigar")}: {job.karigar_name}
         </span>
       </span>
-      <StatusBadge status={job.job_status} />
+      <span className="flex items-center gap-2">
+        <StatusBadge status={job.job_status} />
+        <Icon name="arrowRight" className="h-4 w-4 text-kasauti-500" />
+      </span>
     </Link>
   );
 }

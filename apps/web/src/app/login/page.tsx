@@ -89,23 +89,23 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-6 px-5 py-6">
+    <main className="mx-auto flex min-h-screen w-full max-w-md animate-fadeIn flex-col justify-center gap-6 px-5 py-8">
       <header className="flex items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-2.5">
+        <Link href="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-90">
           <Mark className="h-10 w-10" />
           <span className="font-display text-[1.7rem] leading-none text-ink">{t("app.name")}</span>
         </Link>
+        <LanguageSwitcher />
       </header>
-      <LanguageSwitcher />
 
-      <section className="panel flex flex-col gap-5 p-6">
+      <section className="panel flex flex-col gap-5 p-6 sm:p-7">
         <div>
-          <h1 className="font-display text-[2rem] leading-tight">{t("login.title")}</h1>
-          <p className="mt-1 text-kasauti-600">{t("app.tagline")}</p>
+          <h1 className="font-display text-[2rem] leading-tight text-ink">{t("login.title")}</h1>
+          <p className="mt-1.5 text-kasauti-600">{t("app.tagline")}</p>
         </div>
 
         {errorKey && (
-          <p role="alert" className="rounded-lg border border-bahi-500 bg-bahi-50 p-3 text-bahi-800">
+          <p role="alert" className="rounded-xl border border-terracotta-500/40 bg-terracotta-50 p-3.5 text-sm font-medium text-terracotta-800">
             {t(errorKey)}
           </p>
         )}
@@ -214,15 +214,19 @@ const DEMO = [
 function DemoAccounts({ onPick }: { onPick: (phone: string) => void }) {
   const { t } = useT();
   return (
-    <aside className="rounded-2xl border border-dashed border-sona-400 bg-sona-50 p-4 text-[15px]">
-      <p className="font-semibold text-sona-900">{t("login.demo.title")}</p>
-      <p className="text-sona-900/80">{t("login.demo.hint")}</p>
-      <ul className="mt-3 grid gap-2">
+    <aside className="rounded-2xl border border-dashed border-sona-300 bg-paper-card p-5 text-[15px] shadow-card">
+      <p className="font-display text-lg font-normal text-ink">{t("login.demo.title")}</p>
+      <p className="mt-0.5 text-sm text-kasauti-600">{t("login.demo.hint")}</p>
+      <ul className="mt-3.5 grid gap-2">
         {DEMO.map(([phone, key]) => (
           <li key={phone}>
-            <button type="button" onClick={() => onPick(phone)} className="flex w-full items-center justify-between rounded-xl bg-white px-3 py-2 text-left hover:ring-2 hover:ring-sona-300">
-              <span className="font-semibold">{t(key)}</span>
-              <span className="tabular-nums text-kasauti-600">{phone}</span>
+            <button
+              type="button"
+              onClick={() => onPick(phone)}
+              className="flex w-full items-center justify-between rounded-xl border border-paper-line bg-paper px-3.5 py-2.5 text-left transition-all hover:border-sona-400 hover:bg-paper-deep"
+            >
+              <span className="font-semibold text-ink">{t(key)}</span>
+              <span className="tabular-nums text-sm font-medium text-bahi-700">{phone}</span>
             </button>
           </li>
         ))}

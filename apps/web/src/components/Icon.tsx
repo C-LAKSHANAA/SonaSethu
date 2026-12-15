@@ -13,8 +13,11 @@ const PATHS = {
   settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7.3 7.3 0 0 0-2-1.2L14.5 3h-5l-.4 2.6a7.3 7.3 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1c.6.5 1.3.9 2 1.2l.4 2.6h5l.4-2.6c.7-.3 1.4-.7 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z",
   check: "M5 12.5l4.5 4.5L19 7.5",
   back: "M15 5l-7 7 7 7",
+  arrowRight: "M9 5l7 7-7 7",
   logout: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4",
   record: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm-7 9a7 7 0 0 0 14 0M12 19v3",
+  compass: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm3.5-13.5-2.2 5.2-5.3 2.3 2.2-5.2 5.3-2.3Z",
+  close: "M6 6l12 12M18 6 6 18",
 } as const;
 
 export type IconName = keyof typeof PATHS;
@@ -27,14 +30,14 @@ export function Icon({ name, className = "h-5 w-5" }: { name: IconName; classNam
   );
 }
 
-/** The SonaSetu mark: a bridge whose arch is a gold streak on a touchstone. */
+/** The SonaSetu mark: a bridge whose arch is a warm gold streak on an espresso touchstone. */
 export function Mark({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
-      <rect x="1" y="1" width="38" height="38" rx="11" fill="#22302C" />
-      <path d="M8 27c3.5-9 20.5-9 24 0" stroke="#D9B460" strokeWidth="3.2" fill="none" strokeLinecap="round" />
-      <path d="M8 27h24" stroke="#8C1D18" strokeWidth="3.2" strokeLinecap="round" />
-      <circle cx="20" cy="15.5" r="2" fill="#F4E7C6" />
+      <rect x="1" y="1" width="38" height="38" rx="11" fill="#3F3026" />
+      <path d="M8 27c3.5-9 20.5-9 24 0" stroke="#E4D0B1" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+      <path d="M8 27h24" stroke="#8B7055" strokeWidth="3.2" strokeLinecap="round" />
+      <circle cx="20" cy="15.5" r="2.2" fill="#FAF5EC" />
     </svg>
   );
 }
