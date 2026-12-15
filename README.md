@@ -1,15 +1,12 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSethu/main/assets/banner.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSethu/main/assets/banner.svg">
-  <img alt="SonaSetu Banner" src="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSethu/main/assets/banner.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSetu/main/assets/banner.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSetu/main/assets/banner.svg">
+  <img src="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSetu/main/assets/banner.svg" width="100%">
 </picture>
 
-<h1>
-  <img src="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSethu/main/assets/logo.svg" alt="Logo" width="50" height="50" style="vertical-align: middle;">
-  SonaSetu
-</h1>
+# SonaSetu
 
 **🏆 Shared, Signed Gold Khata for Jewellers & Karigars**
 
@@ -384,7 +381,7 @@ Special thanks to 15 karigars & 8 jewellers for domain expertise
 ---
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSethu/main/assets/logo-horizontal.svg" alt="SonaSetu" width="400"/>
+  <img src="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSetu/main/assets/logo-horizontal.svg" alt="SonaSetu" width="400"/>
   
   <h3>सोना सेतु - Bridging Trust in Gold Job-Work</h3>
   
