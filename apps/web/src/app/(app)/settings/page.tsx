@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { TourTriggerButton } from "@/components/tour/TourTriggerButton";
 import { ErrorBox, Loading } from "@/components/ui";
 import { ApiError } from "@/lib/api/errors";
 import { useSession } from "@/lib/auth/session";
@@ -44,6 +45,13 @@ function Settings() {
       <section className="panel flex flex-col gap-3">
         <h2 className="text-xl">{t("lang.label")}</h2>
         <LanguageSwitcher />
+      </section>
+      <section className="panel flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl">Interactive Walkthrough</h2>
+          <p className="text-sm text-kasauti-600">Replay the step-by-step guided tour of your workspace.</p>
+        </div>
+        <TourTriggerButton variant="button" label="Take a Tour" />
       </section>
       {usingFixtures && <p className="muted">{t("settings.needsServer")}</p>}
       {me.isLoading && <Loading />}

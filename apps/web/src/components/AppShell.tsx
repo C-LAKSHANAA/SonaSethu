@@ -14,6 +14,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { QueueBanner } from "./QueueBanner";
 import { RoleBadge } from "./RoleBadge";
 import { SessionExpiryNotice } from "./SessionExpiryNotice";
+import { TourTriggerButton } from "./tour/TourTriggerButton";
 import { Loading } from "./ui";
 
 
@@ -58,14 +59,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col pb-[76px] md:pb-0">
-      <header className="sticky top-0 z-20 border-b border-paper-line bg-white/95 backdrop-blur">
+    <div className="flex min-h-screen flex-col bg-paper pb-[76px] md:pb-0">
+      <header className="sticky top-0 z-20 border-b border-paper-line bg-paper-card/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
-          <Link href={items[0]?.href ?? "/"} className="flex items-center gap-2.5 rounded-lg">
+          <Link href={items[0]?.href ?? "/"} className="flex items-center gap-2.5 rounded-lg transition-opacity hover:opacity-90">
             <Mark className="h-9 w-9" />
             <span className="font-display text-2xl leading-none text-ink">{t("app.name")}</span>
           </Link>
           <div className="flex items-center gap-2">
+            <TourTriggerButton variant="pill" label="Guided Tour" />
             <InstallButton />
             <span className="hidden sm:block">
               <RoleBadge />
@@ -73,13 +75,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="hidden md:block">
               <LanguageSwitcher />
             </span>
-            <Link href="/settings" aria-label={t("settings.title")} className="flex min-h-tap min-w-tap items-center justify-center rounded-xl text-kasauti-700 hover:bg-paper">
+            <Link href="/settings" aria-label={t("settings.title")} className="flex min-h-tap min-w-tap items-center justify-center rounded-xl text-kasauti-700 transition-colors hover:bg-paper-deep hover:text-ink">
               <Icon name="settings" />
             </Link>
             <button
               type="button"
               aria-label={t("nav.logout")}
-              className="flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold text-kasauti-700 hover:bg-paper"
+              className="flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold text-kasauti-700 transition-colors hover:bg-paper-deep hover:text-ink"
               onClick={askLogout}
             >
               <Icon name="logout" />
@@ -88,7 +90,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         <SessionExpiryNotice />
-        <nav aria-label={t("nav.menu")} className="mx-auto hidden max-w-5xl gap-1 px-3 md:flex">
+        <nav aria-label={t("nav.menu")} data-tour="app-nav" className="mx-auto hidden max-w-5xl gap-1 px-3 md:flex">
           {items.map((i) => {
             const active = isActive(pathname, i.href, hrefs);
             return (
@@ -96,8 +98,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={i.href}
                 href={i.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex min-h-tap items-center gap-2 px-3 font-semibold transition-colors ${
-                  active ? "text-bahi-700" : "text-kasauti-600 hover:text-ink"
+                data-tour={i.href === "/scale-check" ? "nav-scale-check" : undefined}
+                className={`relative flex min-h-tap items-center gap-2 rounded-t-lg px-3.5 text-[15px] font-semibold transition-colors ${
+                  active ? "text-bahi-700" : "text-kasauti-600 hover:bg-paper/70 hover:text-ink"
                 }`}
               >
                 <Icon name={i.icon} className="h-[18px] w-[18px]" />
@@ -110,7 +113,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       {confirmLogout !== null && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 border-b border-bahi-100 bg-bahi-50 px-4 py-2 text-sm text-bahi-900">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 border-b border-terracotta-500/30 bg-terracotta-50 px-4 py-2.5 text-sm text-terracotta-800">
           <span className="font-semibold">{t("logout.unsent", { count: String(confirmLogout) })}</span>
           <span className="flex gap-2">
             <button type="button" className="btn-secondary min-h-[40px] px-3 text-sm" onClick={() => setConfirmLogout(null)}>
@@ -124,18 +127,19 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
       <QueueBanner />
       {!online && (
-        <p role="status" className="bg-sona-100 px-3 py-2 text-center text-sm text-sona-900">
+        <p role="status" className="bg-sona-100 px-3 py-2 text-center text-sm font-medium text-sona-900">
           {t("common.offline")}
         </p>
       )}
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-        {allowed ? children : <p role="alert" className="rounded-xl bg-bahi-50 p-4 text-bahi-800">{t("common.notAllowed")}</p>}
+      <main className="mx-auto w-full max-w-5xl flex-1 animate-fadeIn px-4 py-6 sm:py-8">
+        {allowed ? children : <p role="alert" className="rounded-2xl border border-terracotta-500/30 bg-terracotta-50 p-4 text-terracotta-800">{t("common.notAllowed")}</p>}
       </main>
 
       <nav
         aria-label={t("nav.menu")}
-        className="fixed inset-x-0 bottom-0 z-20 grid border-t border-paper-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+        data-tour="app-nav-mobile"
+        className="fixed inset-x-0 bottom-0 z-20 grid border-t border-paper-line bg-paper-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
         style={{ gridTemplateColumns: `repeat(${Math.max(items.length, 1)}, minmax(0, 1fr))` }}
       >
         {items.map((i) => {
@@ -145,11 +149,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               key={i.href}
               href={i.href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-[64px] flex-col items-center justify-center gap-1 px-1 text-center text-[13px] font-semibold leading-tight ${
+              className={`flex min-h-[64px] flex-col items-center justify-center gap-1 px-1 text-center text-[12px] font-semibold leading-tight transition-colors ${
                 active ? "text-bahi-700" : "text-kasauti-600"
               }`}
             >
-              <span className={`flex h-7 w-12 items-center justify-center rounded-full ${active ? "bg-bahi-50" : ""}`}>
+              <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? "bg-bahi-50" : ""}`}>
                 <Icon name={i.icon} />
               </span>
               {t(i.labelKey)}

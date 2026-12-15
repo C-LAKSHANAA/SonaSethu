@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { SessionProvider } from "@/lib/auth/session";
 import { LanguageProvider } from "@/lib/i18n/language";
+import { TourProvider } from "@/components/tour/TourProvider";
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -26,7 +27,9 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
-        <SessionProvider>{children}</SessionProvider>
+        <SessionProvider>
+          <TourProvider>{children}</TourProvider>
+        </SessionProvider>
       </LanguageProvider>
     </QueryClientProvider>
   );

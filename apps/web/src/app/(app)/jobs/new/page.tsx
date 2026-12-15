@@ -84,50 +84,62 @@ export default function NewJobPage() {
   if (karigars.error) return <ErrorBox error={karigars.error} onRetry={() => karigars.refetch()} />;
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-4">
-      <h1 className="text-2xl font-bold">{t("nav.newJob")}</h1>
+    <form onSubmit={submit} noValidate data-tour="job-form" className="flex max-w-2xl flex-col gap-5">
+      <div className="border-b border-paper-line pb-4">
+        <h1 className="page-title">{t("nav.newJob")}</h1>
+      </div>
 
-      <Field id="customerName" label={t("jobForm.customerName")} error={show(errs.customerName)}>
-        <input id="customerName" className="field-input" autoComplete="off" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
-      </Field>
-      <Field id="customerPhone" label={`${t("jobForm.customerPhone")} (${t("common.optional")})`} error={show(errs.customerPhone)}>
-        <input id="customerPhone" className="field-input" type="tel" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
-      </Field>
-      <Field id="design" label={t("jobForm.design")} error={show(errs.design)}>
-        <input id="design" className="field-input" value={design} onChange={(e) => setDesign(e.target.value)} />
-      </Field>
-      <Field id="category" label={t("jobForm.category")} error={show(errs.category)}>
-        <select id="category" className="field-input" value={category} onChange={(e) => setCategory(e.target.value)}>
-          <option value="">—</option>
-          {PROVISIONAL_CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {t(`category.${c}` as MessageKey)}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field id="occasionDate" label={t("jobForm.occasionDate")} error={show(errs.occasionDate)}>
-        <input id="occasionDate" className="field-input" type="date" min={today} value={occasionDate} onChange={(e) => setOccasionDate(e.target.value)} />
-      </Field>
-      <Field id="karigar" label={t("jobForm.karigar")} error={show(errs.karigar)}>
-        <select id="karigar" className="field-input" value={karigarId} onChange={(e) => setKarigarId(e.target.value)}>
-          <option value="">{t("jobForm.pickKarigar")}</option>
-          {karigars.data?.map((k) => (
-            <option key={k.party_id} value={k.party_id}>
-              {k.name}
-            </option>
-          ))}
-        </select>
-        {signal.data && (
-          <p className="mt-2">
-            <CapacityBadge level={signal.data.level} busyUntil={signal.data.busy_until} />
-          </p>
-        )}
-      </Field>
+      <div className="panel flex flex-col gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field id="customerName" label={t("jobForm.customerName")} error={show(errs.customerName)}>
+            <input id="customerName" className="field-input" autoComplete="off" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
+          </Field>
+          <Field id="customerPhone" label={`${t("jobForm.customerPhone")} (${t("common.optional")})`} error={show(errs.customerPhone)}>
+            <input id="customerPhone" className="field-input" type="tel" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
+          </Field>
+        </div>
 
-      <fieldset className="flex flex-col gap-3 rounded-xl border border-paper-line p-3">
-        <legend className="px-1 text-sm text-kasauti-600">{t("jobForm.termsNote")}</legend>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field id="design" label={t("jobForm.design")} error={show(errs.design)}>
+            <input id="design" className="field-input" value={design} onChange={(e) => setDesign(e.target.value)} />
+          </Field>
+          <Field id="category" label={t("jobForm.category")} error={show(errs.category)}>
+            <select id="category" className="field-input" value={category} onChange={(e) => setCategory(e.target.value)}>
+              <option value="">—</option>
+              {PROVISIONAL_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {t(`category.${c}` as MessageKey)}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+      </div>
+
+      <div className="panel grid gap-4 sm:grid-cols-2">
+        <Field id="occasionDate" label={t("jobForm.occasionDate")} error={show(errs.occasionDate)}>
+          <input id="occasionDate" className="field-input" type="date" min={today} value={occasionDate} onChange={(e) => setOccasionDate(e.target.value)} />
+        </Field>
+        <Field id="karigar" label={t("jobForm.karigar")} error={show(errs.karigar)}>
+          <select id="karigar" className="field-input" value={karigarId} onChange={(e) => setKarigarId(e.target.value)}>
+            <option value="">{t("jobForm.pickKarigar")}</option>
+            {karigars.data?.map((k) => (
+              <option key={k.party_id} value={k.party_id}>
+                {k.name}
+              </option>
+            ))}
+          </select>
+          {signal.data && (
+            <p className="mt-2">
+              <CapacityBadge level={signal.data.level} busyUntil={signal.data.busy_until} />
+            </p>
+          )}
+        </Field>
+      </div>
+
+      <fieldset className="panel flex flex-col gap-3">
+        <legend className="px-1 text-sm font-semibold text-bahi-700">{t("jobForm.termsNote")}</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field id="wastage" label={t("jobForm.allowedWastage")} error={show(errs.wastage)}>
             <input id="wastage" className="field-input font-mono" inputMode="decimal" placeholder="3.00" value={wastage} onChange={(e) => setWastage(e.target.value)} />
           </Field>
