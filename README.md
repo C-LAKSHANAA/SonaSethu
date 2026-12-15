@@ -1,10 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSetu/main/assets/banner.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSetu/main/assets/banner.svg">
-  <img src="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSetu/main/assets/banner.svg" width="100%">
-</picture>
+![SonaSetu](https://raw.githubusercontent.com/C-LAKSHANAA/SonaSetu/main/assets/banner.svg?v=2)
 
 # SonaSetu
 
