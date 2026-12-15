@@ -1,0 +1,2 @@
+include sonasetu_prompts/agents/*.md
+include sonasetu_prompts/messages/*.yaml
