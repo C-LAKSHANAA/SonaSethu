@@ -245,6 +245,95 @@ def account(db: Session, c: Caller) -> dict:
     }
 
 
+def jeweller_pending(db: Session, c: Caller) -> dict:
+    """Everything pending from the jeweller's perspective: entries awaiting their reading/signature, settlements to sign, etc."""
+    shop_id = c.shop_id
+    if not shop_id:
+        raise forbidden("Jeweller only")
+    
+    shop = db.get(Party, shop_id)
+    jobs = list(db.scalars(select(Job).where(Job.shop_id == shop_id).order_by(Job.created_at.desc())))
+    pending = []
+    
+    for job in jobs:
+        karigar = db.get(Party, job.karigar_id) if job.karigar_id else None
+        base = {
+            "job_id": job.id, 
+            "job_ref": job.ref, 
+            "karigar_name": karigar.name if karigar else "No karigar assigned",
+            "design": job.design
+        }
+        
+        # Check entries that need jeweller's reading or signature
+        entries = list(db.scalars(select(LedgerEntry).where(LedgerEntry.job_id == job.id)))
+        for e in entries:
+            if e.status == "LOCKED":
+                continue
+                
+            have = set(db.scalars(select(Capture.side).where(Capture.entry_id == e.id, Capture.round == e.round)))
+            sigs = attestations_of(db, "ENTRY", e.id)
+            
+            # Need to submit reading
+            if e.status in ("DRAFT", "MISMATCH") and "jeweller" not in have:
+                pending.append({
+                    **base, 
+                    "kind": "ENTRY_READING", 
+                    "id": e.id, 
+                    "entry_type": e.entry_type,
+                    "created_at": iso(e.created_at)
+                })
+            
+            # Need to sign (attestation)
+            if e.status == "AWAITING_COUNTERPARTY" and not any(s.side == "jeweller" for s in sigs):
+                pending.append({
+                    **base, 
+                    "kind": "ENTRY_SIGN", 
+                    "id": e.id,
+                    "entry_type": e.entry_type, 
+                    "created_at": iso(e.created_at)
+                })
+        
+        # Check milestones that karigar proposed
+        for m in db.scalars(select(Milestone).where(Milestone.job_id == job.id, Milestone.status == "PROPOSED")):
+            pending.append({
+                **base, 
+                "kind": "MILESTONE_CONFIRM", 
+                "id": m.id, 
+                "milestone_name": m.name,
+                "created_at": iso(m.proposed_at)
+            })
+        
+        # Check settlements that need jeweller's signature
+        st = db.scalar(select(Settlement).where(Settlement.job_id == job.id))
+        if st and st.status in ("PROPOSED", "SIGNED_ONE"):
+            sigs = attestations_of(db, "SETTLEMENT", st.id)
+            if not any(s.side == "jeweller" for s in sigs):
+                pending.append({
+                    **base, 
+                    "kind": "SETTLEMENT_SIGN", 
+                    "id": st.id, 
+                    "created_at": iso(st.created_at)
+                })
+        
+        # Check payments that need jeweller's confirmation
+        if st:
+            pay = db.scalar(select(Payment).where(Payment.settlement_id == st.id, Payment.status == "REQUESTED"))
+            if pay:
+                pending.append({
+                    **base, 
+                    "kind": "PAYMENT_CONFIRM", 
+                    "id": pay.id,
+                    "settlement_id": st.id, 
+                    "created_at": iso(pay.created_at)
+                })
+    
+    return {
+        "shop": {"party_id": shop_id, "name": shop.name if shop else ""},
+        "as_of": iso(datetime.now(timezone.utc)),
+        "pending": pending,
+    }
+
+
 def _job_account(db: Session, job: Job, jeweller: str):
     """(metal_mg, money_paise, timeline, pending) for one job.
 
