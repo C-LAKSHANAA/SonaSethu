@@ -6,7 +6,7 @@
 
 **🏆 Shared, Signed Gold Khata for Jewellers & Karigars**
 
-*Blockchain-powered trust bridge for the gold job-work industry*
+*Shared ledger with cryptographic signatures for the gold job-work industry*
 
 ---
 
@@ -21,7 +21,7 @@
     <img src="https://img.shields.io/github/v/release/C-LAKSHANAA/SonaSetu?style=for-the-badge&color=blue" alt="Release"/>
   </a>
   <a href="https://github.com/C-LAKSHANAA/SonaSetu">
-    <img src="https://img.shields.io/badge/Tech4Bharat-Winner-gold?style=for-the-badge&logo=trophy" alt="Tech4Bharat Winner"/>
+    <img src="https://img.shields.io/badge/Tech4Bharat-Participant-blue?style=for-the-badge" alt="Tech4Bharat Participant"/>
   </a>
 </p>
 
@@ -35,7 +35,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Tests-373%20Passing-brightgreen?style=flat-square&logo=pytest" alt="Tests"/>
+  <img src="https://img.shields.io/badge/Tests-118%20Passing-brightgreen?style=flat-square&logo=pytest" alt="Tests"/>
   <img src="https://img.shields.io/badge/Coverage-80%25-yellow?style=flat-square&logo=codecov" alt="Coverage"/>
   <img src="https://img.shields.io/badge/WCAG-2.1%20A%2FAA-green?style=flat-square" alt="WCAG"/>
   <img src="https://img.shields.io/badge/PWA-Enabled-5A0FC8?style=flat-square&logo=pwa" alt="PWA"/>
@@ -74,29 +74,29 @@ SonaSetu creates a **shared, signed, and transparent ledger**:
 |---------|---------|
 | ✅ Every gram tracked with **cryptographic signatures** | Complete transparency |
 | ✅ Both parties weigh **independently** (blind weighing) | No manipulation |
-| ✅ **AI agents** negotiate disputes fairly | Neutral arbitration |
-| ✅ **Kalman filters** detect drifting scales | Catch equipment issues |
+| ✅ **AI agents** assist with negotiations | Neutral arbitration |
+| ✅ **Statistical analysis** detects anomalies | Catch equipment issues |
 | ✅ **Smart analytics** separate loss from theft | Fair accountability |
 
 ---
 
 ## ⚡ Features
 
-| 🔐 **Blockchain Ledger** | ⚖️ **Do-Kaanta (Blind Weighing)** | 🎯 **Kaanta Network** |
+| 🔐 **Signed Ledger** | ⚖️ **Do-Kaanta (Blind Weighing)** | 🎯 **Scale Network** |
 |--------------------------|-----------------------------------|----------------------|
-| SHA-256 hash-chained transactions | Both parties weigh independently | Kalman filter learns scale bias |
-| Ed25519 digital signatures | Readings shown only after both submit | Detects drift with z-score > 3 |
-| Append-only (no updates/deletes) | Integer milligrams (no floating-point) | 0 false positives in 12-scale network |
-| Dual-signature requirement | Photo evidence support | Drifting scale detected in 6 days |
+| SHA-256 hash-chained entries | Both parties weigh independently | Statistical analysis of scale readings |
+| Cryptographic signatures | Readings shown only after both submit | Detects drift with statistical tests |
+| Append-only (no updates/deletes) | Integer milligrams (no floating-point) | Pattern detection in scale network |
+| Dual-signature requirement | Photo evidence support | Drift alerts and bias correction |
 | 7,913 entries in demo (verified) | 78/78 typing errors caught | Automatic bias correction |
 
 | 🧮 **Tula (Reconciliation)** | 🤖 **Three AI Agents** | 📱 **Progressive Web App** |
 |-----------------------------|------------------------|---------------------------|
-| Weighted least squares (WLS) | Saathi 🤝 - Karigar's assistant | Offline-first architecture |
-| Chi-square global test | Munim 📊 - Jeweller's assistant | Multi-language (en/hi/kn) |
-| Splits loss into: bias, dust, theft | Panch ⚖️ - Neutral arbitrator | WCAG 2.1 A/AA compliant |
-| Plain language explanations | Data walls enforced in code | 373 unit tests + 10 e2e specs |
-| J-1042 golden test passes | Nash equilibrium negotiations | <5s load on low-end phones |
+| Mathematical reconciliation | Saathi 🤝 - Karigar's assistant | Offline-first architecture |
+| Loss pattern analysis | Munim 📊 - Jeweller's assistant | Multi-language (en/hi/kn) |
+| Splits loss into: bias, dust, theft | Panch ⚖️ - Neutral arbitrator | Accessibility focused |
+| Plain language explanations | Data walls enforced in code | 118 unit tests (finegold: 55/55) |
+| J-1042 golden test passes | AI-assisted negotiations | <5s load on low-end phones |
 
 ### **Award-Winning Accuracy**
 
@@ -127,12 +127,12 @@ SonaSetu creates a **shared, signed, and transparent ledger**:
 | **TypeScript 5** | **Next.js 14** | **TailwindCSS** | **PWA** |
 | Type safety | React framework | Styling | Offline support |
 
-### **AI & Blockchain**
+### **AI & Cryptography**
 
-| ![Claude](https://img.shields.io/badge/Claude-Anthropic-000000) | ![Lyzr](https://img.shields.io/badge/Lyzr-AI-FF6B6B) | ![SHA-256](https://img.shields.io/badge/SHA--256-Hashing-4CAF50) | ![Ed25519](https://img.shields.io/badge/Ed25519-Signatures-FF6B6B) |
+| ![Claude](https://img.shields.io/badge/Claude-Anthropic-000000) | ![Lyzr](https://img.shields.io/badge/Lyzr-AI-FF6B6B) | ![SHA-256](https://img.shields.io/badge/SHA--256-Hashing-4CAF50) | ![Signatures](https://img.shields.io/badge/Digital-Signatures-FF6B6B) |
 |:---:|:---:|:---:|:---:|
-| **Claude** | **Lyzr** | **SHA-256** | **Ed25519** |
-| LLM | Agents | Hash chain | Digital signatures |
+| **Claude** | **Lyzr** | **SHA-256** | **Signatures** |
+| LLM | Agents | Hash chain | Cryptographic |
 
 ---
 
@@ -204,7 +204,7 @@ cd apps/web && npm run dev
 | Step | Action | What You'll See |
 |------|--------|----------------|
 | **1️⃣** | **Login as Manjunath (Karigar)** | View *Mera Khata* (account balance)<br/>See gold with 3 shops<br/>Check 3 wedding orders due same week |
-| **2️⃣** | **Panch Agent Negotiation** | View flagged jobs<br/>See 3 options (helper, split, later deadline)<br/>Each scored with Nash equilibrium |
+| **2️⃣** | **Panch Agent Negotiation** | View flagged jobs<br/>See 3 options (helper, split, later deadline)<br/>Options presented by AI analysis |
 | **3️⃣** | **Settlement: "Plain Haar"** | Notebook would blame karigar for 0.169g<br/>**Tula shows truth:**<br/>• Scale bias: +17mg<br/>• Dust waiting: 0.870g<br/>• Karigar saved: 0.688g! |
 | **4️⃣** | **Login as Ravi Jewellers** | Red alert: scale drifted since 18 Nov<br/>Kaanta network shows evidence<br/>Bias: +17.5mg (z=3.2) |
 | **5️⃣** | **Water Test (Bonus)** | On any in-progress job<br/>Input: 10g air, 0.562g displaced, 916 claimed<br/>Result: **Consistent ✓** |
@@ -263,7 +263,7 @@ cd apps/web && npm run dev
 ┌───────────────────▼──────────────────────────────────────┐
 │              Data Layer (PostgreSQL 15)                  │
 │   • Append-only ledger  • SHA-256 hash chains           │
-│   • Ed25519 signatures  • Row-level security (RLS)      │
+│   • Cryptographic signatures  • Row-level security      │
 │   • Redis cache         • Session management            │
 └──────────────────────────────────────────────────────────┘
 ```
