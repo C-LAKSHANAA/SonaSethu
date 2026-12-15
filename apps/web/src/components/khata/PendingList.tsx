@@ -6,6 +6,7 @@ import { pendingHref, type PendingItem } from "@/lib/khata/account";
 import type { MessageKey } from "@/lib/i18n/dictionaries";
 import { useT } from "@/lib/i18n/language";
 import { SignatureButton } from "../SignatureButton";
+import { EmptyState } from "../ui";
 import { formatDateTime } from "./dates";
 
 /** Everything waiting for the karigar. Nothing here signs without his explicit confirm. */
@@ -14,7 +15,7 @@ export function PendingList({ items, onChanged }: { items: PendingItem[]; onChan
   const ledger = useLedger();
 
   if (items.length === 0) {
-    return <p className="rounded-lg bg-paper p-3 text-kasauti-600">{t("khata.noPending")}</p>;
+    return <EmptyState icon="check" title={t("khata.noPending")} />;
   }
 
   return (

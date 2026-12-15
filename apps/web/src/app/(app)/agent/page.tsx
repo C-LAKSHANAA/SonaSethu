@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { DraftSettlementForm } from "@/components/settlement/DraftSettlementForm";
-import { ErrorBox, Loading } from "@/components/ui";
+import { EmptyState, ErrorBox, Loading } from "@/components/ui";
 import { useLedger } from "@/lib/api/useLedger";
 import { forbiddenReason } from "@/lib/auth/permissions";
 import { formatPaise } from "@/lib/format/units";
@@ -31,32 +31,32 @@ export default function AgentPage() {
   const toDraft = (jobs.data ?? []).filter((j) => j.job_status === "RETURNED" && !j.settlement_id);
 
   return (
-    <div className="flex flex-col gap-4">
-      <p role="note" className="rounded-xl border-2 border-kasauti-800/40 bg-paper p-3 font-bold">
+    <div className="flex max-w-3xl flex-col gap-5">
+      <p role="note" className="panel border-kasauti-800/30 bg-paper-deep/70 font-semibold text-ink">
         {t("agent.banner")}
-        <span className="block text-sm font-normal">{t("agent.bannerHelp")}</span>
+        <span className="mt-1 block text-sm font-normal text-kasauti-600">{t("agent.bannerHelp")}</span>
       </p>
 
-      <section className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-paper-line p-3">
-          <h2 id="may-h" className="mb-2 font-bold">
+      <section data-tour="agent-boundaries" className="grid gap-4 sm:grid-cols-2">
+        <div className="panel">
+          <h2 id="may-h" className="mb-2.5 font-display text-xl text-ink">
             {t("agent.mayTitle")}
           </h2>
-          <ul aria-labelledby="may-h" className="flex flex-col gap-1">
+          <ul aria-labelledby="may-h" className="flex flex-col gap-1.5 text-kasauti-700">
             {ALLOWED.map((k) => (
               <li key={k}>✓ {t(k)}</li>
             ))}
           </ul>
         </div>
-        <div className="rounded-xl border border-red-700 p-3">
-          <h2 id="never-h" className="mb-2 font-bold text-bahi-800">
+        <div className="panel border-terracotta-500/40 bg-terracotta-50/40">
+          <h2 id="never-h" className="mb-2.5 font-display text-xl text-terracotta-800">
             {t("agent.neverTitle")}
           </h2>
           <ul aria-labelledby="never-h" className="flex flex-col gap-2">
             {NEVER.map((n) => (
               <li key={n.action}>
-                <span aria-hidden>✕ </span>
-                <strong>{t(n.label)}</strong>
+                <span aria-hidden className="text-terracotta-700">✕ </span>
+                <strong className="text-ink">{t(n.label)}</strong>
                 <span className="block text-sm text-kasauti-700">{t(forbiddenReason("agent", n.action) ?? "perm.notForRole")}</span>
               </li>
             ))}
@@ -64,13 +64,13 @@ export default function AgentPage() {
         </div>
       </section>
 
-      <section aria-labelledby="drafts-h" className="flex flex-col gap-3">
-        <h2 id="drafts-h" className="text-lg font-bold">
+      <section aria-labelledby="drafts-h" data-tour="agent-drafts" className="flex flex-col gap-3">
+        <h2 id="drafts-h" className="font-display text-xl text-ink">
           {t("agent.draftsTitle")}
         </h2>
         {jobs.isLoading && <Loading />}
         {jobs.error ? <ErrorBox error={jobs.error} onRetry={() => jobs.refetch()} /> : null}
-        {jobs.data && toDraft.length === 0 && <p className="text-kasauti-600">{t("agent.noDrafts")}</p>}
+        {jobs.data && toDraft.length === 0 && <EmptyState icon="agent" title={t("agent.noDrafts")} />}
         {toDraft.map((j) => {
           const d = drafts[j.job_id];
           return (

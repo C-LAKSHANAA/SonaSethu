@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Icon, Mark } from "@/components/Icon";
+import { TourTriggerButton } from "@/components/tour/TourTriggerButton";
 import type { UiLanguage } from "@/lib/api/types";
 import { useT } from "@/lib/i18n/language";
 import { Touchstone } from "./Touchstone";
@@ -171,28 +172,34 @@ export function Landing() {
   const c = COPY[lang];
   return (
     <div className="min-h-screen bg-paper" lang={lang}>
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4">
-        <Link href="/" className="flex items-center gap-2.5">
-          <Mark className="h-10 w-10" />
-          <span className="font-display text-[1.7rem] leading-none text-ink">SonaSetu</span>
-        </Link>
-        <div className="flex items-center gap-2">
-          <span className="hidden sm:block">
-            <LanguageSwitcher />
-          </span>
-          <Link href="/login" className="btn-secondary min-h-[44px] px-4">
-            {c.nav.login}
+      <header className="sticky top-0 z-20 border-b border-paper-line/80 bg-paper/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3.5">
+          <Link href="/" className="flex items-center gap-2.5 rounded-xl transition-opacity hover:opacity-90">
+            <Mark className="h-10 w-10" />
+            <span className="font-display text-[1.65rem] leading-none text-ink">SonaSetu</span>
           </Link>
+          <div className="flex items-center gap-2">
+            <TourTriggerButton variant="pill" label="Take a Tour" />
+            <span className="hidden sm:block">
+              <LanguageSwitcher />
+            </span>
+            <Link href="/login" data-tour="landing-login" className="btn-secondary min-h-[42px] px-4 text-sm">
+              {c.nav.login}
+            </Link>
+          </div>
         </div>
       </header>
-      <div className="px-5 pb-2 sm:hidden">
+      <div className="px-5 pt-3 sm:hidden">
         <LanguageSwitcher />
       </div>
 
       {/* hero */}
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-8 md:grid-cols-[1.05fr_1fr] md:pt-14">
-        <div className="max-w-[34rem]">
-          <h1 className="font-display text-[2.7rem] leading-[1.08] text-ink sm:text-[3.6rem]">{c.hero.title}</h1>
+        <div className="max-w-[34rem] animate-fadeIn" data-tour="landing-hero">
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-paper-sand bg-paper-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-bahi-700">
+            Dual-Signed Gold Khata
+          </p>
+          <h1 className="font-display text-[2.6rem] leading-[1.08] text-ink sm:text-[3.5rem]">{c.hero.title}</h1>
           <p className="mt-5 text-lg leading-relaxed text-kasauti-600 sm:text-xl">{c.hero.body}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/signup" className="btn-primary min-h-[52px] px-6 text-lg">
@@ -201,6 +208,7 @@ export function Landing() {
             <Link href="/login" className="btn-secondary min-h-[52px] px-6 text-lg">
               {c.hero.login}
             </Link>
+            <TourTriggerButton variant="button" label="Take a Tour" className="min-h-[52px] px-5 text-base" />
           </div>
           <p className="mt-5 max-w-md text-[15px] text-kasauti-600">{c.hero.karigar}</p>
         </div>
@@ -208,23 +216,23 @@ export function Landing() {
       </section>
 
       {/* today vs with */}
-      <section className="border-y border-paper-line bg-white">
+      <section className="border-y border-paper-line bg-paper-card">
         <div className="mx-auto max-w-6xl px-5 py-14">
           <h2 className="font-display text-[2rem] text-ink">{c.compare.title}</h2>
-          <div className="mt-6 overflow-hidden rounded-2xl border border-paper-line">
-            <div className="hidden grid-cols-[1fr_1.2fr_1.2fr] bg-paper text-[15px] font-semibold text-kasauti-600 sm:grid">
-              <span className="px-4 py-3" />
-              <span className="px-4 py-3">{c.compare.today}</span>
-              <span className="px-4 py-3 text-bahi-700">{c.compare.with}</span>
+          <div className="mt-6 overflow-hidden rounded-2xl border border-paper-line bg-paper-card shadow-card">
+            <div className="hidden grid-cols-[1fr_1.2fr_1.2fr] bg-paper-deep text-[15px] font-semibold text-kasauti-600 sm:grid">
+              <span className="px-5 py-3.5" />
+              <span className="px-5 py-3.5">{c.compare.today}</span>
+              <span className="px-5 py-3.5 text-bahi-700">{c.compare.with}</span>
             </div>
             {c.compare.rows.map(([what, today, withIt]) => (
               <div key={what} className="grid gap-1 border-t border-paper-line px-4 py-4 first:border-t-0 sm:grid-cols-[1fr_1.2fr_1.2fr] sm:gap-0 sm:px-0 sm:py-0 sm:first:border-t">
-                <span className="font-semibold text-ink sm:px-4 sm:py-4">{what}</span>
-                <span className="text-kasauti-600 line-through decoration-kasauti-600/30 sm:px-4 sm:py-4 sm:no-underline">
+                <span className="font-semibold text-ink sm:px-5 sm:py-4">{what}</span>
+                <span className="text-kasauti-600 line-through decoration-kasauti-600/30 sm:px-5 sm:py-4 sm:no-underline">
                   <span className="sm:hidden">{c.compare.today}: </span>
                   {today}
                 </span>
-                <span className="flex items-start gap-2 text-ink sm:px-4 sm:py-4">
+                <span className="flex items-start gap-2 text-ink sm:px-5 sm:py-4">
                   <Icon name="check" className="mt-1 h-4 w-4 shrink-0 text-pakka-600" />
                   {withIt}
                 </span>
@@ -235,14 +243,14 @@ export function Landing() {
       </section>
 
       {/* how: a real sequence, so it is numbered */}
-      <section className="mx-auto max-w-6xl px-5 py-16">
+      <section className="mx-auto max-w-6xl px-5 py-16" data-tour="landing-workflow">
         <h2 className="font-display text-[2rem] text-ink">{c.how.title}</h2>
         <ol className="mt-8 grid gap-x-8 gap-y-10 md:grid-cols-4">
           {c.how.steps.map(([title, body], i) => (
             <li key={title} className="relative">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-kasauti-800 font-display text-lg text-sona-300">{i + 1}</span>
-                {i < c.how.steps.length - 1 && <span aria-hidden className="hidden h-px flex-1 bg-sona-300 md:block" />}
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-kasauti-800 font-display text-lg text-sona-200">{i + 1}</span>
+                {i < c.how.steps.length - 1 && <span aria-hidden className="hidden h-px flex-1 bg-paper-sand md:block" />}
               </div>
               <h3 className="mt-4 text-xl font-semibold text-ink">{title}</h3>
               <p className="mt-2 text-kasauti-600">{body}</p>
@@ -252,18 +260,18 @@ export function Landing() {
       </section>
 
       {/* two audiences */}
-      <section className="bg-white">
+      <section className="border-y border-paper-line bg-paper-card">
         <div className="mx-auto max-w-6xl px-5 py-16">
           <h2 className="font-display text-[2rem] text-ink">{c.who.title}</h2>
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             {[c.who.jeweller, c.who.karigar].map((side, i) => (
-              <div key={side.title} className={`rounded-2xl p-6 sm:p-8 ${i === 0 ? "bg-paper" : "bg-kasauti-800 text-white"}`}>
+              <div key={side.title} className={`rounded-2xl border p-6 sm:p-8 ${i === 0 ? "border-paper-line bg-paper" : "border-kasauti-900 bg-kasauti-800 text-paper-card"}`}>
                 <h3 className={`font-display text-2xl ${i === 0 ? "text-ink" : "text-sona-200"}`}>{side.title}</h3>
                 <ul className="mt-5 flex flex-col gap-3.5">
                   {side.points.map((p) => (
                     <li key={p} className="flex gap-3">
                       <Icon name="check" className={`mt-1 h-5 w-5 shrink-0 ${i === 0 ? "text-bahi-700" : "text-sona-300"}`} />
-                      <span className={i === 0 ? "text-ink" : "text-white/90"}>{p}</span>
+                      <span className={i === 0 ? "text-ink" : "text-paper-card/90"}>{p}</span>
                     </li>
                   ))}
                 </ul>

@@ -69,54 +69,58 @@ export default function ScaleCheckPage() {
   if (scales.error) return <ErrorBox error={scales.error} onRetry={() => scales.refetch()} />;
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-4">
-      <h1 className="text-2xl font-bold">{t("nav.scaleCheck")}</h1>
-      <p className="text-kasauti-600">{t("scaleCheck.hint")}</p>
+    <form onSubmit={submit} noValidate data-tour="scale-check-form" className="flex max-w-xl flex-col gap-5">
+      <div className="border-b border-paper-line pb-4">
+        <h1 className="page-title">{t("nav.scaleCheck")}</h1>
+        <p className="mt-1 text-kasauti-600">{t("scaleCheck.hint")}</p>
+      </div>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="field-label">{t("capture.scale")}</legend>
-        {scales.data?.map((s) => (
-          <label
-            key={s.scale_id}
-            className={`flex min-h-tap cursor-pointer items-center gap-3 rounded-xl border-2 p-3 ${
-              scaleId === s.scale_id ? "border-sona-500 bg-sona-50" : "border-paper-line"
-            }`}
-          >
-            <input type="radio" name="scale" className="h-5 w-5" checked={scaleId === s.scale_id} onChange={() => setScaleId(s.scale_id)} />
-            <span className="flex flex-col">
-              <span className="font-semibold">{s.name}</span>
-              <span className="text-sm text-kasauti-600">
-                {s.checked_today ? `✓ ${t("scaleCheck.checkedToday")}` : t("scaleCheck.notCheckedToday")}
-                {s.last_verified_on ? ` · ${t("scaleCheck.lastVerified", { date: s.last_verified_on })}` : ""}
-              </span>
-            </span>
-          </label>
-        ))}
-        {touched && !scaleId && <p className="text-sm font-semibold text-bahi-700">{fieldError("EMPTY")}</p>}
-      </fieldset>
-
-      <fieldset>
-        <legend className="field-label">{t("scaleCheck.reference")}</legend>
-        <div className="grid grid-cols-4 gap-2">
-          {CHECK_WEIGHTS_MG.map((w) => (
-            <button
-              key={w}
-              type="button"
-              aria-pressed={referenceMg === w}
-              onClick={() => setReferenceMg(w)}
-              className={`min-h-tap rounded-xl border-2 font-mono text-sm font-semibold ${
-                referenceMg === w ? "border-sona-500 bg-bahi-700 text-white" : "border-kasauti-800/25"
+      <div className="panel flex flex-col gap-5">
+        <fieldset className="flex flex-col gap-2.5">
+          <legend className="field-label">{t("capture.scale")}</legend>
+          {scales.data?.map((s) => (
+            <label
+              key={s.scale_id}
+              className={`flex min-h-tap cursor-pointer items-center gap-3 rounded-xl border-2 p-3.5 transition-colors ${
+                scaleId === s.scale_id ? "border-bahi-700 bg-bahi-50/70" : "border-paper-line bg-paper hover:border-sona-300"
               }`}
             >
-              {formatGrams(w)} g
-            </button>
+              <input type="radio" name="scale" className="h-5 w-5" checked={scaleId === s.scale_id} onChange={() => setScaleId(s.scale_id)} />
+              <span className="flex flex-col">
+                <span className="font-semibold text-ink">{s.name}</span>
+                <span className="text-sm text-kasauti-600">
+                  {s.checked_today ? `✓ ${t("scaleCheck.checkedToday")}` : t("scaleCheck.notCheckedToday")}
+                  {s.last_verified_on ? ` · ${t("scaleCheck.lastVerified", { date: s.last_verified_on })}` : ""}
+                </span>
+              </span>
+            </label>
           ))}
-        </div>
-      </fieldset>
+          {touched && !scaleId && <p className="text-sm font-semibold text-terracotta-700">{fieldError("EMPTY")}</p>}
+        </fieldset>
 
-      <Field id="reading" label={t("scaleCheck.reading")} error={touched && !pReading.ok ? fieldError(pReading.reason) : null}>
-        <input id="reading" className="field-input font-mono text-2xl" inputMode="decimal" placeholder="0.000" value={reading} onChange={(e) => setReading(e.target.value)} />
-      </Field>
+        <fieldset>
+          <legend className="field-label">{t("scaleCheck.reference")}</legend>
+          <div className="grid grid-cols-4 gap-2">
+            {CHECK_WEIGHTS_MG.map((w) => (
+              <button
+                key={w}
+                type="button"
+                aria-pressed={referenceMg === w}
+                onClick={() => setReferenceMg(w)}
+                className={`min-h-tap rounded-xl border-2 font-mono text-sm font-semibold transition-all ${
+                  referenceMg === w ? "border-bahi-700 bg-bahi-700 text-paper-card" : "border-paper-sand bg-paper text-ink hover:border-sona-400"
+                }`}
+              >
+                {formatGrams(w)} g
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <Field id="reading" label={t("scaleCheck.reading")} error={touched && !pReading.ok ? fieldError(pReading.reason) : null}>
+          <input id="reading" className="field-input font-mono text-2xl" inputMode="decimal" placeholder="0.000" value={reading} onChange={(e) => setReading(e.target.value)} />
+        </Field>
+      </div>
 
       <div className="flex items-center gap-3">
         <label className="btn-secondary cursor-pointer">

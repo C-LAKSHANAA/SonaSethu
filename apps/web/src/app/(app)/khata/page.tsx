@@ -5,7 +5,7 @@ import { useState } from "react";
 import { JewellerCard } from "@/components/khata/JewellerCard";
 import { PendingList } from "@/components/khata/PendingList";
 import { formatDateTime } from "@/components/khata/dates";
-import { ErrorBox, Loading } from "@/components/ui";
+import { EmptyState, ErrorBox, Loading } from "@/components/ui";
 import { useLedger } from "@/lib/api/useLedger";
 import { formatGrams, formatPaise } from "@/lib/format/units";
 import { exportFilename, metalWording, moneyWording, parseAccount, type Account } from "@/lib/khata/account";
@@ -72,38 +72,39 @@ export default function KhataPage() {
           {t("offline.savedCopy", { time: formatDateTime(savedAt, lang) })}
         </p>
       )}
-      <header>
-        <h1 className="text-2xl font-bold">{t("nav.khata")}</h1>
-        <p className="text-kasauti-700">{a.karigar.name}</p>
+      <header className="border-b border-paper-line pb-4">
+        <h1 className="page-title">{t("nav.khata")}</h1>
+        <p className="mt-1 text-lg font-medium text-kasauti-700">{a.karigar.name}</p>
         <p className="text-sm text-kasauti-600">{t("khata.asOf", { time: formatDateTime(a.as_of, lang) })}</p>
       </header>
 
-      <section aria-labelledby="pending-h">
-        <h2 id="pending-h" className="mb-2 text-lg font-bold">
-          {t("khata.pendingTitle")} {a.pending.length > 0 && <span className="rounded-full bg-sona-500 px-2 text-white">{a.pending.length}</span>}
+      <section aria-labelledby="pending-h" data-tour="khata-pending" className="flex flex-col gap-2.5">
+        <h2 id="pending-h" className="flex items-center gap-2 font-display text-xl text-ink">
+          <span>{t("khata.pendingTitle")}</span>
+          {a.pending.length > 0 && <span className="rounded-full bg-bahi-700 px-2.5 py-0.5 font-sans text-xs font-semibold text-paper-card">{a.pending.length}</span>}
         </h2>
         <PendingList items={a.pending} onChanged={() => account.refetch()} />
       </section>
 
       {a.totals && (
-        <section className="rounded-xl bg-paper p-3">
-          <h2 className="mb-1 text-sm font-bold text-kasauti-600">{t("khata.totals")}</h2>
-          <p className="font-semibold">{totalsLine(a.totals, t)}</p>
+        <section className="panel bg-paper-deep/70">
+          <h2 className="mb-1 text-xs font-semibold uppercase tracking-[0.1em] text-kasauti-600">{t("khata.totals")}</h2>
+          <p className="text-lg font-semibold text-ink">{totalsLine(a.totals, t)}</p>
         </section>
       )}
 
-      <section aria-labelledby="jw-h" className="flex flex-col gap-3">
-        <h2 id="jw-h" className="text-lg font-bold">
+      <section aria-labelledby="jw-h" data-tour="khata-jewellers" className="flex flex-col gap-3">
+        <h2 id="jw-h" className="font-display text-xl text-ink">
           {t("khata.jewellers")}
         </h2>
-        {a.jewellers.length === 0 && <p className="text-kasauti-600">{t("common.empty")}</p>}
+        {a.jewellers.length === 0 && <EmptyState icon="khata" title={t("common.empty")} />}
         {a.jewellers.map((j) => (
           <JewellerCard key={j.jeweller_id} account={j} />
         ))}
       </section>
 
       {exportError ? <ErrorBox error={exportError} /> : null}
-      <button type="button" className="btn-secondary" onClick={download} disabled={exporting}>
+      <button type="button" data-tour="khata-export" className="btn-secondary self-start" onClick={download} disabled={exporting}>
         {exporting ? t("khata.exporting") : t("khata.export")}
       </button>
     </div>
