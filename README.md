@@ -1,6 +1,6 @@
 <div align="center">
 
-![SonaSetu Banner](./assets/banner.svg)
+![SonaSetu Banner](https://raw.githubusercontent.com/C-LAKSHANAA/SonaSethu/main/assets/banner.svg)
 
 # SonaSetu
 
@@ -377,7 +377,7 @@ Special thanks to 15 karigars & 8 jewellers for domain expertise
 ---
 
 <div align="center">
-  <img src="./assets/logo-horizontal.svg" alt="SonaSetu" width="400"/>
+  <img src="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSethu/main/assets/logo-horizontal.svg" alt="SonaSetu" width="400"/>
   
   <h3>सोना सेतु - Bridging Trust in Gold Job-Work</h3>
   
