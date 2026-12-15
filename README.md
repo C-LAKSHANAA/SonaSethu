@@ -1,12 +1,19 @@
 <div align="center">
 
-![SonaSetu Banner](https://raw.githubusercontent.com/C-LAKSHANAA/SonaSethu/main/assets/banner.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSethu/main/assets/banner.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSethu/main/assets/banner.svg">
+  <img alt="SonaSetu Banner" src="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSethu/main/assets/banner.svg" width="100%">
+</picture>
 
-# SonaSetu
+<h1>
+  <img src="https://raw.githubusercontent.com/C-LAKSHANAA/SonaSethu/main/assets/logo.svg" alt="Logo" width="50" height="50" style="vertical-align: middle;">
+  SonaSetu
+</h1>
 
 **🏆 Shared, Signed Gold Khata for Jewellers & Karigars**
 
-Blockchain-powered trust bridge for the gold job-work industry
+*Blockchain-powered trust bridge for the gold job-work industry*
 
 ---
 
