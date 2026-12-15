@@ -61,29 +61,32 @@ Dashboard → "+ New Project"
 
 ### Step 3: Set Variables (2 min)
 
-**PostgreSQL Service (sonasetu-db):**
+**Go to Project Settings → Variables → Shared Variables**
+
+Add all these at once (available to all services):
 ```
 POSTGRES_DB = sonasetu_ledger
 POSTGRES_USER = ledger_user
 POSTGRES_PASSWORD = <paste first password>
-```
-
-**Ledger Service (sonasetu-ledger):**
-```
 JWT_SECRET = <paste second password>
 ENVIRONMENT = production
-```
-Then: Click "Plugins" → Link PostgreSQL
-
-**Agents Service (sonasetu-agents):**
-```
 LYZR_API_KEY = <paste from Lyzr>
 SARVAM_API_KEY = <paste from Sarvam>
 ```
-Then: Click "Plugins" → Link PostgreSQL
 
-**Web Service (sonasetu-web):**
-(Leave as is for now, update after deployment)
+Then for each service (in service settings):
+
+**PostgreSQL Service:**
+- Under "Plugins" → Link as PostgreSQL
+
+**Ledger Service:**
+- Under "Plugins" → Link PostgreSQL service
+
+**Agents Service:**
+- Under "Plugins" → Link PostgreSQL service
+
+**Web Service:**
+- Leave for now (update after deployment)
 
 ### Step 4: Wait (5-10 min)
 ```

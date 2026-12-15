@@ -38,34 +38,39 @@ Click: "Deploy"
 ### Step 3: Set Environment Variables (2 min)
 Railway will auto-detect `docker-compose.yml` and create services.
 
-For each service, add these variables:
+**BEST: Use Shared Variables (available to all services)**
 
-**PostgreSQL Service:**
+Go to: Dashboard → Your Project → "Variables" tab → "Shared Variables"
+
+Add these (all services can access):
 ```
 POSTGRES_DB = sonasetu_ledger
 POSTGRES_USER = ledger_user
 POSTGRES_PASSWORD = [generate secure password]
-```
-
-**Ledger Service:**
-```
-DATABASE_URL = [will auto-link from PostgreSQL]
 JWT_SECRET = [generate: openssl rand -hex 32]
 ENVIRONMENT = production
+LYZR_API_KEY = [your API key from Lyzr]
+SARVAM_API_KEY = [your API key from Sarvam]
 ```
+
+Then for each service, just ensure they're **linked**:
+
+**PostgreSQL Service:**
+- Variables inherited from shared ✅
+- Already configured for database
+
+**Ledger Service:**
+- Click "Plugins" → Link PostgreSQL service
+- Shared variables available ✅
 
 **Agents Service:**
-```
-DATABASE_URL = [will auto-link from PostgreSQL]
-LYZR_API_KEY = [your API key]
-SARVAM_API_KEY = [your API key]
-```
+- Click "Plugins" → Link PostgreSQL service
+- Shared variables available ✅
 
-**Web Service:**
-```
-NEXT_PUBLIC_API_URL = https://sonasetu-ledger-[railway-id].railway.app
-NEXT_PUBLIC_AGENTS_URL = https://sonasetu-agents-[railway-id].railway.app
-```
+**Web Service (after deployment):**
+- Add service-specific variables:
+  - `NEXT_PUBLIC_API_URL` = URL from sonasetu-ledger
+  - `NEXT_PUBLIC_AGENTS_URL` = URL from sonasetu-agents
 
 ### Step 4: Wait for Deployment (5-10 min)
 ```

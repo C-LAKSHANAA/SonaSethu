@@ -276,6 +276,51 @@ echo "POSTGRES_PASSWORD: $(openssl rand -hex 32)"
 
 ### Step 4: Set Variables in Railway
 
+#### Option A: Use SHARED Variables (RECOMMENDED) ⭐
+
+**Best approach:** Set as "Shared" so all services can access them.
+
+1. Go to Railway dashboard
+2. Click your project
+3. Click "Variables" (at the top, not in a service)
+4. Under "Shared Variables" section, add:
+
+**Shared Variables (all services can use):**
+```
+POSTGRES_DB = sonasetu_ledger
+POSTGRES_USER = ledger_user
+POSTGRES_PASSWORD = <paste generated password>
+JWT_SECRET = <paste generated secret>
+ENVIRONMENT = production
+LYZR_API_KEY = <paste from Lyzr dashboard>
+SARVAM_API_KEY = <paste from Sarvam dashboard>
+```
+
+Then for each service:
+
+**PostgreSQL Service (sonasetu-db):**
+- No additional variables needed (uses shared)
+- Under "Plugins" → Link as PostgreSQL
+
+**Ledger Service (sonasetu-ledger):**
+- Under "Plugins" → Link PostgreSQL service
+- Shared variables automatically available
+
+**Agents Service (sonasetu-agents):**
+- Under "Plugins" → Link PostgreSQL service
+- Shared variables automatically available
+
+**Web Service (sonasetu-web):**
+- After deployment, add service-specific variables:
+  - `NEXT_PUBLIC_API_URL` = copy from "sonasetu-ledger" Public URL
+  - `NEXT_PUBLIC_AGENTS_URL` = copy from "sonasetu-agents" Public URL
+
+---
+
+#### Option B: Set Per-Service Variables
+
+If Railway doesn't show Shared Variables section:
+
 **For PostgreSQL Service:**
 1. Click "sonasetu-db" service
 2. Click "Variables" tab
