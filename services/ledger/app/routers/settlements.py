@@ -83,9 +83,7 @@ class SettlementAttestRequest(BaseModel):
         description="Settlement option (KARIGAR_RETURNS_METAL|DEDUCT_AT_RATE|HOLD_FOR_REFINER|CARRY_FORWARD)",
         pattern="^(KARIGAR_RETURNS_METAL|DEDUCT_AT_RATE|HOLD_FOR_REFINER|CARRY_FORWARD)$",
     )
-    attesting_party: str = Field(
-        ..., description="JEWELLER or KARIGAR", pattern="^(JEWELLER|KARIGAR)$"
-    )
+    # NOTE: attesting_party removed - derived from JWT token for security
 
 
 class SettlementAttestResponse(BaseModel):
