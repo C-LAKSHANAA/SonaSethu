@@ -6,16 +6,16 @@ This document describes the automated CI/CD pipeline for SonaSetu.
 
 The CI/CD system consists of two workflows:
 
-1. **CI/CD Workflow** (`.github/workflows/ci.yml`) - Runs on every push and PR
+1. **CI Workflow** (`.github/workflows/ci.yml`) - Runs on every push and PR
 2. **CD Workflow** (`.github/workflows/cd.yml`) - Runs on main branch pushes and tags
 
-## CI/CD Workflow (`ci.yml`)
+## CI Workflow (`ci.yml`)
 
 Runs automatically on:
 - Every push to `main` branch
 - Every push to `feat/**` branches
 - Every pull request to `main`
-- Nightly schedule (02:00 UTC)
+- Nightly schedule (02:00 UTC UTC)
 
 ### Pipeline Stages
 
@@ -398,5 +398,5 @@ git push origin v1.0.1-hotfix
 
 ---
 
-**Last Updated:** 2024-12-13
+**Last Updated:** 2024-12-13  
 **Maintained by:** Person A (Ledger & Integrity Lead)
