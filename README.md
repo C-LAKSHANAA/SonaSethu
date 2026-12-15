@@ -2,14 +2,11 @@
 
 ![SonaSetu Banner](./assets/banner.svg)
 
-<h1>
-  <img src="./assets/logo.svg" alt="SonaSetu" width="60" style="vertical-align: middle;"/>
-  SonaSetu
-</h1>
+# SonaSetu
 
-### 🏆 Shared, Signed Gold Khata for Jewellers & Karigars
+**🏆 Shared, Signed Gold Khata for Jewellers & Karigars**
 
-**Blockchain-powered trust bridge for the gold job-work industry**
+Blockchain-powered trust bridge for the gold job-work industry
 
 ---
 
@@ -58,203 +55,84 @@
 
 ## 🌟 Introduction
 
-<table>
-<tr>
-<td width="60%">
-
 ### **The Problem: Trust Crisis in Gold Job-Work**
 
 When a jeweller gives a karigar 100g of 22K gold to make jewelry:
-- 🤷 Gold leaves on a **notebook entry**
-- ⚖️ When it returns lighter, **nobody knows why**
-- 😞 Karigar always **takes the blame**
-- 📝 **No transparent record** for either party
+
+| Issue | Impact |
+|-------|--------|
+| 🤷 Gold leaves on a **notebook entry** | No verifiable record |
+| ⚖️ When it returns lighter, **nobody knows why** | Disputes arise |
+| 😞 Karigar always **takes the blame** | Unfair burden |
+| 📝 **No transparent record** for either party | Trust breakdown |
 
 ### **Our Solution: Blockchain + AI**
 
-SonaSetu creates a **shared, signed, and transparent ledger** where:
-- ✅ Every gram of gold is tracked with **cryptographic signatures**
-- ✅ Both parties weigh **independently** (blind weighing)
-- ✅ **AI agents** negotiate disputes fairly
-- ✅ **Kalman filters** detect drifting scales
-- ✅ **Smart analytics** separate loss from theft
+SonaSetu creates a **shared, signed, and transparent ledger**:
 
-</td>
-<td width="40%">
-
-<div align="center">
-  <img src="./assets/logo.svg" alt="SonaSetu Logo" width="250"/>
-  
-  ### सोना सेतु
-  **Gold Bridge**
-  
-  Connecting jewellers & karigars through trust
-</div>
-
-</td>
-</tr>
-</table>
+| Feature | Benefit |
+|---------|---------|
+| ✅ Every gram tracked with **cryptographic signatures** | Complete transparency |
+| ✅ Both parties weigh **independently** (blind weighing) | No manipulation |
+| ✅ **AI agents** negotiate disputes fairly | Neutral arbitration |
+| ✅ **Kalman filters** detect drifting scales | Catch equipment issues |
+| ✅ **Smart analytics** separate loss from theft | Fair accountability |
 
 ---
 
 ## ⚡ Features
 
-<table>
-<tr>
-<td width="50%">
+| 🔐 **Blockchain Ledger** | ⚖️ **Do-Kaanta (Blind Weighing)** | 🎯 **Kaanta Network** |
+|--------------------------|-----------------------------------|----------------------|
+| SHA-256 hash-chained transactions | Both parties weigh independently | Kalman filter learns scale bias |
+| Ed25519 digital signatures | Readings shown only after both submit | Detects drift with z-score > 3 |
+| Append-only (no updates/deletes) | Integer milligrams (no floating-point) | 0 false positives in 12-scale network |
+| Dual-signature requirement | Photo evidence support | Drifting scale detected in 6 days |
+| 7,913 entries in demo (verified) | 78/78 typing errors caught | Automatic bias correction |
 
-### 🔐 **Blockchain Ledger**
-- **SHA-256** hash-chained transactions
-- **Ed25519** digital signatures
-- **Append-only** (no updates/deletes)
-- **Dual-signature** requirement
-- **7,913 entries** in demo (verified)
+| 🧮 **Tula (Reconciliation)** | 🤖 **Three AI Agents** | 📱 **Progressive Web App** |
+|-----------------------------|------------------------|---------------------------|
+| Weighted least squares (WLS) | Saathi 🤝 - Karigar's assistant | Offline-first architecture |
+| Chi-square global test | Munim 📊 - Jeweller's assistant | Multi-language (en/hi/kn) |
+| Splits loss into: bias, dust, theft | Panch ⚖️ - Neutral arbitrator | WCAG 2.1 A/AA compliant |
+| Plain language explanations | Data walls enforced in code | 373 unit tests + 10 e2e specs |
+| J-1042 golden test passes | Nash equilibrium negotiations | <5s load on low-end phones |
 
-### ⚖️ **Do-Kaanta (Blind Weighing)**
-- Both parties weigh **independently**
-- Readings shown **only after both submit**
-- **Integer milligrams** (no floating-point)
-- Photo evidence support
-- **78/78 typing errors** caught
-
-### 🎯 **Kaanta Network**
-- **Kalman filter** learns scale bias
-- Detects drift with **z-score > 3**
-- **0 false positives** in 12-scale network
-- **Drifting scale detected** in 6 days
-- Automatic bias correction
-
-</td>
-<td width="50%">
-
-### 🧮 **Tula (Reconciliation)**
-- **Weighted least squares** (WLS)
-- Chi-square global test
-- Splits loss into: bias, dust, theft
-- **Plain language** explanations
-- **J-1042 golden test** passes
-
-### 🤖 **Three AI Agents**
-- **Saathi** 🤝 - Karigar's assistant
-- **Munim** 📊 - Jeweller's assistant
-- **Panch** ⚖️ - Neutral arbitrator
-- **Data walls** enforced in code
-- **Nash equilibrium** negotiations
-
-### 📱 **Progressive Web App**
-- **Offline-first** architecture
-- **Multi-language** (en/hi/kn)
-- **WCAG 2.1 A/AA** compliant
-- **373 unit tests** + 10 e2e specs
-- **<5s load** on low-end phones
-
-</td>
-</tr>
-</table>
-
-### 🏆 **Award-Winning Accuracy**
-
-<div align="center">
+### **Award-Winning Accuracy**
 
 | Metric | Result | Benchmark |
 |--------|--------|-----------|
-| **Scale Drift Detection** | 100% | 0 false positives |
-| **Theft Pattern Detection** | 100% | 0 false positives |
-| **Typing Error Capture** | 78/78 | Dual weighing |
-| **Dilution Detection** | 11/16 | Hallmark records |
-| **Honest Karigars Blamed** | 82/473 | Single-scale errors |
+| **Scale Drift Detection** | 100% accuracy | 0 false positives |
+| **Theft Pattern Detection** | 100% accuracy | 0 false positives |
+| **Typing Error Capture** | 78/78 caught | Dual weighing system |
+| **Dilution Detection** | 11/16 detected | Hallmark records |
+| **Honest Karigars Blamed** | 82/473 (17%) | Single-scale errors |
 | **Agent Data Walls** | 5/5 blocked | 100% secure |
-
-</div>
 
 ---
 
 ## 🛠️ Technologies
 
-<div align="center">
-
 ### **Backend Stack**
 
-<table>
-<tr>
-<td align="center" width="140">
-  <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"/><br/>
-  <b>Python 3.11</b><br/>
-  <sub>Core language</sub>
-</td>
-<td align="center" width="140">
-  <img src="https://img.shields.io/badge/FastAPI-0.100-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI"/><br/>
-  <b>FastAPI</b><br/>
-  <sub>Web framework</sub>
-</td>
-<td align="center" width="140">
-  <img src="https://img.shields.io/badge/PostgreSQL-15-336791?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"/><br/>
-  <b>PostgreSQL 15</b><br/>
-  <sub>Database</sub>
-</td>
-<td align="center" width="140">
-  <img src="https://img.shields.io/badge/Redis-7.0-DC382D?style=for-the-badge&logo=redis&logoColor=white" alt="Redis"/><br/>
-  <b>Redis 7.0</b><br/>
-  <sub>Caching</sub>
-</td>
-</tr>
-</table>
+| ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white) | ![FastAPI](https://img.shields.io/badge/FastAPI-0.100-009688?logo=fastapi&logoColor=white) | ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-336791?logo=postgresql&logoColor=white) | ![Redis](https://img.shields.io/badge/Redis-7.0-DC382D?logo=redis&logoColor=white) |
+|:---:|:---:|:---:|:---:|
+| **Python 3.11** | **FastAPI** | **PostgreSQL 15** | **Redis 7.0** |
+| Core language | Web framework | Database | Caching |
 
 ### **Frontend Stack**
 
-<table>
-<tr>
-<td align="center" width="140">
-  <img src="https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"/><br/>
-  <b>TypeScript 5</b><br/>
-  <sub>Type safety</sub>
-</td>
-<td align="center" width="140">
-  <img src="https://img.shields.io/badge/Next.js-14-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js"/><br/>
-  <b>Next.js 14</b><br/>
-  <sub>React framework</sub>
-</td>
-<td align="center" width="140">
-  <img src="https://img.shields.io/badge/TailwindCSS-3.0-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="TailwindCSS"/><br/>
-  <b>TailwindCSS</b><br/>
-  <sub>Styling</sub>
-</td>
-<td align="center" width="140">
-  <img src="https://img.shields.io/badge/PWA-Enabled-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA"/><br/>
-  <b>PWA</b><br/>
-  <sub>Offline support</sub>
-</td>
-</tr>
-</table>
+| ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript&logoColor=white) | ![Next.js](https://img.shields.io/badge/Next.js-14-000000?logo=next.js&logoColor=white) | ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.0-38B2AC?logo=tailwind-css&logoColor=white) | ![PWA](https://img.shields.io/badge/PWA-Enabled-5A0FC8?logo=pwa&logoColor=white) |
+|:---:|:---:|:---:|:---:|
+| **TypeScript 5** | **Next.js 14** | **TailwindCSS** | **PWA** |
+| Type safety | React framework | Styling | Offline support |
 
 ### **AI & Blockchain**
 
-<table>
-<tr>
-<td align="center" width="140">
-  <img src="https://img.shields.io/badge/Claude-Anthropic-000000?style=for-the-badge" alt="Claude"/><br/>
-  <b>Claude</b><br/>
-  <sub>LLM</sub>
-</td>
-<td align="center" width="140">
-  <img src="https://img.shields.io/badge/Lyzr-AI-FF6B6B?style=for-the-badge" alt="Lyzr"/><br/>
-  <b>Lyzr</b><br/>
-  <sub>Agents</sub>
-</td>
-<td align="center" width="140">
-  <img src="https://img.shields.io/badge/SHA--256-Hashing-4CAF50?style=for-the-badge" alt="SHA-256"/><br/>
-  <b>SHA-256</b><br/>
-  <sub>Hash chain</sub>
-</td>
-<td align="center" width="140">
-  <img src="https://img.shields.io/badge/Ed25519-Signatures-FF6B6B?style=for-the-badge" alt="Ed25519"/><br/>
-  <b>Ed25519</b><br/>
-  <sub>Digital signs</sub>
-</td>
-</tr>
-</table>
-
-</div>
+| ![Claude](https://img.shields.io/badge/Claude-Anthropic-000000) | ![Lyzr](https://img.shields.io/badge/Lyzr-AI-FF6B6B) | ![SHA-256](https://img.shields.io/badge/SHA--256-Hashing-4CAF50) | ![Ed25519](https://img.shields.io/badge/Ed25519-Signatures-FF6B6B) |
+|:---:|:---:|:---:|:---:|
+| **Claude** | **Lyzr** | **SHA-256** | **Ed25519** |
+| LLM | Agents | Hash chain | Digital signatures |
 
 ---
 
@@ -262,59 +140,21 @@ SonaSetu creates a **shared, signed, and transparent ledger** where:
 
 ### **Prerequisites**
 
-<table>
-<tr>
-<td>
+| Requirement | Check Command | Required Version |
+|-------------|---------------|------------------|
+| **Python** | `python --version` | Python 3.11+ |
+| **Node.js** | `node --version` | Node 18+ |
+| **Docker** | `docker --version` | Docker 24+ |
 
-```bash
-# Check Python version
-python --version
-# Need: Python 3.11+
-```
+### **Quick Start**
 
-</td>
-<td>
-
-```bash
-# Check Node version
-node --version
-# Need: Node 18+
-```
-
-</td>
-<td>
-
-```bash
-# Check Docker
-docker --version
-# Need: Docker 24+
-```
-
-</td>
-</tr>
-</table>
-
-### **Quick Start (5 Minutes)**
-
-```bash
-# 1️⃣ Clone repository
-git clone https://github.com/C-LAKSHANAA/SonaSetu.git
-cd SonaSetu
-
-# 2️⃣ Set up environment
-cp .env.example .env
-# Generate secrets:
-openssl rand -hex 32  # Copy to JWT_SECRET
-openssl rand -hex 32  # Copy to POSTGRES_PASSWORD
-
-# 3️⃣ Start with Docker (easiest)
-docker-compose up -d
-
-# ✅ Done! Access at:
-# - Frontend:  http://localhost:3000
-# - API Docs:  http://localhost:8000/docs
-# - Agents:    http://localhost:8001/docs
-```
+| Step | Command | Description |
+|------|---------|-------------|
+| **1️⃣ Clone** | `git clone https://github.com/C-LAKSHANAA/SonaSetu.git && cd SonaSetu` | Get the code |
+| **2️⃣ Configure** | `cp .env.example .env` | Set up environment |
+| **3️⃣ Generate Secrets** | `openssl rand -hex 32` | For JWT_SECRET and POSTGRES_PASSWORD |
+| **4️⃣ Start** | `docker-compose up -d` | Launch all services |
+| **✅ Access** | Frontend: http://localhost:3000<br/>API: http://localhost:8000/docs<br/>Agents: http://localhost:8001/docs | You're ready! |
 
 <details>
 <summary><b>📦 Manual Installation (without Docker)</b></summary>
@@ -361,84 +201,26 @@ cd apps/web && npm run dev
 
 ### **Demo Walkthrough (5 Minutes)**
 
-<table>
-<tr>
-<td width="50">1️⃣</td>
-<td>
-
-**Login as Manjunath (Karigar)**
-- View *Mera Khata* (account balance)
-- See gold with 3 shops
-- Check 3 wedding orders due same week
-
-</td>
-</tr>
-<tr>
-<td>2️⃣</td>
-<td>
-
-**Panch Agent Negotiation**
-- View flagged jobs
-- See 3 options (helper, split, later deadline)
-- Each scored with Nash equilibrium
-
-</td>
-</tr>
-<tr>
-<td>3️⃣</td>
-<td>
-
-**Settlement: "Plain Haar"**
-- Notebook would blame karigar for 0.169g
-- **Tula shows truth:**
-  - Scale bias: +17mg
-  - Dust waiting: 0.870g
-  - Karigar saved: 0.688g!
-
-</td>
-</tr>
-<tr>
-<td>4️⃣</td>
-<td>
-
-**Login as Ravi Jewellers**
-- Red alert: scale drifted since 18 Nov
-- Kaanta network shows evidence
-- Bias: +17.5mg (z=3.2)
-
-</td>
-</tr>
-<tr>
-<td>5️⃣</td>
-<td>
-
-**Water Test (Bonus)**
-- On any in-progress job
-- Input: 10g air, 0.562g displaced, 916 claimed
-- Result: **Consistent ✓**
-
-</td>
-</tr>
-</table>
+| Step | Action | What You'll See |
+|------|--------|----------------|
+| **1️⃣** | **Login as Manjunath (Karigar)** | View *Mera Khata* (account balance)<br/>See gold with 3 shops<br/>Check 3 wedding orders due same week |
+| **2️⃣** | **Panch Agent Negotiation** | View flagged jobs<br/>See 3 options (helper, split, later deadline)<br/>Each scored with Nash equilibrium |
+| **3️⃣** | **Settlement: "Plain Haar"** | Notebook would blame karigar for 0.169g<br/>**Tula shows truth:**<br/>• Scale bias: +17mg<br/>• Dust waiting: 0.870g<br/>• Karigar saved: 0.688g! |
+| **4️⃣** | **Login as Ravi Jewellers** | Red alert: scale drifted since 18 Nov<br/>Kaanta network shows evidence<br/>Bias: +17.5mg (z=3.2) |
+| **5️⃣** | **Water Test (Bonus)** | On any in-progress job<br/>Input: 10g air, 0.562g displaced, 916 claimed<br/>Result: **Consistent ✓** |
 
 ### **Planted Faults (For Testing)**
 
-<div align="center">
-
-| Fault Type | Detection | Result |
-|------------|-----------|--------|
+| Fault Type | Detection Method | Result |
+|------------|-----------------|--------|
 | Drifting scale (+17mg) | Kaanta network | ✅ Detected 18 Nov |
 | Karigar keeping 0.9% | FairLoss CUSUM | ✅ Flagged 8 Oct |
 | Typing errors (78 cases) | Dual capture | ✅ 78/78 caught |
 | Diluted returns (16 cases) | Hallmark check | ✅ 11/16 detected |
 
-</div>
-
 ---
 
 ## 📚 Documentation
-
-<div align="center">
 
 | Section | Link |
 |---------|------|
@@ -450,8 +232,6 @@ cd apps/web && npm run dev
 | 🤝 **Contributing** | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) |
 | 📝 **Changelog** | [CHANGELOG.md](CHANGELOG.md) |
 | ⚡ **Quick Reference** | [QUICK_REFERENCE.md](QUICK_REFERENCE.md) |
-
-</div>
 
 ---
 
@@ -492,44 +272,15 @@ cd apps/web && npm run dev
 
 ## 🎯 Golden Rules
 
-<div align="center">
+**These rules are NEVER violated**
 
-### **These rules are NEVER violated**
-
-</div>
-
-<table>
-<tr>
-<th width="20%">Rule</th>
-<th width="40%">❌ Never Do</th>
-<th width="40%">✅ Always Do</th>
-</tr>
-<tr>
-<td><b>No Floats</b></td>
-<td><code>weight * 0.916</code></td>
-<td><code>(weight_mg * 916) // 1000</code></td>
-</tr>
-<tr>
-<td><b>No LLM Math</b></td>
-<td><code>llm.calculate(...)</code></td>
-<td><code>finegold.calculate(...)</code></td>
-</tr>
-<tr>
-<td><b>J-1042 Test</b></td>
-<td>Skip golden test</td>
-<td>Test must pass (55 cases)</td>
-</tr>
-<tr>
-<td><b>Append-Only</b></td>
-<td><code>UPDATE</code>, <code>DELETE</code></td>
-<td><code>INSERT</code> only</td>
-</tr>
-<tr>
-<td><b>Agent Read</b></td>
-<td>Attest/sign/pay</td>
-<td>Read & draft only</td>
-</tr>
-</table>
+| Rule | ❌ Never Do | ✅ Always Do |
+|------|------------|-------------|
+| **No Floats** | `weight * 0.916` | `(weight_mg * 916) // 1000` |
+| **No LLM Math** | `llm.calculate(...)` | `finegold.calculate(...)` |
+| **J-1042 Test** | Skip golden test | Test must pass (55 cases) |
+| **Append-Only** | `UPDATE`, `DELETE` | `INSERT` only |
+| **Agent Read** | Attest/sign/pay | Read & draft only |
 
 ### **J-1042 Golden Test (Must Pass)**
 
@@ -552,8 +303,6 @@ Band:     BORDERLINE ✓
 
 ## 📊 Statistics
 
-<div align="center">
-
 | Metric | Value |
 |--------|-------|
 | **Code Lines** | 25,000+ |
@@ -564,8 +313,6 @@ Band:     BORDERLINE ✓
 | **Demo Transactions** | 7,913 entries |
 | **Team Size** | 4 developers |
 | **Development Time** | 12 weeks |
-
-</div>
 
 ---
 
