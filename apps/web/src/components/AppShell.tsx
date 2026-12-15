@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { canAccess, navFor } from "@/lib/auth/navigation";
+import { Icon, Mark } from "./Icon";
 import { useSession } from "@/lib/auth/session";
 import { useT } from "@/lib/i18n/language";
 import { captureQueue } from "@/lib/offline/queue";
@@ -29,7 +30,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [confirmLogout, setConfirmLogout] = useState<number | null>(null);
   const doLogout = () => {
     signOut("user");
-    router.replace("/login");
+    // A full navigation, so no logged-in screen is left waiting on a session that no longer exists.
+    window.location.replace("/login");
   };
 
   useEffect(() => {
@@ -47,49 +49,74 @@ export function AppShell({ children }: { children: ReactNode }) {
   const items = navFor(claims.role);
   const allowed = canAccess(claims.role, pathname);
 
+  const hrefs = items.map((x) => x.href);
+  const askLogout = () => {
+    // Unsent readings would be wiped by a logout: say so first.
+    const unsent = captureQueue(claims.party_id).pending().length;
+    if (unsent > 0) setConfirmLogout(unsent);
+    else doLogout();
+  };
+
   return (
-    <div className="flex min-h-screen flex-col pb-20 md:pb-0">
-      <header className="sticky top-0 z-10 border-b border-gray-300 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-3 py-2">
-          <Link href={items[0]?.href ?? "/"} className="text-xl font-bold text-gold-700">
-            {t("app.name")}
+    <div className="flex min-h-screen flex-col pb-[76px] md:pb-0">
+      <header className="sticky top-0 z-20 border-b border-paper-line bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
+          <Link href={items[0]?.href ?? "/"} className="flex items-center gap-2.5 rounded-lg">
+            <Mark className="h-9 w-9" />
+            <span className="font-display text-2xl leading-none text-ink">{t("app.name")}</span>
           </Link>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             <InstallButton />
-            <RoleBadge />
-            <LanguageSwitcher />
+            <span className="hidden sm:block">
+              <RoleBadge />
+            </span>
+            <span className="hidden md:block">
+              <LanguageSwitcher />
+            </span>
+            <Link href="/settings" aria-label={t("settings.title")} className="flex min-h-tap min-w-tap items-center justify-center rounded-xl text-kasauti-700 hover:bg-paper">
+              <Icon name="settings" />
+            </Link>
             <button
               type="button"
-              className="min-h-tap rounded-md px-3 text-sm font-semibold underline"
-              onClick={() => {
-                // Unsent readings would be wiped by a logout: say so first.
-                const unsent = captureQueue(claims.party_id).pending().length;
-                if (unsent > 0) setConfirmLogout(unsent);
-                else doLogout();
-              }}
+              aria-label={t("nav.logout")}
+              className="flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold text-kasauti-700 hover:bg-paper"
+              onClick={askLogout}
             >
-              {t("nav.logout")}
+              <Icon name="logout" />
+              <span className="hidden lg:inline">{t("nav.logout")}</span>
             </button>
           </div>
         </div>
         <SessionExpiryNotice />
-        <nav aria-label={t("nav.menu")} className="mx-auto hidden max-w-5xl gap-1 px-3 pb-2 md:flex">
-          {items.map((i) => (
-            <NavLink key={i.href} href={i.href} active={isActive(pathname, i.href, items.map((x) => x.href))}>
-              {t(i.labelKey)}
-            </NavLink>
-          ))}
+        <nav aria-label={t("nav.menu")} className="mx-auto hidden max-w-5xl gap-1 px-3 md:flex">
+          {items.map((i) => {
+            const active = isActive(pathname, i.href, hrefs);
+            return (
+              <Link
+                key={i.href}
+                href={i.href}
+                aria-current={active ? "page" : undefined}
+                className={`relative flex min-h-tap items-center gap-2 px-3 font-semibold transition-colors ${
+                  active ? "text-bahi-700" : "text-kasauti-600 hover:text-ink"
+                }`}
+              >
+                <Icon name={i.icon} className="h-[18px] w-[18px]" />
+                {t(i.labelKey)}
+                {active && <span className="absolute inset-x-3 -bottom-px h-[3px] rounded-t bg-bahi-700" />}
+              </Link>
+            );
+          })}
         </nav>
       </header>
 
       {confirmLogout !== null && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 border-b border-red-400 bg-red-50 px-3 py-2 text-sm text-red-900">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 border-b border-bahi-100 bg-bahi-50 px-4 py-2 text-sm text-bahi-900">
           <span className="font-semibold">{t("logout.unsent", { count: String(confirmLogout) })}</span>
           <span className="flex gap-2">
             <button type="button" className="btn-secondary min-h-[40px] px-3 text-sm" onClick={() => setConfirmLogout(null)}>
               {t("common.cancel")}
             </button>
-            <button type="button" className="btn-primary min-h-[40px] bg-red-700 px-3 text-sm" onClick={doLogout}>
+            <button type="button" className="btn-primary min-h-[40px] px-3 text-sm" onClick={doLogout}>
               {t("logout.anyway")}
             </button>
           </span>
@@ -97,31 +124,34 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
       <QueueBanner />
       {!online && (
-        <p role="status" className="bg-amber-100 px-3 py-2 text-center text-sm text-amber-900">
+        <p role="status" className="bg-sona-100 px-3 py-2 text-center text-sm text-sona-900">
           {t("common.offline")}
         </p>
       )}
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-3 py-4">
-        {allowed ? children : <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-800">{t("common.notAllowed")}</p>}
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+        {allowed ? children : <p role="alert" className="rounded-xl bg-bahi-50 p-4 text-bahi-800">{t("common.notAllowed")}</p>}
       </main>
 
       <nav
         aria-label={t("nav.menu")}
-        className="fixed inset-x-0 bottom-0 z-10 grid border-t border-gray-300 bg-white md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 grid border-t border-paper-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
         style={{ gridTemplateColumns: `repeat(${Math.max(items.length, 1)}, minmax(0, 1fr))` }}
       >
         {items.map((i) => {
-          const active = isActive(pathname, i.href, items.map((x) => x.href));
+          const active = isActive(pathname, i.href, hrefs);
           return (
             <Link
               key={i.href}
               href={i.href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-[56px] items-center justify-center px-1 text-center text-sm font-semibold leading-tight ${
-                active ? "bg-gold-50 text-gold-700" : "text-gray-800"
+              className={`flex min-h-[64px] flex-col items-center justify-center gap-1 px-1 text-center text-[13px] font-semibold leading-tight ${
+                active ? "text-bahi-700" : "text-kasauti-600"
               }`}
             >
+              <span className={`flex h-7 w-12 items-center justify-center rounded-full ${active ? "bg-bahi-50" : ""}`}>
+                <Icon name={i.icon} />
+              </span>
               {t(i.labelKey)}
             </Link>
           );
@@ -136,18 +166,4 @@ function isActive(pathname: string, href: string, all: string[]): boolean {
   const matches = all.filter((h) => pathname === h || pathname.startsWith(`${h}/`));
   const best = matches.sort((a, b) => b.length - a.length)[0];
   return best === href;
-}
-
-function NavLink({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={`flex min-h-tap items-center rounded-md px-3 font-semibold ${
-        active ? "bg-gold-700 text-white" : "text-gray-900 hover:bg-gray-100"
-      }`}
-    >
-      {children}
-    </Link>
-  );
 }

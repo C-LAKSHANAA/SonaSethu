@@ -5,9 +5,9 @@ import { useT } from "@/lib/i18n/language";
 import { formatDate } from "../khata/dates";
 
 const TONE: Record<CapacityLevel, string> = {
-  AVAILABLE: "border-green-600 bg-green-50 text-green-900",
-  BUSY: "border-amber-500 bg-amber-50 text-amber-900",
-  FULL: "border-red-600 bg-red-50 text-red-900",
+  AVAILABLE: "border-pakka-600 bg-pakka-50 text-green-900",
+  BUSY: "border-sona-300 bg-sona-50 text-sona-900",
+  FULL: "border-bahi-500 bg-bahi-50 text-bahi-900",
 };
 
 /** The coarse, privacy-safe signal a jeweller may see. Text always carries the meaning. */

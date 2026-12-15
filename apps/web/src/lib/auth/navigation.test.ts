@@ -27,8 +27,8 @@ describe("role-aware navigation", () => {
     expect(canAccess("counter_staff", "/karigars")).toBe(false);
   });
 
-  it("karigar helper can only capture on the karigar's behalf (karigar still confirms)", () => {
-    expect(navFor("karigar_helper").map((i) => i.href)).toEqual(["/capture"]);
+  it("karigar helper records readings from his karigar's khata (the karigar still signs)", () => {
+    expect(navFor("karigar_helper").map((i) => i.href)).toEqual(["/khata"]);
     expect(canAccess("karigar_helper", "/approvals")).toBe(false);
   });
 

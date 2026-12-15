@@ -64,6 +64,12 @@ export interface Job {
   job_status: JobStatus;
   terms: JobTerms;
   issue_entry_id: string | null; // ASSUMED: the ISSUE entry for this job, once started
+  /** The RETURN_PIECE and RETURN_SCRAP entries, once the shop starts weighing them. */
+  /** Which weighing is next, from the ledger: ISSUE, RETURN_PIECE, RETURN_SCRAP, SETTLE or DONE. */
+  stage?: "ISSUE" | "RETURN_PIECE" | "RETURN_SCRAP" | "SETTLE" | "DONE";
+  return_entry_id?: string | null;
+  scrap_entry_id?: string | null;
+  huid?: string | null;
   settlement_id?: string | null; // ASSUMED: the settlement for this job, once drafted
   /** ASSUMED: density measured by Paani Pariksha at issue, as integers (g/cm³ × 1000). */
   issue_density?: { density_milli: number; uncertainty_milli: number } | null;

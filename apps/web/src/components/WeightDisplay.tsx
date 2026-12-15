@@ -20,7 +20,7 @@ export function WeightDisplay({ mg, fineMg, signed, size = "md" }: Props) {
         {formatGrams(mg, { unit: true, signed })}
       </span>
       {fineMg !== undefined && (
-        <span className="font-mono text-sm tabular-nums text-gray-700">
+        <span className="font-mono text-sm tabular-nums text-kasauti-600">
           {formatGrams(fineMg, { unit: true, signed })} {t("unit.fine")}
         </span>
       )}

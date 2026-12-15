@@ -71,11 +71,11 @@ export default function MagicLinkPage() {
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-6 px-4 py-6">
       <header className="flex flex-col gap-4">
         <LanguageSwitcher />
-        <h1 className="text-3xl font-bold text-gold-700">{t("app.name")}</h1>
+        <h1 className="text-3xl font-bold text-bahi-700">{t("app.name")}</h1>
       </header>
       {errorKey ? (
         <section className="flex flex-col gap-3">
-          <p role="alert" className="rounded-lg border border-red-600 bg-red-50 p-3 text-red-800">
+          <p role="alert" className="rounded-lg border border-bahi-500 bg-bahi-50 p-3 text-bahi-800">
             {t(errorKey)}
           </p>
           {canRetry && (

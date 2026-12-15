@@ -1,4 +1,5 @@
 import type { Role } from "@/lib/api/types";
+import type { IconName } from "@/components/Icon";
 import type { MessageKey } from "@/lib/i18n/dictionaries";
 
 /**
@@ -10,38 +11,42 @@ import type { MessageKey } from "@/lib/i18n/dictionaries";
 export interface NavItem {
   href: string;
   labelKey: MessageKey;
+  icon: IconName;
 }
 
 const NAV: Record<Role, readonly NavItem[]> = {
   jeweller_owner: [
-    { href: "/jobs", labelKey: "nav.jobs" },
-    { href: "/jobs/new", labelKey: "nav.newJob" },
-    { href: "/approvals", labelKey: "nav.approvals" },
-    { href: "/scale-check", labelKey: "nav.scaleCheck" },
-    { href: "/karigars", labelKey: "nav.karigars" },
+    { href: "/jobs", labelKey: "nav.jobs", icon: "jobs" },
+    { href: "/jobs/new", labelKey: "nav.newJob", icon: "plus" },
+    { href: "/approvals", labelKey: "nav.approvals", icon: "sign" },
+    { href: "/scale-check", labelKey: "nav.scaleCheck", icon: "scale" },
+    { href: "/karigars", labelKey: "nav.karigars", icon: "people" },
   ],
   counter_staff: [
-    { href: "/jobs", labelKey: "nav.jobs" },
-    { href: "/jobs/new", labelKey: "nav.newJob" },
-    { href: "/approvals", labelKey: "nav.approvals" },
-    { href: "/scale-check", labelKey: "nav.scaleCheck" },
+    { href: "/jobs", labelKey: "nav.jobs", icon: "jobs" },
+    { href: "/jobs/new", labelKey: "nav.newJob", icon: "plus" },
+    { href: "/approvals", labelKey: "nav.approvals", icon: "sign" },
+    { href: "/scale-check", labelKey: "nav.scaleCheck", icon: "scale" },
   ],
   karigar: [
-    { href: "/khata", labelKey: "nav.khata" },
-    { href: "/approvals", labelKey: "nav.approvals" },
-    { href: "/load", labelKey: "nav.load" },
-    { href: "/passport", labelKey: "nav.passport" },
+    { href: "/khata", labelKey: "nav.khata", icon: "khata" },
+    { href: "/approvals", labelKey: "nav.approvals", icon: "sign" },
+    { href: "/load", labelKey: "nav.load", icon: "load" },
+    { href: "/passport", labelKey: "nav.passport", icon: "passport" },
   ],
-  karigar_helper: [{ href: "/capture", labelKey: "nav.capture" }],
+  karigar_helper: [{ href: "/khata", labelKey: "nav.khata", icon: "khata" }],
   refiner: [],
   customer: [],
-  agent: [{ href: "/agent", labelKey: "nav.agent" }],
+  agent: [{ href: "/agent", labelKey: "nav.agent", icon: "agent" }],
 };
 
 /** Pages a role may open that are reached from a link, not from the menu. */
 const HIDDEN: Partial<Record<Role, readonly string[]>> = {
-  jeweller_owner: ["/settlements", "/water-test", "/passport"],
-  counter_staff: ["/settlements", "/water-test"],
+  jeweller_owner: ["/settlements", "/water-test", "/passport", "/team", "/settings"],
+  counter_staff: ["/settlements", "/water-test", "/settings"],
+  karigar: ["/khata", "/settings"],
+  karigar_helper: ["/settings"],
+  agent: ["/settings"],
 };
 
 export function navFor(role: Role): readonly NavItem[] {

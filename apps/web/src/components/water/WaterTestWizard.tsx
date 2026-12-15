@@ -120,16 +120,16 @@ export function WaterTestWizard({ job }: { job: Job | null }) {
   return (
     <div className="flex max-w-xl flex-col gap-4">
       <h1 className="text-2xl font-bold">{t("water.title")}</h1>
-      <p role="note" className="rounded-lg border-2 border-blue-700 bg-blue-50 p-3 text-sm font-semibold text-blue-900">
+      <p role="note" className="rounded-xl border border-sona-300 bg-sona-50 p-3 text-sm font-semibold text-kasauti-800">
         {t("water.notice")}
       </p>
-      {!job && <p className="text-sm text-gray-700">{t("water.noJob")}</p>}
-      {step >= 1 && step <= 4 && <p className="text-sm font-semibold text-gray-700">{t("water.step", { n: String(step), total: String(TOTAL) })}</p>}
+      {!job && <p className="text-sm text-kasauti-600">{t("water.noJob")}</p>}
+      {step >= 1 && step <= 4 && <p className="text-sm font-semibold text-kasauti-600">{t("water.step", { n: String(step), total: String(TOTAL) })}</p>}
 
       {step === 0 && (
         <section className="flex flex-col gap-4">
           <h2 className="text-xl font-bold">{t("water.setup")}</h2>
-          <label className="flex min-h-tap cursor-pointer items-start gap-3 rounded-lg border-2 border-gray-400 p-3">
+          <label className="flex min-h-tap cursor-pointer items-start gap-3 rounded-xl border-2 border-paper-line p-3">
             <input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={solid} onChange={(e) => setSolid(e.target.checked)} />
             <span className="font-semibold">{t("water.solidConfirm")}</span>
           </label>
@@ -143,8 +143,8 @@ export function WaterTestWizard({ job }: { job: Job | null }) {
                   type="button"
                   aria-pressed={resolutionMg === r}
                   onClick={() => setResolutionMg(r)}
-                  className={`min-h-tap rounded-lg border-2 font-mono font-semibold ${
-                    resolutionMg === r ? "border-gold-700 bg-gold-700 text-white" : "border-gray-500"
+                  className={`min-h-tap rounded-xl border-2 font-mono font-semibold ${
+                    resolutionMg === r ? "border-sona-500 bg-bahi-700 text-white" : "border-kasauti-800/25"
                   }`}
                 >
                   {t("water.mg", { n: String(r) })}
@@ -161,7 +161,7 @@ export function WaterTestWizard({ job }: { job: Job | null }) {
             <fieldset className="flex flex-col gap-2">
               <legend className="field-label">{t("water.stage")}</legend>
               {(["ISSUE", "RETURN"] as const).map((st) => (
-                <label key={st} className={`flex min-h-tap cursor-pointer items-center gap-3 rounded-lg border-2 p-3 ${stage === st ? "border-gold-700 bg-gold-50" : "border-gray-400"}`}>
+                <label key={st} className={`flex min-h-tap cursor-pointer items-center gap-3 rounded-xl border-2 p-3 ${stage === st ? "border-sona-500 bg-sona-50" : "border-paper-line"}`}>
                   <input type="radio" name="stage" className="h-5 w-5 shrink-0" checked={stage === st} onChange={() => {
                       setStage(st);
                       setStageTouched(true);
@@ -217,7 +217,7 @@ export function WaterTestWizard({ job }: { job: Job | null }) {
       {step === 4 && result && pAir.ok && pWater.ok && (
         <section className="flex flex-col gap-3" aria-live="polite">
           <h2 className="text-xl font-bold">{t("water.resultTitle")}</h2>
-          <dl className="rounded-xl border border-gray-300 p-3">
+          <dl className="rounded-xl border border-paper-line p-3">
             <Row label={t("water.airLabel")} value={formatGrams(pAir.value, { unit: true })} />
             <Row label={t("water.waterLabel")} value={formatGrams(pWater.value, { unit: true })} />
             <Row label={t("water.density")} value={`${fmt(result.density)} ± ${fmt(result.uncertainty)} g/cm³`} strong />
@@ -237,7 +237,7 @@ export function WaterTestWizard({ job }: { job: Job | null }) {
           {stage === "RETURN" && job && (
             issueRef ? (
               <div className="flex flex-col gap-2">
-                <dl className="rounded-xl border border-gray-300 p-3">
+                <dl className="rounded-xl border border-paper-line p-3">
                   <Row label={t("water.issueRef")} value={`${fmt(issueRef.density)} ± ${fmt(issueRef.uncertainty)} g/cm³`} />
                   <Row label={t("water.returnNow")} value={`${fmt(result.density)} ± ${fmt(result.uncertainty)} g/cm³`} />
                 </dl>
@@ -248,14 +248,14 @@ export function WaterTestWizard({ job }: { job: Job | null }) {
                 )}
               </div>
             ) : (
-              <p className="text-sm text-gray-700">{t("water.noIssueRef")}</p>
+              <p className="text-sm text-kasauti-600">{t("water.noIssueRef")}</p>
             )
           )}
 
           {saveError ? <ErrorBox error={saveError} /> : null}
           {job && result.kind !== "IMPLAUSIBLE" && (
             saved ? (
-              <p role="status" className="rounded-lg bg-green-50 p-3 font-semibold text-green-900">
+              <p role="status" className="rounded-lg bg-pakka-50 p-3 font-semibold text-green-900">
                 {t("water.saved", { job: job.job_ref })}
               </p>
             ) : (
@@ -308,9 +308,9 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
 
 function Box({ tone, children }: { tone: "red" | "amber" | "green"; children: React.ReactNode }) {
   const cls = {
-    red: "border-red-600 bg-red-50 text-red-900",
-    amber: "border-amber-500 bg-amber-50 text-amber-900",
-    green: "border-green-600 bg-green-50 text-green-900",
+    red: "border-bahi-500 bg-bahi-50 text-bahi-900",
+    amber: "border-sona-300 bg-sona-50 text-sona-900",
+    green: "border-pakka-600 bg-pakka-50 text-green-900",
   }[tone];
-  return <p className={`rounded-lg border-2 p-3 font-semibold ${cls}`}>{children}</p>;
+  return <p className={`rounded-xl border-2 p-3 font-semibold ${cls}`}>{children}</p>;
 }

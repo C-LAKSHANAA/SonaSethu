@@ -18,10 +18,10 @@ export function RoleBadge() {
   const no = ACTIONS.filter((a) => !can(role, a));
   return (
     <details className="relative text-sm">
-      <summary className="min-h-tap cursor-pointer list-none rounded-md border border-gray-400 px-2 py-2 font-semibold">
+      <summary className="flex min-h-[44px] cursor-pointer list-none items-center rounded-xl border border-paper-line px-3 font-semibold text-kasauti-700 hover:bg-paper">
         {isAgent(role) ? t("agent.banner") : t(`perm.role.${role}` as MessageKey)}
       </summary>
-      <div className="absolute right-0 z-20 mt-1 w-72 rounded-lg border border-gray-400 bg-white p-3 shadow">
+      <div className="absolute right-0 z-30 mt-2 w-72 rounded-2xl border border-paper-line bg-white p-4 shadow-lift">
         <h2 id="can-h" className="font-bold">
           {t("perm.youCan")}
         </h2>

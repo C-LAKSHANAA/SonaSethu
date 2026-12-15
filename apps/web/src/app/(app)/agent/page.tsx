@@ -32,13 +32,13 @@ export default function AgentPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p role="note" className="rounded-lg border-2 border-gray-700 bg-gray-100 p-3 font-bold">
+      <p role="note" className="rounded-xl border-2 border-kasauti-800/40 bg-paper p-3 font-bold">
         {t("agent.banner")}
         <span className="block text-sm font-normal">{t("agent.bannerHelp")}</span>
       </p>
 
       <section className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-gray-300 p-3">
+        <div className="rounded-xl border border-paper-line p-3">
           <h2 id="may-h" className="mb-2 font-bold">
             {t("agent.mayTitle")}
           </h2>
@@ -49,7 +49,7 @@ export default function AgentPage() {
           </ul>
         </div>
         <div className="rounded-xl border border-red-700 p-3">
-          <h2 id="never-h" className="mb-2 font-bold text-red-800">
+          <h2 id="never-h" className="mb-2 font-bold text-bahi-800">
             {t("agent.neverTitle")}
           </h2>
           <ul aria-labelledby="never-h" className="flex flex-col gap-2">
@@ -57,7 +57,7 @@ export default function AgentPage() {
               <li key={n.action}>
                 <span aria-hidden>✕ </span>
                 <strong>{t(n.label)}</strong>
-                <span className="block text-sm text-gray-800">{t(forbiddenReason("agent", n.action) ?? "perm.notForRole")}</span>
+                <span className="block text-sm text-kasauti-700">{t(forbiddenReason("agent", n.action) ?? "perm.notForRole")}</span>
               </li>
             ))}
           </ul>
@@ -70,17 +70,17 @@ export default function AgentPage() {
         </h2>
         {jobs.isLoading && <Loading />}
         {jobs.error ? <ErrorBox error={jobs.error} onRetry={() => jobs.refetch()} /> : null}
-        {jobs.data && toDraft.length === 0 && <p className="text-gray-700">{t("agent.noDrafts")}</p>}
+        {jobs.data && toDraft.length === 0 && <p className="text-kasauti-600">{t("agent.noDrafts")}</p>}
         {toDraft.map((j) => {
           const d = drafts[j.job_id];
           return (
-            <div key={j.job_id} className="flex flex-col gap-2 rounded-xl border border-gray-300 p-3">
+            <div key={j.job_id} className="flex flex-col gap-2 rounded-xl border border-paper-line p-3">
               <p>
                 <span className="font-mono text-lg font-bold">{j.job_ref}</span>
-                <span className="block text-sm text-gray-700">{j.karigar_name}</span>
+                <span className="block text-sm text-kasauti-600">{j.karigar_name}</span>
               </p>
               {d ? (
-                <div role="status" className="rounded-lg bg-amber-50 p-3 text-amber-900">
+                <div role="status" className="rounded-lg bg-sona-50 p-3 text-sona-900">
                   <p className="font-bold">{t("agent.draftReady", { job: j.job_ref })}</p>
                   <p>
                     {t("settle.effective")}: <span className="font-mono font-semibold">{formatPaise(d.labour.effective_earnings_paise)}</span>

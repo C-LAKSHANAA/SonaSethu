@@ -7,27 +7,72 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-white text-ink antialiased;
+    @apply bg-paper font-sans text-ink antialiased;
     font-size: 17px;
+    line-height: 1.5;
+  }
+  h1,
+  h2 {
+    @apply font-display font-normal tracking-normal;
+  }
+  h1 {
+    line-height: 1.15;
+  }
+  input[type="radio"],
+  input[type="checkbox"] {
+    accent-color: #8c1d18;
   }
   :focus-visible {
-    @apply outline outline-[3px] outline-offset-2 outline-blue-700;
+    @apply outline outline-[3px] outline-offset-2 outline-sona-500;
+  }
+  .tabular-nums,
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+    }
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex min-h-tap items-center justify-center rounded-lg bg-gold-700 px-5 text-base font-bold text-white
-      hover:bg-gold-600 disabled:cursor-not-allowed disabled:bg-gray-400;
+    @apply inline-flex min-h-tap items-center justify-center gap-2 rounded-xl bg-bahi-700 px-5 text-base font-semibold text-white
+      shadow-[0_1px_0_rgba(0,0,0,0.12)] transition-colors hover:bg-bahi-800 active:bg-bahi-900
+      disabled:cursor-not-allowed disabled:bg-paper-line disabled:text-kasauti-600 disabled:shadow-none;
   }
   .btn-secondary {
-    @apply inline-flex min-h-tap items-center justify-center rounded-lg border-2 border-gray-700 bg-white px-5 text-base
-      font-semibold text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-tap items-center justify-center gap-2 rounded-xl border border-kasauti-800/25 bg-white px-5 text-base
+      font-semibold text-ink transition-colors hover:border-kasauti-800/50 hover:bg-paper disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-sona {
+    @apply inline-flex min-h-tap items-center justify-center gap-2 rounded-xl bg-sona-500 px-5 text-base font-semibold text-kasauti-900
+      transition-colors hover:bg-sona-400;
   }
   .field-label {
-    @apply mb-1 block text-base font-semibold;
+    @apply mb-1.5 block text-base font-semibold text-ink;
   }
   .field-input {
-    @apply min-h-tap w-full rounded-lg border-2 border-gray-600 bg-white px-3 text-lg tabular-nums;
+    @apply min-h-tap w-full rounded-xl border border-kasauti-800/30 bg-white px-3.5 text-lg tabular-nums text-ink
+      transition-colors placeholder:text-kasauti-600/50 hover:border-kasauti-800/50
+      focus:border-sona-600 focus:outline-none focus:ring-4 focus:ring-sona-200;
+  }
+  select.field-input {
+    @apply appearance-none bg-[length:14px] bg-[right_14px_center] bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2322302C' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+  }
+  .panel {
+    @apply rounded-2xl border border-paper-line bg-white p-4 shadow-lift sm:p-5;
+  }
+  .page-title {
+    @apply font-display text-[1.9rem] leading-tight text-ink sm:text-[2.2rem];
+  }
+  .muted {
+    @apply text-kasauti-600;
   }
 }

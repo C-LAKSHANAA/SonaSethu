@@ -80,10 +80,10 @@ export function DraftSettlementForm({
             ? `${t("settle.draftTitle")}: ${jobRef}`
             : t("settle.draftTitle")
         }
-        className="flex flex-col gap-3 rounded-lg border border-gray-300 p-3"
+        className="flex flex-col gap-3 rounded-lg border border-paper-line p-3"
       >
         <h2 className="text-lg font-bold">{t("settle.draftTitle")}</h2>
-        <p className="text-sm text-gray-700">{t("settle.draftHelp")}</p>
+        <p className="text-sm text-kasauti-600">{t("settle.draftHelp")}</p>
         <Field id="rate" label={t("settle.rateLabel")} error={rateError}>
           <input
             id="rate"

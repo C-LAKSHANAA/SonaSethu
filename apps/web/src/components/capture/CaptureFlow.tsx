@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import type { Job } from "@/lib/api/ledger";
+import type { EntryType } from "@/lib/api/types";
 import { useLedger } from "@/lib/api/useLedger";
 import { useSession } from "@/lib/auth/session";
 import { capturePhase, type BlindEntry, type CapturePhase } from "@/lib/capture/blindView";
@@ -20,12 +21,21 @@ const POLL_PHASES: ReadonlySet<CapturePhase> = new Set(["waiting_their_reading",
  * Do-Kaanta for one ISSUE entry, from this party's side:
  * enter reading → wait (blind) → mismatch (difference only, re-weigh) or match → sign → locked.
  */
-export function CaptureFlow({ job, entryId: initialEntryId }: { job: Job; entryId?: string | null }) {
+type Weighable = Extract<EntryType, "ISSUE" | "RETURN_PIECE" | "RETURN_SCRAP">;
+
+/** The job's existing entry for one weighing, if the shop has started it. */
+export function entryOf(job: Job, type: Weighable): string | null {
+  if (type === "ISSUE") return job.issue_entry_id;
+  if (type === "RETURN_PIECE") return job.return_entry_id ?? null;
+  return job.scrap_entry_id ?? null;
+}
+
+export function CaptureFlow({ job, entryId: initialEntryId, entryType = "ISSUE" }: { job: Job; entryId?: string | null; entryType?: Weighable }) {
   const { t } = useT();
   const ledger = useLedger();
   const qc = useQueryClient();
   const { claims, usingFixtures } = useSession();
-  const [entryId, setEntryId] = useState<string | null>(initialEntryId ?? job.issue_entry_id);
+  const [entryId, setEntryId] = useState<string | null>(initialEntryId ?? entryOf(job, entryType));
   const side = claims?.role === "karigar" || claims?.role === "karigar_helper" ? "karigar" : "jeweller";
   const shopSide = side === "jeweller";
 
@@ -40,9 +50,10 @@ export function CaptureFlow({ job, entryId: initialEntryId }: { job: Job; entryI
   });
 
   // If the job is refetched and now names its entry (another party started it), follow it.
+  const startedElsewhere = entryOf(job, entryType);
   useEffect(() => {
-    if (!entryId && job.issue_entry_id) setEntryId(job.issue_entry_id);
-  }, [entryId, job.issue_entry_id]);
+    if (!entryId && startedElsewhere) setEntryId(startedElsewhere);
+  }, [entryId, startedElsewhere]);
 
   function accept(view: BlindEntry) {
     setEntryId(view.entry_id);
@@ -63,7 +74,11 @@ export function CaptureFlow({ job, entryId: initialEntryId }: { job: Job; entryI
   }, [lockedNow, qc, job.job_id]);
 
   if (!claims) return null;
-  if (!entryId) return <CaptureForm jobId={job.job_id} entryType="ISSUE" side={side} onSubmitted={accept} />;
+  if (!entryId) {
+    // The shop starts every weighing; the karigar is told when it is his turn.
+    if (!shopSide) return <p className="rounded-xl bg-paper p-4 text-kasauti-700">{t("capture.waitShopStart")}</p>;
+    return <CaptureForm jobId={job.job_id} entryType={entryType} side={side} onSubmitted={accept} />;
+  }
   if (entry.isLoading) return <Loading />;
   if (entry.error || !entry.data) return <ErrorBox error={entry.error} onRetry={() => entry.refetch()} />;
 
@@ -77,7 +92,7 @@ export function CaptureFlow({ job, entryId: initialEntryId }: { job: Job; entryI
       </div>
 
       {phase === "enter_reading" && v.history.length > 0 && (
-        <div role="alert" className="rounded-xl border-2 border-red-600 bg-red-50 p-4 text-red-900">
+        <div role="alert" className="rounded-xl border-2 border-bahi-500 bg-bahi-50 p-4 text-bahi-900">
           <p className="text-xl font-bold">
             {t("capture.mismatchTitle", { diff: formatGrams(v.history[v.history.length - 1]!.difference_mg, { unit: true }) })}
           </p>
@@ -85,17 +100,17 @@ export function CaptureFlow({ job, entryId: initialEntryId }: { job: Job; entryI
         </div>
       )}
       {phase === "enter_reading" && (
-        <CaptureForm jobId={job.job_id} entryType="ISSUE" entryId={v.entry_id} side={v.my_side} onSubmitted={accept} />
+        <CaptureForm jobId={job.job_id} entryType={v.entry_type as Weighable} entryId={v.entry_id} side={v.my_side} onSubmitted={accept} />
       )}
 
       {phase === "waiting_their_reading" && v.my_capture && (
-        <section className="flex flex-col gap-3 rounded-xl border-2 border-amber-500 bg-amber-50 p-4" aria-live="polite">
+        <section className="flex flex-col gap-3 rounded-xl border-2 border-sona-300 bg-sona-50 p-4" aria-live="polite">
           <p className="text-lg font-bold">{t(shopSide ? "capture.waiting" : "capture.waitingShop")}</p>
           <p>{t(shopSide ? "capture.waitingHint" : "capture.waitingHintShop")}</p>
           <dl className="rounded-lg bg-white p-3">
-            <dt className="text-sm text-gray-700">{t("capture.yourReading")}</dt>
+            <dt className="text-sm text-kasauti-600">{t("capture.yourReading")}</dt>
             <dd className="font-mono text-2xl font-semibold tabular-nums">{formatGrams(v.my_capture.value_mg, { unit: true })}</dd>
-            <dd className="font-mono text-sm text-gray-700">
+            <dd className="font-mono text-sm text-kasauti-600">
               {formatPurity(v.my_capture.purity_ppt)} · {t("capture.stones")}: {v.my_capture.stone_count} ·{" "}
               {formatGrams(v.my_capture.stone_mg, { unit: true })}
             </dd>
@@ -105,20 +120,20 @@ export function CaptureFlow({ job, entryId: initialEntryId }: { job: Job; entryI
 
       {phase === "mismatch" && (
         <section className="flex flex-col gap-3" aria-live="assertive">
-          <div role="alert" className="rounded-xl border-2 border-red-600 bg-red-50 p-4 text-red-900">
+          <div role="alert" className="rounded-xl border-2 border-bahi-500 bg-bahi-50 p-4 text-bahi-900">
             <p className="text-xl font-bold">
               {t("capture.mismatchTitle", { diff: formatGrams(v.difference_mg ?? 0, { unit: true }) })}
             </p>
             <p>{t("capture.mismatchHint")}</p>
           </div>
           <h2 className="text-lg font-bold">{t("capture.reweigh")}</h2>
-          <CaptureForm jobId={job.job_id} entryType="ISSUE" entryId={v.entry_id} side={v.my_side} onSubmitted={accept} />
+          <CaptureForm jobId={job.job_id} entryType={v.entry_type as Weighable} entryId={v.entry_id} side={v.my_side} onSubmitted={accept} />
         </section>
       )}
 
       {(phase === "ready_to_sign" || phase === "waiting_their_signature" || phase === "locked") && v.agreed && (
         <section className="flex flex-col gap-3">
-          <p className={`text-lg font-bold ${phase === "locked" ? "text-green-800" : ""}`}>
+          <p className={`text-lg font-bold ${phase === "locked" ? "text-pakka-700" : ""}`}>
             {phase === "locked" ? t("capture.locked") : t("capture.matched")}
           </p>
           {phase === "ready_to_sign" ? (
@@ -135,7 +150,7 @@ export function CaptureFlow({ job, entryId: initialEntryId }: { job: Job; entryI
           ) : (
             <>
               <AgreedTable rows={agreedRows(job, v, t)} />
-              {phase === "waiting_their_signature" && <p className="rounded-lg bg-amber-50 p-3 text-amber-900">{t(shopSide ? "capture.waitingSignature" : "capture.waitingSignatureShop")}</p>}
+              {phase === "waiting_their_signature" && <p className="rounded-lg bg-sona-50 p-3 text-sona-900">{t(shopSide ? "capture.waitingSignature" : "capture.waitingSignatureShop")}</p>}
             </>
           )}
         </section>
@@ -143,8 +158,8 @@ export function CaptureFlow({ job, entryId: initialEntryId }: { job: Job; entryI
 
       {v.history.length > 0 && (
         <section>
-          <h2 className="mb-1 text-sm font-bold text-gray-700">{t("capture.history")}</h2>
-          <ul className="text-sm text-gray-800">
+          <h2 className="mb-1 text-sm font-bold text-kasauti-600">{t("capture.history")}</h2>
+          <ul className="text-sm text-kasauti-700">
             {v.history.map((h) => (
               <li key={h.round}>{t("capture.previousMismatch", { round: String(h.round), diff: formatGrams(h.difference_mg, { unit: true }) })}</li>
             ))}
@@ -176,10 +191,10 @@ function agreedRows(job: Job, v: BlindEntry, t: ReturnType<typeof useT>["t"]): S
 
 function AgreedTable({ rows }: { rows: SignedRow[] }) {
   return (
-    <dl className="divide-y divide-gray-200 rounded-xl border border-gray-300 p-3">
+    <dl className="divide-y divide-paper-line rounded-xl border border-paper-line p-3">
       {rows.map((r) => (
         <div key={r.label} className="flex justify-between gap-4 py-2">
-          <dt className="text-gray-700">{r.label}</dt>
+          <dt className="text-kasauti-600">{r.label}</dt>
           <dd className="text-right font-mono font-semibold tabular-nums">{r.value}</dd>
         </div>
       ))}

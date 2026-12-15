@@ -28,11 +28,11 @@ export default function JobsPage() {
 
       {jobs.isLoading && <Loading />}
       {jobs.error ? <ErrorBox error={jobs.error} onRetry={() => jobs.refetch()} /> : null}
-      {jobs.data?.length === 0 && <p className="text-gray-700">{t("jobs.empty")}</p>}
+      {jobs.data?.length === 0 && <p className="text-kasauti-600">{t("jobs.empty")}</p>}
 
       <ul className="flex flex-col gap-3">
         {jobs.data?.map((j) => (
-          <li key={j.job_id} className="rounded-xl border border-gray-300 p-3">
+          <li key={j.job_id} className="rounded-xl border border-paper-line p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-lg font-bold">{j.job_ref}</span>
               <StatusBadge status={j.job_status} />
@@ -40,7 +40,7 @@ export default function JobsPage() {
             <p className="font-semibold">
               {j.design} · {j.customer_name}
             </p>
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-kasauti-600">
               {t("jobForm.karigar")}: {j.karigar_name} · {t("jobs.occasion", { date: j.occasion_date })}
             </p>
             {j.settlement_id && (

@@ -11,9 +11,9 @@ import { credentialValidity } from "@/lib/public/public";
 import { useT } from "@/lib/i18n/language";
 
 const BANNER = {
-  VALID: "border-green-700 bg-green-50 text-green-900",
+  VALID: "border-green-700 bg-pakka-50 text-green-900",
   INVALID: "border-red-700 bg-red-600 text-white",
-  EXPIRED: "border-amber-500 bg-amber-50 text-amber-900",
+  EXPIRED: "border-sona-300 bg-sona-50 text-sona-900",
 } as const;
 
 /** A shared Sona Patra as a lender or new jeweller sees it: summary only, no individual jobs. */
@@ -24,7 +24,7 @@ export default function CredentialPage() {
   const q = useQuery({ queryKey: ["credential", token], queryFn: () => ledger.getCredential(token), retry: false });
 
   if (q.isLoading) return <Loading />;
-  if (q.error || !q.data) return <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-900">{t("public.notFound")}</p>;
+  if (q.error || !q.data) return <p role="alert" className="rounded-lg bg-bahi-50 p-4 text-bahi-900">{t("public.notFound")}</p>;
   const c = q.data;
   const validity = credentialValidity(c);
   const dates = { issued: formatDate(c.issued_at, lang), expires: formatDate(c.expires_at, lang) };
@@ -38,10 +38,10 @@ export default function CredentialPage() {
       </section>
       <header>
         <p className="text-xl font-bold">{c.holder_name}</p>
-        <p className="text-gray-700">{t(`credential.role.${c.role}` as MessageKey)}</p>
+        <p className="text-kasauti-600">{t(`credential.role.${c.role}` as MessageKey)}</p>
       </header>
       {validity !== "INVALID" && <ProfileComponents items={c.components} />}
-      <p className="text-sm text-gray-700">{t("passport.scheme")}</p>
+      <p className="text-sm text-kasauti-600">{t("passport.scheme")}</p>
     </div>
   );
 }

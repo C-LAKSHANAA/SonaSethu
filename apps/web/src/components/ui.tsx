@@ -26,9 +26,9 @@ export function Field({
         {label}
       </label>
       {children}
-      {hint && !error && <p className="mt-1 text-sm text-gray-700">{hint}</p>}
+      {hint && !error && <p className="mt-1 text-sm text-kasauti-600">{hint}</p>}
       {error && (
-        <p id={`${id}-error`} className="mt-1 text-sm font-semibold text-red-700">
+        <p id={`${id}-error`} className="mt-1 text-sm font-semibold text-bahi-700">
           {error}
         </p>
       )}
@@ -56,7 +56,7 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
         ? t("common.badData")
         : t("common.unexpected");
   return (
-    <div role="alert" className="flex flex-col gap-2 rounded-lg border border-red-600 bg-red-50 p-3 text-red-800">
+    <div role="alert" className="flex flex-col gap-2 rounded-lg border border-bahi-500 bg-bahi-50 p-3 text-bahi-800">
       <p>{msg}</p>
       {onRetry && (
         <button type="button" className="btn-secondary self-start" onClick={onRetry}>
@@ -76,7 +76,7 @@ export function Loading() {
     return () => clearTimeout(id);
   }, []);
   return (
-    <div role="status" className="flex items-center gap-3 py-6 text-gray-700">
+    <div role="status" className="flex items-center gap-3 py-6 text-kasauti-600">
       <span aria-hidden className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-gold-600 border-t-transparent" />
       <span>
         {t("common.loading")}

@@ -51,10 +51,10 @@ export default function PassportPage() {
       <header>
         <h1 className="text-2xl font-bold">{t("nav.passport")}</h1>
         <p className="text-lg font-semibold">{p.name}</p>
-        <p className="text-sm text-gray-700">{t("passport.intro")}</p>
+        <p className="text-sm text-kasauti-600">{t("passport.intro")}</p>
       </header>
       <ProfileComponents items={p.components} />
-      <p className="text-sm text-gray-700">{t("passport.scheme")}</p>
+      <p className="text-sm text-kasauti-600">{t("passport.scheme")}</p>
 
       <section className="flex flex-col gap-3 rounded-xl border-2 border-gold-600 p-3">
         <h2 className="text-lg font-bold">{t("passport.share")}</h2>
@@ -95,7 +95,7 @@ export default function PassportPage() {
                     type="button"
                     aria-pressed={days === d}
                     onClick={() => setDays(d)}
-                    className={`min-h-tap rounded-lg border-2 font-semibold ${days === d ? "border-gold-700 bg-gold-700 text-white" : "border-gray-500"}`}
+                    className={`min-h-tap rounded-xl border-2 font-semibold ${days === d ? "border-sona-500 bg-bahi-700 text-white" : "border-kasauti-800/25"}`}
                   >
                     {t("passport.days", { n: String(d) })}
                   </button>

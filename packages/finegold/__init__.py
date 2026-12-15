@@ -18,7 +18,8 @@ from .core import (
     SettlementBalance,
 )
 
-from .rounding import round_half_even
+from .rounding import round_half_even, div_round_half_even
+from .settlement import Hisaab, compute_hisaab, labour_paise, metal_value_paise, net_weight_mg, within_tolerance, OPTIONS
 
 __version__ = "1.0.0"
 __all__ = [
@@ -29,4 +30,12 @@ __all__ = [
     "validate_settlement",
     "SettlementBalance",
     "round_half_even",
+    "div_round_half_even",
+    "Hisaab",
+    "compute_hisaab",
+    "labour_paise",
+    "metal_value_paise",
+    "net_weight_mg",
+    "within_tolerance",
+    "OPTIONS",
 ]

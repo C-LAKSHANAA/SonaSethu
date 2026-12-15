@@ -33,15 +33,21 @@ beforeEach(() => {
 
 describe("offline screens", () => {
   it("a reading taken with no network is kept on the phone, as integers", async () => {
+    const ENTRY = "aaaaaaaa-1043-4aaa-8aaa-aaaaaaaa1043";
+    // the shop has started the weighing; the karigar adds his own reading with no network
+    api.get.mockResolvedValue({
+      entry_id: ENTRY, job_id: "bbbbbbbb-1043-4bbb-8bbb-bbbbbbbb1043", entry_type: "ISSUE", entry_status: "DRAFT", round: 1,
+      my_side: "karigar", my_capture: null, counterparty_submitted: true, difference_mg: null, agreed: null, history: [], attestations: [],
+    });
     api.post.mockRejectedValue(networkError(new TypeError("offline")));
-    const job = { job_id: "bbbbbbbb-1043-4bbb-8bbb-bbbbbbbb1043", job_ref: "J-1043", karigar_name: "Manjunath K.", issue_entry_id: null } as unknown as Job;
+    const job = { job_id: "bbbbbbbb-1043-4bbb-8bbb-bbbbbbbb1043", job_ref: "J-1043", karigar_name: "Manjunath K.", issue_entry_id: ENTRY } as unknown as Job;
     renderUi(<CaptureFlow job={job} />);
     fireEvent.change(await screen.findByLabelText("Gross weight (g)"), { target: { value: "100.000" } });
     fireEvent.click(screen.getByRole("button", { name: /send my reading/i }));
     expect(await screen.findByText(/saved on this phone/i)).toBeInTheDocument();
     const queued = captureQueue(K).pending();
     expect(queued).toHaveLength(1);
-    expect(queued[0]!.body).toMatchObject({ value_mg: 100000, purity_ppt: 916, scale_id: null, entry_type: "ISSUE" });
+    expect(queued[0]!.body).toMatchObject({ value_mg: 100000, purity_ppt: 916, scale_id: null, entry_type: "ISSUE", entry_id: ENTRY });
   });
 
   it("Mera Khata falls back to the saved copy and says it is offline", async () => {

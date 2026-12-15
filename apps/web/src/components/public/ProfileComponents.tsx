@@ -14,12 +14,12 @@ export function ProfileComponents({ items }: { items: ProfileComponent[] }) {
   return (
     <ul className="flex flex-col gap-2">
       {items.map((c) => (
-        <li key={c.key} className="rounded-xl border border-gray-300 p-3">
+        <li key={c.key} className="rounded-xl border border-paper-line p-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="font-semibold">{label(c.key)}</span>
             <span className="text-lg font-bold">{c.value_text}</span>
           </div>
-          <ul className="mt-1 list-disc pl-5 text-sm text-gray-800">
+          <ul className="mt-1 list-disc pl-5 text-sm text-kasauti-700">
             {c.reasons.map((r) => (
               <li key={r}>{r}</li>
             ))}

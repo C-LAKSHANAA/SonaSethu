@@ -25,7 +25,7 @@ export default function LotPage() {
   const [ref, setRef] = useState("");
 
   if (q.isLoading) return <Loading />;
-  if (q.error || !q.data) return <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-900">{t("public.notFound")}</p>;
+  if (q.error || !q.data) return <p role="alert" className="rounded-lg bg-bahi-50 p-4 text-bahi-900">{t("public.notFound")}</p>;
   const lot = q.data;
 
   const pRec = parseGramsToMg(recovered, { min: 1 });
@@ -38,16 +38,16 @@ export default function LotPage() {
     <div className="flex flex-col gap-4">
       <header>
         <h1 className="text-2xl font-bold">{t("lot.title", { lot: lot.lot_ref })}</h1>
-        <p className="text-gray-700">{t("lot.from", { jeweller: lot.jeweller_name, date: formatDate(lot.created_at, lang) })}</p>
+        <p className="text-kasauti-600">{t("lot.from", { jeweller: lot.jeweller_name, date: formatDate(lot.created_at, lang) })}</p>
       </header>
-      <dl className="rounded-xl border border-gray-300 p-3">
-        <dt className="text-sm text-gray-700">{t("lot.weight")}</dt>
+      <dl className="rounded-xl border border-paper-line p-3">
+        <dt className="text-sm text-kasauti-600">{t("lot.weight")}</dt>
         <dd className="font-mono text-2xl font-bold">{formatGrams(lot.gross_mg, { unit: true })}</dd>
       </dl>
-      <p className="text-sm text-gray-700">{t("lot.only")}</p>
+      <p className="text-sm text-kasauti-600">{t("lot.only")}</p>
 
       {lot.assay ? (
-        <section className="rounded-xl border-2 border-green-600 bg-green-50 p-3 text-green-900">
+        <section className="rounded-xl border-2 border-pakka-600 bg-pakka-50 p-3 text-green-900">
           <p className="font-semibold">{t("lot.submitted")}</p>
           <p className="font-mono">
             {formatGrams(lot.assay.recovered_fine_mg, { unit: true })} {t("unit.fine")} · {formatPaise(lot.assay.charges_paise)}

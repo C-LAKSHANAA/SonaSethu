@@ -29,14 +29,14 @@ export default function LoadPage() {
     <div className="flex max-w-2xl flex-col gap-5">
       <header>
         <h1 className="text-2xl font-bold">{t("nav.load")}</h1>
-        <p className="text-gray-700">{t("load.capacity", { hours: String(l.capacity_hours_per_week) })}</p>
+        <p className="text-kasauti-600">{t("load.capacity", { hours: String(l.capacity_hours_per_week) })}</p>
       </header>
 
-      <section className="flex flex-col gap-2 rounded-xl border border-gray-300 p-3">
+      <section className="flex flex-col gap-2 rounded-xl border border-paper-line p-3">
         <p className="font-semibold">
           {t("load.signal", { signal: "" })} <CapacityBadge level={l.signal.level} busyUntil={l.signal.busy_until} />
         </p>
-        <p className="text-sm text-gray-700">{t("load.privacy")}</p>
+        <p className="text-sm text-kasauti-600">{t("load.privacy")}</p>
       </section>
 
       <WeekBars load={l} />

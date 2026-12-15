@@ -12,7 +12,7 @@ export function DevKarigarPanel({ entryId, onChange }: { entryId: string; onChan
     onChange();
   };
   return (
-    <aside className="rounded-lg border border-dashed border-gray-500 p-3 text-sm">
+    <aside className="rounded-lg border border-dashed border-kasauti-800/25 p-3 text-sm">
       <p className="mb-2 font-bold">Dev fixtures: play the karigar</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn-secondary" onClick={act(() => fixtureDev.simulateKarigarReading(entryId, 0))}>

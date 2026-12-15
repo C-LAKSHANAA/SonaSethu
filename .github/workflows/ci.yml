@@ -81,21 +81,15 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pytest-cov pytest-asyncio pydantic sqlalchemy alembic PyJWT
+          pip install -r requirements.txt
           # Install finegold if exists
           if [ -d "packages/finegold" ]; then
             pip install -e packages/finegold/ || echo "⚠️ finegold package install failed, continuing..."
           fi
       
       - name: Run finegold tests
-        run: |
-          if [ -d "packages/finegold/tests" ]; then
-            pytest packages/finegold/tests/ -v --tb=short --cov=packages/finegold --cov-report=xml || echo "⚠️ finegold tests not found or failed"
-          else
-            echo "ℹ️  Finegold tests not yet implemented"
-          fi
-        continue-on-error: true
-      
+        run: pytest packages/finegold/tests/ -v --tb=short --cov=packages/finegold --cov-report=xml
+
       - name: Upload finegold coverage
         uses: codecov/codecov-action@v3
         with:
@@ -105,14 +99,8 @@ jobs:
         continue-on-error: true
       
       - name: Run ledger tests
-        run: |
-          if [ -d "services/ledger/tests" ]; then
-            pytest services/ledger/tests/ -v --tb=short --cov=services/ledger --cov-report=xml
-          else
-            echo "ℹ️  Ledger tests not yet implemented"
-          fi
-        continue-on-error: true
-      
+        run: pytest services/ledger/tests/ -v --tb=short -p no:logging
+
       - name: Verify golden test (J-1042)
         run: |
           if [ -f "packages/finegold/tests/test_core.py" ]; then
