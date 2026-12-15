@@ -119,15 +119,15 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
           <StatusBadge status={s.settlement_status} />
         </div>
         {s.jeweller_name && s.karigar_name && (
-          <p className="text-gray-700">{t("settle.parties", { jeweller: s.jeweller_name, karigar: s.karigar_name })}</p>
+          <p className="text-kasauti-600">{t("settle.parties", { jeweller: s.jeweller_name, karigar: s.karigar_name })}</p>
         )}
         {s.drafted_by_agent && (
-          <p role="note" className="mt-1 rounded border border-amber-600 bg-amber-50 p-2 text-sm text-amber-900">
+          <p role="note" className="mt-1 rounded border border-amber-600 bg-sona-50 p-2 text-sm text-sona-900">
             <strong>{t("agent.draftedLabel")}</strong> {t("agent.draftedHelp")}
           </p>
         )}
         {stale && (
-          <p role="status" className="mt-1 rounded bg-gray-100 p-2 text-sm text-gray-800">
+          <p role="status" className="mt-1 rounded bg-paper p-2 text-sm text-kasauti-700">
             {t("settle.notRefreshed")}
           </p>
         )}
@@ -135,7 +135,7 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
 
       <SettlementTimeline s={s} />
 
-      <section aria-labelledby="flow-h" className="rounded-xl border border-gray-300 p-3">
+      <section aria-labelledby="flow-h" className="rounded-xl border border-paper-line p-3">
         <h2 id="flow-h" className="mb-2 font-bold">
           {t("settle.flowTitle")}
         </h2>
@@ -148,14 +148,14 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
       {needsOption && (
         <fieldset className="flex flex-col gap-2" disabled={phase !== "choose_and_sign"}>
           <legend className="mb-1 font-bold">{t("settle.optionsTitle", { excess: `${formatGrams(m.excess_mg, { unit: true })} ${t("unit.fine")}` })}</legend>
-          {phase === "confirm_chosen" && <p className="rounded bg-amber-50 p-2 text-sm text-amber-900">{t("settle.chosenByOther")}</p>}
+          {phase === "confirm_chosen" && <p className="rounded bg-sona-50 p-2 text-sm text-sona-900">{t("settle.chosenByOther")}</p>}
           {s.options.map((o) => {
             const selected = option === o.option;
             return (
               <label
                 key={o.option}
-                className={`flex min-h-tap cursor-pointer items-start gap-3 rounded-lg border-2 p-3 ${
-                  selected ? "border-gold-700 bg-gold-50" : "border-gray-400"
+                className={`flex min-h-tap cursor-pointer items-start gap-3 rounded-xl border-2 p-3 ${
+                  selected ? "border-sona-500 bg-sona-50" : "border-paper-line"
                 } ${phase !== "choose_and_sign" && !selected ? "opacity-50" : ""}`}
               >
                 <input
@@ -173,7 +173,7 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
       )}
 
       {s.signatures.length > 0 && (
-        <ul className="text-sm text-gray-800">
+        <ul className="text-sm text-kasauti-700">
           {s.signatures.map((sig) => (
             <li key={sig.side}>✓ {t("settle.signedBy", { side: t(`settle.side.${sig.side}` as MessageKey), time: formatDateTime(sig.signed_at, lang) })}</li>
           ))}
@@ -184,7 +184,7 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
 
       {(phase === "choose_and_sign" || phase === "confirm_chosen") && (
         <div className="flex flex-col gap-3">
-          {needsOption && !option && <p className="text-sm text-gray-700">{t("settle.pickFirst")}</p>}
+          {needsOption && !option && <p className="text-sm text-kasauti-600">{t("settle.pickFirst")}</p>}
           <SignatureButton
             key={option ?? "none"}
             summary={summary}
@@ -205,7 +205,7 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
         </div>
       )}
 
-      {phase === "waiting_other" && <p className="rounded-lg bg-amber-50 p-3 text-amber-900">{t("settle.waitingOther", { other })}</p>}
+      {phase === "waiting_other" && <p className="rounded-lg bg-sona-50 p-3 text-sona-900">{t("settle.waitingOther", { other })}</p>}
 
       {phase === "awaiting_payment" &&
         (isShop ? (
@@ -215,7 +215,7 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
             </button>
           </ActionGate>
         ) : (
-          <p className="rounded-lg bg-amber-50 p-3 text-amber-900">{t("settle.awaitingPaymentKarigar")}</p>
+          <p className="rounded-lg bg-sona-50 p-3 text-sona-900">{t("settle.awaitingPaymentKarigar")}</p>
         ))}
 
       {phase === "payment_requested" && s.payment && (
@@ -223,7 +223,7 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
           {isShop ? (
             <>
               <UpiPayment payment={s.payment} />
-              <p className="rounded-lg bg-amber-50 p-3 text-amber-900">
+              <p className="rounded-lg bg-sona-50 p-3 text-sona-900">
                 {t("settle.waitingPayment", { amount: formatPaise(s.payment.amount_paise) })}
               </p>
             </>
@@ -244,8 +244,8 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
         </div>
       )}
 
-      {phase === "closed" && <p className="rounded-lg border-2 border-green-600 bg-green-50 p-3 font-semibold text-green-900">{t("settle.closed")}</p>}
-      {phase === "disputed" && <p className="rounded-lg border-2 border-red-600 bg-red-50 p-3 text-red-900">{t("settle.disputed")}</p>}
+      {phase === "closed" && <p className="rounded-xl border-2 border-pakka-600 bg-pakka-50 p-3 font-semibold text-green-900">{t("settle.closed")}</p>}
+      {phase === "disputed" && <p className="rounded-xl border-2 border-bahi-500 bg-bahi-50 p-3 text-bahi-900">{t("settle.disputed")}</p>}
     </div>
   );
 }
@@ -262,7 +262,7 @@ function DisputeButton({ onRaise, busy }: { onRaise: (note: string) => void; bus
     );
   }
   return (
-    <div className="flex flex-col gap-2 rounded-xl border-2 border-red-600 p-3">
+    <div className="flex flex-col gap-2 rounded-xl border-2 border-bahi-500 p-3">
       <label htmlFor="dispute-note" className="field-label">
         {t("settle.disputeNote")}
       </label>

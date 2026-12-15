@@ -33,7 +33,7 @@ function KarigarJob() {
           <StatusBadge status={j.job_status} />
         </div>
         <h1 className="text-2xl font-bold">{t("khata.recordReading")}</h1>
-        <p className="text-gray-700">{j.design}</p>
+        <p className="text-kasauti-600">{j.design}</p>
       </header>
       <CaptureFlow job={j} entryId={entryId} />
     </div>

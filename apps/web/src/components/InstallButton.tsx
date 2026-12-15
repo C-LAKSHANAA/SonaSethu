@@ -39,7 +39,7 @@ export function InstallButton() {
     <span className="flex items-center gap-1">
       <button
         type="button"
-        className="min-h-tap rounded-md bg-gold-700 px-3 text-sm font-semibold text-white"
+        className="min-h-tap rounded-md bg-bahi-700 px-3 text-sm font-semibold text-white"
         onClick={async () => {
           await evt.prompt();
           await evt.userChoice.catch(() => undefined);

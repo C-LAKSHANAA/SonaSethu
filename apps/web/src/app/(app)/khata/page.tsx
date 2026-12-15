@@ -68,26 +68,26 @@ export default function KhataPage() {
   return (
     <div className="flex flex-col gap-5">
       {savedAt && (
-        <p role="status" className="rounded-lg border-2 border-amber-500 bg-amber-50 p-3 font-semibold text-amber-900">
+        <p role="status" className="rounded-xl border-2 border-sona-300 bg-sona-50 p-3 font-semibold text-sona-900">
           {t("offline.savedCopy", { time: formatDateTime(savedAt, lang) })}
         </p>
       )}
       <header>
         <h1 className="text-2xl font-bold">{t("nav.khata")}</h1>
-        <p className="text-gray-800">{a.karigar.name}</p>
-        <p className="text-sm text-gray-700">{t("khata.asOf", { time: formatDateTime(a.as_of, lang) })}</p>
+        <p className="text-kasauti-700">{a.karigar.name}</p>
+        <p className="text-sm text-kasauti-600">{t("khata.asOf", { time: formatDateTime(a.as_of, lang) })}</p>
       </header>
 
       <section aria-labelledby="pending-h">
         <h2 id="pending-h" className="mb-2 text-lg font-bold">
-          {t("khata.pendingTitle")} {a.pending.length > 0 && <span className="rounded-full bg-amber-500 px-2 text-white">{a.pending.length}</span>}
+          {t("khata.pendingTitle")} {a.pending.length > 0 && <span className="rounded-full bg-sona-500 px-2 text-white">{a.pending.length}</span>}
         </h2>
         <PendingList items={a.pending} onChanged={() => account.refetch()} />
       </section>
 
       {a.totals && (
-        <section className="rounded-xl bg-gray-50 p-3">
-          <h2 className="mb-1 text-sm font-bold text-gray-700">{t("khata.totals")}</h2>
+        <section className="rounded-xl bg-paper p-3">
+          <h2 className="mb-1 text-sm font-bold text-kasauti-600">{t("khata.totals")}</h2>
           <p className="font-semibold">{totalsLine(a.totals, t)}</p>
         </section>
       )}
@@ -96,7 +96,7 @@ export default function KhataPage() {
         <h2 id="jw-h" className="text-lg font-bold">
           {t("khata.jewellers")}
         </h2>
-        {a.jewellers.length === 0 && <p className="text-gray-700">{t("common.empty")}</p>}
+        {a.jewellers.length === 0 && <p className="text-kasauti-600">{t("common.empty")}</p>}
         {a.jewellers.map((j) => (
           <JewellerCard key={j.jeweller_id} account={j} />
         ))}

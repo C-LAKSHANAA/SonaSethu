@@ -14,22 +14,22 @@ export function LossPanel({ s }: { s: Settlement }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <section aria-labelledby="loss-h" className="rounded-xl border border-gray-300 p-3">
+      <section aria-labelledby="loss-h" className="rounded-xl border border-paper-line p-3">
         <h2 id="loss-h" className="mb-2 font-bold">
           {t("settle.lossTitle")}
         </h2>
         <Row label={t("settle.actualLoss")} value={`${formatGrams(m.actual_loss_mg, { unit: true })} (${formatBp(m.actual_loss_bp)})`} />
-        <div className="mb-2 h-3 rounded bg-gray-100">
+        <div className="mb-2 h-3 rounded bg-paper">
           <div className="h-3 rounded bg-red-700" style={{ width: pct(m.actual_loss_bp) }} />
         </div>
         <Row label={t("settle.allowed")} value={`${formatGrams(m.allowed_mg, { unit: true })} (${formatBp(m.allowed_bp)})`} />
-        <div className="mb-2 h-3 rounded bg-gray-100">
+        <div className="mb-2 h-3 rounded bg-paper">
           <div className="h-3 rounded bg-gold-600" style={{ width: pct(m.allowed_bp) }} />
         </div>
         {m.excess_mg > 0 ? (
           <Row strong label={t("settle.excess")} value={`${formatGrams(m.excess_mg, { unit: true })} ${t("unit.fine")}`} />
         ) : (
-          <p className="font-semibold text-green-800">{t("settle.withinAllowance")}</p>
+          <p className="font-semibold text-pakka-700">{t("settle.withinAllowance")}</p>
         )}
         <Row
           label={t("settle.margin")}
@@ -38,13 +38,13 @@ export function LossPanel({ s }: { s: Settlement }) {
         />
       </section>
 
-      <section aria-labelledby="pay-h" className="rounded-xl border border-gray-300 p-3">
+      <section aria-labelledby="pay-h" className="rounded-xl border border-paper-line p-3">
         <h2 id="pay-h" className="mb-2 font-bold">
           {t("settle.payTitle")}
         </h2>
         <Row label={labourLabel(s, t)} value={formatPaise(s.labour.labour_paise)} />
         <Row strong label={t("settle.effective")} value={formatPaise(s.labour.effective_earnings_paise)} />
-        <p className="mt-2 text-sm text-gray-700">{rateLine(s, t, lang)}</p>
+        <p className="mt-2 text-sm text-kasauti-600">{rateLine(s, t, lang)}</p>
       </section>
     </div>
   );
@@ -74,7 +74,7 @@ function Row({ label, value, hint, strong }: { label: string; value: string; hin
     <div className={`flex flex-wrap justify-between gap-x-3 py-1 ${strong ? "font-bold" : ""}`}>
       <span>{label}</span>
       <span className="font-mono tabular-nums">{value}</span>
-      {hint && <span className="w-full text-sm text-gray-700">{hint}</span>}
+      {hint && <span className="w-full text-sm text-kasauti-600">{hint}</span>}
     </div>
   );
 }

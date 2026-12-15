@@ -125,8 +125,8 @@ export default function NewJobPage() {
         )}
       </Field>
 
-      <fieldset className="flex flex-col gap-3 rounded-xl border border-gray-300 p-3">
-        <legend className="px-1 text-sm text-gray-700">{t("jobForm.termsNote")}</legend>
+      <fieldset className="flex flex-col gap-3 rounded-xl border border-paper-line p-3">
+        <legend className="px-1 text-sm text-kasauti-600">{t("jobForm.termsNote")}</legend>
         <div className="grid grid-cols-2 gap-3">
           <Field id="wastage" label={t("jobForm.allowedWastage")} error={show(errs.wastage)}>
             <input id="wastage" className="field-input font-mono" inputMode="decimal" placeholder="3.00" value={wastage} onChange={(e) => setWastage(e.target.value)} />

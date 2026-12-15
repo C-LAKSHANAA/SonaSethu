@@ -11,7 +11,7 @@ export function SettlementTimeline({ s }: { s: Settlement }) {
   const { t, lang } = useT();
   const steps = settlementTimeline(s);
   return (
-    <section className="rounded-xl border border-gray-300 p-3">
+    <section className="rounded-xl border border-paper-line p-3">
       <h2 id="timeline-h" className="mb-2 font-bold">
         {t("settle.timelineTitle")}
       </h2>
@@ -27,15 +27,15 @@ export function SettlementTimeline({ s }: { s: Settlement }) {
                     ? "border-green-700 bg-green-700 text-white"
                     : step.state === "current"
                       ? "border-amber-700"
-                      : "border-gray-400"
+                      : "border-paper-line"
               }`}
             >
               {step.key === "disputed" ? "!" : step.state === "done" ? "✓" : ""}
             </span>
             <span className={step.state === "todo" ? "text-gray-600" : "font-semibold"}>
               {t(`settle.step.${step.key}.${step.state === "done" ? "done" : "todo"}` as MessageKey)}
-              {step.state === "current" && step.key !== "disputed" && <span className="ml-2 text-sm font-normal text-amber-900">({t("settle.stepNext")})</span>}
-              {step.at && <span className="block text-sm font-normal text-gray-700">{formatDateTime(step.at, lang)}</span>}
+              {step.state === "current" && step.key !== "disputed" && <span className="ml-2 text-sm font-normal text-sona-900">({t("settle.stepNext")})</span>}
+              {step.at && <span className="block text-sm font-normal text-kasauti-600">{formatDateTime(step.at, lang)}</span>}
             </span>
           </li>
         ))}

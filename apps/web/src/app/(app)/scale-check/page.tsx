@@ -71,28 +71,28 @@ export default function ScaleCheckPage() {
   return (
     <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-4">
       <h1 className="text-2xl font-bold">{t("nav.scaleCheck")}</h1>
-      <p className="text-gray-700">{t("scaleCheck.hint")}</p>
+      <p className="text-kasauti-600">{t("scaleCheck.hint")}</p>
 
       <fieldset className="flex flex-col gap-2">
         <legend className="field-label">{t("capture.scale")}</legend>
         {scales.data?.map((s) => (
           <label
             key={s.scale_id}
-            className={`flex min-h-tap cursor-pointer items-center gap-3 rounded-lg border-2 p-3 ${
-              scaleId === s.scale_id ? "border-gold-700 bg-gold-50" : "border-gray-400"
+            className={`flex min-h-tap cursor-pointer items-center gap-3 rounded-xl border-2 p-3 ${
+              scaleId === s.scale_id ? "border-sona-500 bg-sona-50" : "border-paper-line"
             }`}
           >
             <input type="radio" name="scale" className="h-5 w-5" checked={scaleId === s.scale_id} onChange={() => setScaleId(s.scale_id)} />
             <span className="flex flex-col">
               <span className="font-semibold">{s.name}</span>
-              <span className="text-sm text-gray-700">
+              <span className="text-sm text-kasauti-600">
                 {s.checked_today ? `✓ ${t("scaleCheck.checkedToday")}` : t("scaleCheck.notCheckedToday")}
                 {s.last_verified_on ? ` · ${t("scaleCheck.lastVerified", { date: s.last_verified_on })}` : ""}
               </span>
             </span>
           </label>
         ))}
-        {touched && !scaleId && <p className="text-sm font-semibold text-red-700">{fieldError("EMPTY")}</p>}
+        {touched && !scaleId && <p className="text-sm font-semibold text-bahi-700">{fieldError("EMPTY")}</p>}
       </fieldset>
 
       <fieldset>
@@ -104,8 +104,8 @@ export default function ScaleCheckPage() {
               type="button"
               aria-pressed={referenceMg === w}
               onClick={() => setReferenceMg(w)}
-              className={`min-h-tap rounded-lg border-2 font-mono text-sm font-semibold ${
-                referenceMg === w ? "border-gold-700 bg-gold-700 text-white" : "border-gray-500"
+              className={`min-h-tap rounded-xl border-2 font-mono text-sm font-semibold ${
+                referenceMg === w ? "border-sona-500 bg-bahi-700 text-white" : "border-kasauti-800/25"
               }`}
             >
               {formatGrams(w)} g
@@ -124,14 +124,14 @@ export default function ScaleCheckPage() {
           <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => onPhoto(e.target.files?.[0])} />
         </label>
         {evidence && <EvidenceThumbnail kind="photo" url={evidence.url} />}
-        <span className="text-sm text-gray-700">{evidence ? t("capture.photoAttached") : t("scaleCheck.photo")}</span>
+        <span className="text-sm text-kasauti-600">{evidence ? t("capture.photoAttached") : t("scaleCheck.photo")}</span>
       </div>
 
       {result && (
         <p
           role="status"
-          className={`rounded-lg border-2 p-3 font-semibold ${
-            result.within_tolerance ? "border-green-600 bg-green-50 text-green-900" : "border-red-600 bg-red-50 text-red-900"
+          className={`rounded-xl border-2 p-3 font-semibold ${
+            result.within_tolerance ? "border-pakka-600 bg-pakka-50 text-green-900" : "border-bahi-500 bg-bahi-50 text-bahi-900"
           }`}
         >
           {t(result.within_tolerance ? "scaleCheck.ok" : "scaleCheck.bad", {

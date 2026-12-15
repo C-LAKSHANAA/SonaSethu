@@ -9,9 +9,9 @@ import { useT } from "@/lib/i18n/language";
 import { Loading } from "../ui";
 
 const BAND_STYLE: Record<LossBand, string> = {
-  NORMAL: "border-green-600 bg-green-50 text-green-900",
-  BORDERLINE: "border-amber-500 bg-amber-50 text-amber-900",
-  NEEDS_REVIEW: "border-red-600 bg-red-50 text-red-900",
+  NORMAL: "border-pakka-600 bg-pakka-50 text-green-900",
+  BORDERLINE: "border-sona-300 bg-sona-50 text-sona-900",
+  NEEDS_REVIEW: "border-bahi-500 bg-bahi-50 text-bahi-900",
 };
 
 /** Panch's FairLoss result (D's endpoint). It flags a number, never a person. Both sides see the same. */
@@ -21,15 +21,15 @@ export function BenchmarkCard({ jobId }: { jobId: string }) {
   const q = useQuery({ queryKey: ["benchmark", jobId], queryFn: () => ledger.getBenchmark(jobId), retry: false });
 
   return (
-    <section aria-labelledby="bench-h" className="rounded-xl border border-gray-300 p-3">
+    <section aria-labelledby="bench-h" className="rounded-xl border border-paper-line p-3">
       <h2 id="bench-h" className="mb-2 font-bold">
         {t("settle.bandTitle")}
       </h2>
       {q.isLoading && <Loading />}
-      {q.error ? <p className="text-gray-700">{t("settle.noBenchmark")}</p> : null}
+      {q.error ? <p className="text-kasauti-600">{t("settle.noBenchmark")}</p> : null}
       {q.data && (
         <div className="flex flex-col gap-2">
-          <p className={`self-start rounded-lg border-2 px-3 py-1 text-lg font-bold ${BAND_STYLE[q.data.band]}`}>
+          <p className={`self-start rounded-xl border-2 px-3 py-1 text-lg font-bold ${BAND_STYLE[q.data.band]}`}>
             {t(`settle.band.${q.data.band}` as MessageKey)}
           </p>
           <p className="font-mono text-sm">
@@ -40,7 +40,7 @@ export function BenchmarkCard({ jobId }: { jobId: string }) {
               <li key={r}>{r}</li>
             ))}
           </ul>
-          {q.data.pattern_flag && <p className="rounded bg-red-50 p-2 text-sm text-red-900">{t("settle.patternFlag")}</p>}
+          {q.data.pattern_flag && <p className="rounded bg-bahi-50 p-2 text-sm text-bahi-900">{t("settle.patternFlag")}</p>}
           {q.data.comparables.length > 0 && (
             <details>
               <summary className="min-h-tap cursor-pointer py-2 text-sm font-semibold underline">
@@ -49,7 +49,7 @@ export function BenchmarkCard({ jobId }: { jobId: string }) {
               <table className="w-full text-sm">
                 <tbody>
                   {q.data.comparables.map((c, i) => (
-                    <tr key={c.job_ref ?? i} className="border-t border-gray-200">
+                    <tr key={c.job_ref ?? i} className="border-t border-paper-line">
                       <td className="py-1 font-mono">{c.job_ref ?? "—"}</td>
                       <td className="py-1 text-right font-mono">{c.weight_mg !== null ? formatGrams(c.weight_mg, { unit: true }) : ""}</td>
                       <td className="py-1 text-right font-mono">{formatBp(c.loss_bp)}</td>

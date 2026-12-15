@@ -7,7 +7,7 @@ export function PurityChip({ ppt }: { ppt: number }) {
   const { t } = useT();
   return (
     <span
-      className="inline-flex items-center rounded-full border border-gold-600 bg-gold-50 px-3 py-1 font-mono text-sm font-semibold text-gold-700"
+      className="inline-flex items-center rounded-full border border-gold-600 bg-sona-50 px-3 py-1 font-mono text-sm font-semibold text-bahi-700"
       title={t("purity.label")}
     >
       <span className="sr-only">{t("purity.label")}: </span>

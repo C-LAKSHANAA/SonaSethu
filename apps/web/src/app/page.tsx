@@ -2,22 +2,20 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { Landing } from "@/components/landing/Landing";
 import { homeFor } from "@/lib/auth/navigation";
 import { useSession } from "@/lib/auth/session";
-import { Loading } from "@/components/ui";
 
+/** Public front page. Someone already logged in goes straight to their home screen. */
 export default function Index() {
   const { ready, claims } = useSession();
   const router = useRouter();
 
   useEffect(() => {
-    if (!ready) return;
-    router.replace((claims && homeFor(claims.role)) || "/login");
+    if (!ready || !claims) return;
+    const home = homeFor(claims.role);
+    if (home) router.replace(home);
   }, [ready, claims, router]);
 
-  return (
-    <div className="p-6">
-      <Loading />
-    </div>
-  );
+  return <Landing />;
 }

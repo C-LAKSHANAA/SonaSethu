@@ -79,7 +79,7 @@ export function SankeyChart({ mass }: { mass: MassBalance }) {
         </svg>
       )}
       <dl className="grid grid-cols-1 gap-1">
-        <div className="flex justify-between gap-2 border-b border-gray-300 pb-1 font-bold">
+        <div className="flex justify-between gap-2 border-b border-paper-line pb-1 font-bold">
           <dt>{t("settle.issued")}</dt>
           <dd className="font-mono tabular-nums">{formatGrams(data.issued, { unit: true })}</dd>
         </div>

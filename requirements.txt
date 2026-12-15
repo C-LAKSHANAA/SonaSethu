@@ -1,20 +1,20 @@
-# SonaSetu Project Dependencies
-# Python 3.11+
+# SonaSetu ledger service (Python 3.11+)
 
 # Core
-pydantic==2.5.0
-sqlalchemy==2.0.23
-alembic==1.13.1
-fastapi==0.109.0
-uvicorn==0.27.0
-PyJWT==2.8.0
+fastapi>=0.110,<1
+uvicorn[standard]>=0.27
+pydantic>=2.5,<3
+sqlalchemy>=2.0.25,<2.1
+psycopg[binary]>=3.1  # PostgreSQL in production
+PyJWT>=2.8
+python-multipart>=0.0.9  # evidence uploads
+reportlab>=4.0  # Mera Khata PDF export
+# finegold (packages/finegold) is loaded from the repo by services/ledger/main.py
 
 # Testing
-pytest==7.4.3
-pytest-asyncio==0.21.1
-pytest-cov==4.1.0
+pytest>=7.4
+pytest-cov>=4.1
+httpx>=0.26
 
 # Development
-black==23.12.0
-ruff==0.1.8
-mypy==1.8.0
+ruff>=0.1.8

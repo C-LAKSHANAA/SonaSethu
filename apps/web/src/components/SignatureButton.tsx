@@ -58,7 +58,7 @@ function SignatureButtonInner({ summary, onSign, disabled, note }: Props) {
 
   if (phase === "signed") {
     return (
-      <p className="flex min-h-tap items-center gap-2 rounded-lg bg-green-50 px-4 font-semibold text-green-800" role="status">
+      <p className="flex min-h-tap items-center gap-2 rounded-lg bg-pakka-50 px-4 font-semibold text-pakka-700" role="status">
         <span aria-hidden>✓</span> {t("sign.signed")}
       </p>
     );
@@ -73,19 +73,19 @@ function SignatureButtonInner({ summary, onSign, disabled, note }: Props) {
   }
 
   return (
-    <section className="rounded-xl border-2 border-gold-600 bg-gold-50 p-4" aria-label={t("sign.review")}>
+    <section className="rounded-xl border-2 border-gold-600 bg-sona-50 p-4" aria-label={t("sign.review")}>
       <h3 className="mb-3 text-base font-bold">{t("sign.review")}</h3>
       <dl className="mb-4 divide-y divide-gold-100">
         {summary.map((row) => (
           <div key={row.label} className="flex justify-between gap-4 py-2">
-            <dt className="text-gray-700">{row.label}</dt>
+            <dt className="text-kasauti-600">{row.label}</dt>
             <dd className="text-right font-mono font-semibold tabular-nums">{row.value}</dd>
           </div>
         ))}
       </dl>
-      {note && <p className="mb-3 text-sm text-gray-800">{note}</p>}
+      {note && <p className="mb-3 text-sm text-kasauti-700">{note}</p>}
       {error && (
-        <p role="alert" className="mb-3 rounded-md bg-red-50 p-2 text-sm text-red-800">
+        <p role="alert" className="mb-3 rounded-md bg-bahi-50 p-2 text-sm text-bahi-800">
           {error}
         </p>
       )}

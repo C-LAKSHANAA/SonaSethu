@@ -25,7 +25,7 @@ export function SessionExpiryNotice() {
 
   if (expired) {
     return (
-      <p role="status" className="border-b border-amber-600 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+      <p role="status" className="border-b border-amber-600 bg-sona-50 px-3 py-2 text-sm text-sona-900">
         {t("session.endedOffline")}
       </p>
     );
@@ -34,7 +34,7 @@ export function SessionExpiryNotice() {
   const state = expiryState(claims.exp, now);
   if (state.kind !== "soon") return null;
   return (
-    <div role="status" className="flex flex-wrap items-center gap-2 border-b border-amber-600 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+    <div role="status" className="flex flex-wrap items-center gap-2 border-b border-amber-600 bg-sona-50 px-3 py-2 text-sm text-sona-900">
       <span>{t("session.endsSoon", { minutes: String(state.minutes) })}</span>
       <button
         type="button"

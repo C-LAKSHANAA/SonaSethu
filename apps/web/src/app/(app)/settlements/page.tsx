@@ -34,7 +34,7 @@ export default function SettlementsPage() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold">{t("settlements.title")}</h1>
-      {!any && <p className="text-gray-700">{t("settlements.empty")}</p>}
+      {!any && <p className="text-kasauti-600">{t("settlements.empty")}</p>}
       {GROUPS.filter((g) => groups[g.key].length > 0).map((g) => (
         <section key={g.key} aria-labelledby={`g-${g.key}`} className="flex flex-col gap-2">
           <h2 id={`g-${g.key}`} className="text-lg font-bold">
@@ -57,10 +57,10 @@ function JobRow({ job }: { job: Job }) {
   const { t } = useT();
   const href = job.settlement_id ? `/settlements/${encodeURIComponent(job.settlement_id)}` : `/jobs/${encodeURIComponent(job.job_id)}`;
   return (
-    <Link href={href} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-300 p-3 hover:bg-gray-50">
+    <Link href={href} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-paper-line p-3 hover:bg-paper">
       <span>
         <span className="font-mono text-lg font-bold">{job.job_ref}</span>
-        <span className="block text-sm text-gray-700">
+        <span className="block text-sm text-kasauti-600">
           {t("jobForm.karigar")}: {job.karigar_name}
         </span>
       </span>

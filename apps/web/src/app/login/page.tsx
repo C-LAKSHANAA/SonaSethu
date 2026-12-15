@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { Mark } from "@/components/Icon";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ApiError } from "@/lib/api/errors";
 import type { RequestCodeBody, VerifyBody, VerifyResponse } from "@/lib/api/types";
@@ -87,20 +89,23 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-6 px-4 py-6">
-      <header className="flex flex-col gap-4">
-        <LanguageSwitcher />
-        <div>
-          <h1 className="text-3xl font-bold text-gold-700">{t("app.name")}</h1>
-          <p className="text-gray-700">{t("app.tagline")}</p>
-        </div>
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-6 px-5 py-6">
+      <header className="flex items-center justify-between gap-3">
+        <Link href="/" className="flex items-center gap-2.5">
+          <Mark className="h-10 w-10" />
+          <span className="font-display text-[1.7rem] leading-none text-ink">{t("app.name")}</span>
+        </Link>
       </header>
+      <LanguageSwitcher />
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-bold">{t("login.title")}</h2>
+      <section className="panel flex flex-col gap-5 p-6">
+        <div>
+          <h1 className="font-display text-[2rem] leading-tight">{t("login.title")}</h1>
+          <p className="mt-1 text-kasauti-600">{t("app.tagline")}</p>
+        </div>
 
         {errorKey && (
-          <p role="alert" className="rounded-lg border border-red-600 bg-red-50 p-3 text-red-800">
+          <p role="alert" className="rounded-lg border border-bahi-500 bg-bahi-50 p-3 text-bahi-800">
             {t(errorKey)}
           </p>
         )}
@@ -121,7 +126,7 @@ export default function LoginPage() {
                 value={phoneInput}
                 onChange={(e) => setPhoneInput(e.target.value)}
               />
-              <p id="phone-hint" className="mt-1 text-sm text-gray-700">
+              <p id="phone-hint" className="mt-1 text-sm text-kasauti-600">
                 {t("login.phoneHint")}
               </p>
             </div>
@@ -131,7 +136,7 @@ export default function LoginPage() {
           </form>
         ) : (
           <form onSubmit={verify} className="flex flex-col gap-4" noValidate>
-            <p className="text-gray-800">{t("login.codeSent", { phone: phone ? prettyPhone(phone) : "" })}</p>
+            <p className="text-kasauti-700">{t("login.codeSent", { phone: phone ? prettyPhone(phone) : "" })}</p>
             <div>
               <label htmlFor="code" className="field-label">
                 {t("login.codeLabel")}
@@ -151,7 +156,7 @@ export default function LoginPage() {
               <input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
               <span>
                 <span className="font-semibold">{t("login.remember")}</span>
-                <span className="block text-sm text-gray-700">{t("login.rememberHint")}</span>
+                <span className="block text-sm text-kasauti-600">{t("login.rememberHint")}</span>
               </span>
             </label>
             <button type="submit" className="btn-primary" disabled={busy || code.length !== 6}>
@@ -178,12 +183,50 @@ export default function LoginPage() {
         )}
       </section>
 
-      {usingFixtures && (
-        <aside className="mt-auto rounded-lg border border-dashed border-gray-500 p-3 text-sm text-gray-700">
-          <strong>Dev fixtures</strong> (no API base set). Code 123456 · 9000000001 owner · 9000000002 counter ·
-          9000000003 karigar · 9000000004 helper · 9000000005 refiner
-        </aside>
+      <p className="text-center text-kasauti-600">
+        {t("signup.newShop")}{" "}
+        <Link href="/signup" className="font-semibold text-bahi-700 underline underline-offset-4">
+          {t("signup.cta")}
+        </Link>
+      </p>
+
+      {(usingFixtures || process.env.NEXT_PUBLIC_DEMO_MODE === "true") && (
+        <DemoAccounts
+          onPick={(p) => {
+            setPhoneInput(p);
+            setStep("phone");
+          }}
+        />
       )}
     </main>
+  );
+}
+
+const DEMO = [
+  ["9000000001", "login.demo.owner"],
+  ["9000000002", "login.demo.counter"],
+  ["9000000003", "login.demo.karigar"],
+  ["9000000007", "login.demo.karigar2"],
+  ["9000000011", "login.demo.otherShop"],
+] as const;
+
+/** Shown only on demo builds: tap a seeded account, then use code 123456. Never on a real deployment. */
+function DemoAccounts({ onPick }: { onPick: (phone: string) => void }) {
+  const { t } = useT();
+  return (
+    <aside className="rounded-2xl border border-dashed border-sona-400 bg-sona-50 p-4 text-[15px]">
+      <p className="font-semibold text-sona-900">{t("login.demo.title")}</p>
+      <p className="text-sona-900/80">{t("login.demo.hint")}</p>
+      <ul className="mt-3 grid gap-2">
+        {DEMO.map(([phone, key]) => (
+          <li key={phone}>
+            <button type="button" onClick={() => onPick(phone)} className="flex w-full items-center justify-between rounded-xl bg-white px-3 py-2 text-left hover:ring-2 hover:ring-sona-300">
+              <span className="font-semibold">{t(key)}</span>
+              <span className="tabular-nums text-kasauti-600">{phone}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </aside>
   );
 }

@@ -7,7 +7,7 @@ No approximations; all numbers are exact or use round-half-even rounding.
 
 from dataclasses import dataclass
 from typing import Optional
-from .rounding import round_half_even
+from .rounding import div_round_half_even
 
 
 @dataclass
@@ -54,7 +54,7 @@ def calculate_fine_gold(gross_mg: int, purity_ppt: int) -> int:
         raise ValueError(f"purity_ppt must be integer 0-1000, got {purity_ppt}")
 
     # Calculate fine gold using precise integer arithmetic
-    fine_mg = round_half_even(gross_mg * purity_ppt / 1000)
+    fine_mg = div_round_half_even(gross_mg * purity_ppt, 1000)
     return fine_mg
 
 
@@ -87,7 +87,7 @@ def calculate_purity(fine_mg: int, gross_mg: int) -> int:
     if fine_mg > gross_mg:
         raise ValueError(f"fine_mg ({fine_mg}) cannot exceed gross_mg ({gross_mg})")
 
-    purity_ppt = round_half_even(fine_mg * 1000 / gross_mg)
+    purity_ppt = div_round_half_even(fine_mg * 1000, gross_mg)
     if not (0 <= purity_ppt <= 1000):
         raise ValueError(f"calculated purity {purity_ppt} out of valid range")
     return purity_ppt
@@ -125,7 +125,7 @@ def calculate_wastage_bp(gross_input_mg: int, gross_returned_mg: int) -> int:
             f"gross_input_mg ({gross_input_mg})"
         )
 
-    wastage_bp = round_half_even((gross_input_mg - gross_returned_mg) * 10000 / gross_input_mg)
+    wastage_bp = div_round_half_even((gross_input_mg - gross_returned_mg) * 10000, gross_input_mg)
     return wastage_bp
 
 
@@ -161,7 +161,7 @@ def calculate_loss_bp(fine_input_mg: int, fine_returned_mg: int) -> int:
             f"fine_input_mg ({fine_input_mg})"
         )
 
-    loss_bp = round_half_even((fine_input_mg - fine_returned_mg) * 10000 / fine_input_mg)
+    loss_bp = div_round_half_even((fine_input_mg - fine_returned_mg) * 10000, fine_input_mg)
     return loss_bp
 
 
@@ -220,7 +220,7 @@ def validate_settlement(
 
     # Calculate expected loss in mg
     if allowed_wastage_mg is None:
-        allowed_wastage_mg = round_half_even(issued_fine_mg * allowed_wastage_bp / 10000)
+        allowed_wastage_mg = div_round_half_even(issued_fine_mg * allowed_wastage_bp, 10000)
 
     # Calculate actual loss
     actual_loss_mg = issued_fine_mg - returned_fine_mg
@@ -228,13 +228,14 @@ def validate_settlement(
     # Calculate excess (positive = more loss than allowed)
     excess_mg = actual_loss_mg - allowed_wastage_mg
 
-    # Determine band
-    if excess_mg < 0:
-        # Returned more than issued (gained gold) - needs review
+    # Determine band.
+    # A loss BELOW the allowance means the karigar saved metal: that is normal (and is his margin).
+    # Only an impossible result (more fine gold returned than issued) needs review.
+    if actual_loss_mg < 0:
         band = "NEEDS_REVIEW"
         is_balanced = False
     elif excess_mg <= 50:
-        # Within normal tolerance
+        # Within the allowance, or at most 50 mg over it
         band = "NORMAL"
         is_balanced = True
     elif excess_mg <= 500:

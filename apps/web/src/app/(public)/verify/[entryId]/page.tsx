@@ -10,9 +10,9 @@ import { verifyVerdict } from "@/lib/public/public";
 import { useT } from "@/lib/i18n/language";
 
 const BANNER = {
-  VERIFIED: "border-green-700 bg-green-50 text-green-900",
+  VERIFIED: "border-green-700 bg-pakka-50 text-green-900",
   FAILED: "border-red-700 bg-red-600 text-white",
-  INCOMPLETE: "border-amber-500 bg-amber-50 text-amber-900",
+  INCOMPLETE: "border-sona-300 bg-sona-50 text-sona-900",
 } as const;
 const ICON = { VERIFIED: "✓", FAILED: "✕", INCOMPLETE: "…" } as const;
 
@@ -24,7 +24,7 @@ export default function VerifyPage() {
   const q = useQuery({ queryKey: ["verify", entryId], queryFn: () => ledger.verifyEntry(entryId), retry: false });
 
   if (q.isLoading) return <Loading />;
-  if (q.error || !q.data) return <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-900">{t("public.notFound")}</p>;
+  if (q.error || !q.data) return <p role="alert" className="rounded-lg bg-bahi-50 p-4 text-bahi-900">{t("public.notFound")}</p>;
   const v = q.data;
   const verdict = verifyVerdict(v);
   const side = (s: "jeweller" | "karigar") => t(`settle.side.${s}`);
@@ -39,7 +39,7 @@ export default function VerifyPage() {
         </p>
         <p className="mt-1">{t(`verify.${verdict}Help` as MessageKey, { index: String(v.broken_at_index ?? "?") })}</p>
       </section>
-      <dl className="flex flex-col gap-2 rounded-xl border border-gray-300 p-3 text-sm">
+      <dl className="flex flex-col gap-2 rounded-xl border border-paper-line p-3 text-sm">
         <Item label={t("verify.entry")} value={v.entry_id} mono />
         <Item label={t("verify.type")} value={t(`timeline.${v.entry_type}` as MessageKey)} />
         <Item label={t("verify.created")} value={formatDateTime(v.created_at, lang)} />
@@ -50,7 +50,7 @@ export default function VerifyPage() {
         {(["jeweller", "karigar"] as const).map((s) => {
           const a = v.attestations.find((x) => x.side === s);
           return (
-            <li key={s} className={a ? "text-green-900" : "text-amber-900"}>
+            <li key={s} className={a ? "text-green-900" : "text-sona-900"}>
               {a ? `✓ ${t("verify.signed", { side: side(s), time: formatDateTime(a.signed_at, lang) })}` : `○ ${t("verify.notSigned", { side: side(s) })}`}
             </li>
           );
@@ -71,7 +71,7 @@ export default function VerifyPage() {
 function Item({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div>
-      <dt className="text-gray-700">{label}</dt>
+      <dt className="text-kasauti-600">{label}</dt>
       <dd className={mono ? "break-all font-mono" : "font-semibold"}>{value}</dd>
     </div>
   );

@@ -14,7 +14,7 @@ export function PendingList({ items, onChanged }: { items: PendingItem[]; onChan
   const ledger = useLedger();
 
   if (items.length === 0) {
-    return <p className="rounded-lg bg-gray-50 p-3 text-gray-700">{t("khata.noPending")}</p>;
+    return <p className="rounded-lg bg-paper p-3 text-kasauti-600">{t("khata.noPending")}</p>;
   }
 
   return (
@@ -26,9 +26,9 @@ export function PendingList({ items, onChanged }: { items: PendingItem[]; onChan
         });
         const href = pendingHref(item);
         return (
-          <li key={`${item.kind}:${item.id}`} className="rounded-xl border-2 border-amber-500 bg-amber-50 p-3">
+          <li key={`${item.kind}:${item.id}`} className="rounded-xl border-2 border-sona-300 bg-sona-50 p-3">
             <p className="text-lg font-bold">{title}</p>
-            <p className="mb-2 text-sm text-gray-800">{t("pending.from", { jeweller: item.jeweller_name })}</p>
+            <p className="mb-2 text-sm text-kasauti-700">{t("pending.from", { jeweller: item.jeweller_name })}</p>
             {href ? (
               <Link href={href} className="btn-primary w-full">
                 {t("pending.open")}

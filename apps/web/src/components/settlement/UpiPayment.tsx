@@ -29,21 +29,21 @@ export function UpiPayment({ payment }: { payment: Payment }) {
 
   if (!check.ok) {
     return (
-      <p role="alert" className="rounded-lg border-2 border-red-600 bg-red-50 p-3 text-red-900">
+      <p role="alert" className="rounded-xl border-2 border-bahi-500 bg-bahi-50 p-3 text-bahi-900">
         {t("settle.upiBad")} ({check.reason})
       </p>
     );
   }
 
   return (
-    <section className="flex flex-col items-center gap-3 rounded-xl border-2 border-gold-600 bg-gold-50 p-4 text-center">
+    <section className="flex flex-col items-center gap-3 rounded-xl border-2 border-gold-600 bg-sona-50 p-4 text-center">
       <h2 className="text-xl font-bold">{t("settle.upiTitle", { amount: formatPaise(payment.amount_paise) })}</h2>
       <p className="text-sm">{t("settle.payTo", { name: check.payeeName ?? check.payee, vpa: check.payee })}</p>
       {qr && (
         // eslint-disable-next-line @next/next/no-img-element -- generated data URL
         <img src={qr} alt={t("settle.upiTitle", { amount: formatPaise(payment.amount_paise) })} width={240} height={240} />
       )}
-      <p className="text-sm text-gray-700">{t("settle.upiScan")}</p>
+      <p className="text-sm text-kasauti-600">{t("settle.upiScan")}</p>
       <a href={check.uri} className="btn-primary w-full">
         {t("settle.upiOpen")}
       </a>

@@ -110,7 +110,7 @@ export function CaptureForm({ jobId, entryType, entryId, side, onSubmitted }: Pr
 
   if (queued) {
     return (
-      <p role="status" className="rounded-xl border-2 border-blue-700 bg-blue-50 p-4 font-semibold text-blue-900">
+      <p role="status" className="rounded-xl border border-sona-300 bg-sona-50 p-4 font-semibold text-kasauti-800">
         {t("offline.queued")}
       </p>
     );
@@ -122,7 +122,7 @@ export function CaptureForm({ jobId, entryType, entryId, side, onSubmitted }: Pr
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-900">{t(isShop ? "capture.blindNote" : "capture.blindNoteKarigar")}</p>
+      <p className="rounded-lg bg-paper p-3 text-sm text-kasauti-800">{t(isShop ? "capture.blindNote" : "capture.blindNoteKarigar")}</p>
 
       {isShop && (
       <Field id="scale" label={t("capture.scale")} error={touched && !scale ? fieldError("EMPTY") : null}>
@@ -137,7 +137,7 @@ export function CaptureForm({ jobId, entryType, entryId, side, onSubmitted }: Pr
       </Field>
       )}
       {isShop && scale && !scale.checked_today && (
-        <div role="note" className="flex flex-col gap-2 rounded-lg border border-amber-500 bg-amber-50 p-3 text-amber-900">
+        <div role="note" className="flex flex-col gap-2 rounded-lg border border-sona-300 bg-sona-50 p-3 text-sona-900">
           <p>{t("capture.scaleNotChecked")}</p>
           <Link href="/scale-check" className="btn-secondary self-start">
             {t("capture.doCheck")}
@@ -157,7 +157,7 @@ export function CaptureForm({ jobId, entryType, entryId, side, onSubmitted }: Pr
           />
         </label>
         {evidence ? <EvidenceThumbnail kind="photo" url={evidence.url} /> : null}
-        <span className="text-sm text-gray-700">
+        <span className="text-sm text-kasauti-600">
           {evidence ? t("capture.photoAttached") : `${t("capture.photo")} (${t("common.optional")})`}
         </span>
       </div>
@@ -182,8 +182,8 @@ export function CaptureForm({ jobId, entryType, entryId, side, onSubmitted }: Pr
               type="button"
               aria-pressed={purity === String(p)}
               onClick={() => setPurity(String(p))}
-              className={`min-h-tap flex-1 rounded-lg border-2 font-mono font-semibold ${
-                purity === String(p) ? "border-gold-700 bg-gold-700 text-white" : "border-gray-500 bg-white"
+              className={`min-h-tap flex-1 rounded-xl border-2 font-mono font-semibold ${
+                purity === String(p) ? "border-sona-500 bg-bahi-700 text-white" : "border-kasauti-800/25 bg-white"
               }`}
             >
               {formatPurity(p)}

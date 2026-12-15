@@ -1,84 +1,73 @@
 """
-SonaSetu Ledger Service - FastAPI Application
+SonaSetu ledger service.
 
-Main entry point for the ledger service. Implements append-only gold settlement
-ledger with dual-signature attestation and append-only entries.
-
-Person A owns: services/ledger/ (except app/analytics, app/documents routers owned by D)
+Run locally:   cd services/ledger && DEMO_LOGIN_CODE=123456 python main.py
+Production:    APP_ENV=production DATABASE_URL=postgresql://... JWT_SECRET=... CORS_ORIGINS=https://your.site \
+               SMS_PROVIDER=msg91 uvicorn main:app --host 0.0.0.0 --port $PORT
 """
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 import logging
-import sys
 import os
+import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
 
-# Fix imports for finegold package
-# Add packages/ directory to path so finegold can be imported
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "packages"))
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT.parent.parent / "packages"))
 
-# Add app to path so we can import routers
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "app"))
+from fastapi import FastAPI  # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 
-from app.routers import settlements, auth, task5_endpoints, captures
+from app import errors  # noqa: E402
+from app.config import settings  # noqa: E402
+from app.db import Base, SessionLocal, engine  # noqa: E402
+from app.routes import router  # noqa: E402
 
-# Create a simple core router for /jobs (not under /api/v1 prefix)
-from fastapi import APIRouter, Depends
-core_router = APIRouter(tags=["Core"])
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
-@core_router.get("/jobs")
-async def list_jobs_root(current_user: dict = Depends(auth.get_current_user)) -> dict:
-    """List all jobs for the current user (core endpoint)."""
-    return {"jobs": []}
 
-# Configure logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+def init_db() -> None:
+    from app import models  # noqa: F401  (registers tables)
 
-# Create FastAPI app
+    Base.metadata.create_all(engine)
+    if settings.seed_demo:
+        from app.seed import seed_demo
+
+        with SessionLocal() as db:
+            if seed_demo(db):
+                db.commit()
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_db()
+    yield
+
+
 app = FastAPI(
-    title="SonaSetu Ledger Service",
-    description="Gold ledger with dual-signature attestation for job-work settlements",
-    version="1.0.0",
+    title="SonaSetu Ledger",
+    description="Gold job-work ledger, recorded blind and signed by both sides.",
+    version="2.0.0",
+    lifespan=lifespan,
 )
-
-# Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=list(settings.cors_origins),
+    allow_credentials=False,  # bearer tokens, no cookies
+    allow_methods=["GET", "POST"],
+    allow_headers=["authorization", "content-type", "accept"],
 )
-
-# Include routers
-app.include_router(auth.router)
-app.include_router(settlements.router)
-app.include_router(task5_endpoints.router)
-app.include_router(captures.router)
-app.include_router(core_router)
+errors.install(app)
+app.include_router(router)
 
 
-@app.get("/health")
-async def health_check():
-    """Health check endpoint."""
-    return JSONResponse({"status": "healthy", "service": "ledger"})
-
-
-@app.get("/")
-async def root():
-    """Root endpoint."""
-    return {
-        "service": "SonaSetu Ledger",
-        "version": "1.0.0",
-        "docs": "/docs",
-        "health": "/health",
-    }
+@app.get("/health", include_in_schema=False)
+def health():
+    return {"status": "ok", "service": "ledger", "env": settings.env}
 
 
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "8000")))

@@ -21,7 +21,7 @@ export function ActionGate({ action, children }: { action: Action; children: Rea
   if (a.kind === "ok" || a.kind === "queued") return <>{children}</>;
   const text = a.kind === "login_needed" ? t("offline.loginNeeded") : t(a.reason);
   return (
-    <p role="note" className="rounded-lg border border-gray-500 bg-gray-50 p-3 text-gray-900">
+    <p role="note" className="rounded-lg border border-kasauti-800/25 bg-paper p-3 text-ink">
       {text}
     </p>
   );
