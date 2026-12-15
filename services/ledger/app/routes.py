@@ -377,9 +377,12 @@ def dispute(body: DisputeBody, c: Caller = Depends(current_caller), db: Session 
 
 @router.get("/me/account", tags=["khata"])
 def my_account(c: Caller = Depends(current_caller), db: Session = Depends(get_db)):
-    if c.side != "karigar":
-        raise forbidden("Karigar only")
-    return hisaab.account(db, c)
+    if c.side == "karigar":
+        return hisaab.account(db, c)
+    elif c.side == "jeweller":
+        return hisaab.jeweller_pending(db, c)
+    else:
+        raise forbidden("Only shop or karigar can view their account")
 
 
 @router.get("/me/export", tags=["khata"])
