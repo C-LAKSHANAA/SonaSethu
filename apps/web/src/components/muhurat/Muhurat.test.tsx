@@ -67,8 +67,9 @@ describe("jeweller: Karigars page", () => {
   it("shows only the coarse signal, even when the API over-shares", async () => {
     role = "counter_staff";
     renderPage(<KarigarsPage />);
-    expect(await screen.findByText("Fully booked until 27 Dec 2026")).toBeInTheDocument();
-    expect(await screen.findByText("Available")).toBeInTheDocument();
+    // the signal shows in the list and in the "your work with each karigar" graph
+    expect((await screen.findAllByText("Fully booked until 27 Dec 2026")).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText("Available")).length).toBeGreaterThan(0);
     const text = document.body.textContent ?? "";
     for (const leak of ["Sri Lakshmi", "J-2210", "117", "56 of"]) expect(text).not.toContain(leak);
   });

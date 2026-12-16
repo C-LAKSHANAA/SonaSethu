@@ -58,7 +58,10 @@ export default function LoginPage() {
 
   async function sendCode(normalised: string): Promise<void> {
     const res = await api.post<{ demo_code?: boolean } | undefined>("/auth/request-code", { phone: normalised } satisfies RequestCodeBody);
-    setDemoCode(Boolean(res && typeof res === "object" && res.demo_code) || usingFixtures);
+    const demo = usesDemoCode(normalised, Boolean(res && typeof res === "object" && res.demo_code), usingFixtures);
+    setDemoCode(demo);
+    // demo logins: no SMS comes, so the published code is filled in for them (they can still change it)
+    setCode(demo ? DEMO_CODE : "");
   }
 
   /** Exchanges the code for a session. Accounts with no web screens are logged out again with a clear message. */
@@ -129,7 +132,7 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md animate-fadeIn flex-col justify-center gap-6 px-5 py-8">
-      <header className="flex items-center justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-90">
           <Mark className="h-10 w-10" />
           <span className="font-display text-[1.7rem] leading-none text-ink">{t("app.name")}</span>
@@ -176,7 +179,7 @@ export default function LoginPage() {
         ) : (
           <form onSubmit={verify} className="flex flex-col gap-4" noValidate>
             <p className="text-kasauti-700">{t("login.codeSent", { phone: phone ? prettyPhone(phone) : "" })}</p>
-            {demoBuild && demoCode && (
+            {demoCode && (
               <div className="flex flex-col gap-2 rounded-xl border border-dashed border-sona-300 bg-paper p-3 text-sm text-kasauti-700 sm:flex-row sm:items-center sm:justify-between">
                 <span>{t("login.demo.codeNote")}</span>
                 <button type="button" className="btn-secondary shrink-0 px-3 py-1.5 text-sm" onClick={() => setCode(DEMO_CODE)}>
@@ -242,6 +245,16 @@ export default function LoginPage() {
   );
 }
 
+/**
+ * Whether this login uses the published demo code instead of an SMS: the ledger says this is a demo
+ * deployment, the app runs on sample data, or the number is one of the seeded demo numbers (the real
+ * ledger accepts the code for those whenever DEMO_LOGIN_CODE is set, without announcing it).
+ * Filling it in changes nothing on the server: the ledger still checks every code.
+ */
+function usesDemoCode(phone: string, serverSaysDemo: boolean, fixtures: boolean): boolean {
+  return serverSaysDemo || fixtures || DEMO.some(([p]) => phone.replace(/\D/g, "").endsWith(p));
+}
+
 /** The published demo code. It works only for demo accounts (and, on a demo deployment, shops registered there). */
 const DEMO_CODE = process.env.NEXT_PUBLIC_DEMO_CODE || "123456";
 
@@ -265,7 +278,7 @@ function DemoAccounts({ onPick, busy, fixtures }: { onPick: (phone: string) => v
       {fixtures && (
         <button
           type="button"
-          className="mt-1 text-sm font-semibold text-bahi-700 underline underline-offset-4"
+          className="mt-1 inline-flex min-h-tap items-center text-sm font-semibold text-bahi-700 underline underline-offset-4"
           onClick={() => {
             if (window.confirm(t("sample.resetConfirm"))) resetSampleData();
           }}

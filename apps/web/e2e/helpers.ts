@@ -43,7 +43,7 @@ export async function nav(page: Page, label: string) {
 
 export async function expectNoHorizontalScroll(page: Page) {
   const w = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(w, "page scrolls sideways at 360 px").toBeLessThanOrEqual(360);
+  expect(w, `${new URL(page.url()).pathname} scrolls sideways at 360 px`).toBeLessThanOrEqual(360);
 }
 
 /** WCAG 2.1 A/AA checks with axe, plus our own tap-target rule. */

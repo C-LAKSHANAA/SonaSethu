@@ -27,7 +27,8 @@ test("water test flags a purity drop on J-1042 and saves it", async ({ page }) =
 test("a jeweller sees only the coarse capacity signal", async ({ page }) => {
   await login(page, PHONES.owner);
   await nav(page, "Karigars");
-  await expect(page.getByText("Fully booked until 27 Dec 2026")).toBeVisible();
+  // shown in the list and in the "your work with each karigar" graph
+  await expect(page.getByText("Fully booked until 27 Dec 2026").first()).toBeVisible();
   await expect(page.getByText("72% chance of being late")).toBeVisible();
   for (const leak of ["Sri Lakshmi", "Kaveri", "J-2210", "117%"]) await expect(page.locator("main")).not.toContainText(leak);
 });

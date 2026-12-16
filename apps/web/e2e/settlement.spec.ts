@@ -21,6 +21,7 @@ test("J-1042 reproduces the golden numbers on both sides, then dual sign, UPI an
   await expect(page.getByText("Chosen by the other side. Sign it, or raise a dispute.")).toBeVisible();
   await page.getByRole("button", { name: "Review and sign" }).click();
   await page.getByRole("button", { name: "Yes, I sign this" }).click();
+  await expect(page.getByText("Signed by both").first()).toBeVisible(); // wait for the ledger, as a person would
   await logout(page);
 
   await login(page, PHONES.counter);

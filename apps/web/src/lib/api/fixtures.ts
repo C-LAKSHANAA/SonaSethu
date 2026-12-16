@@ -765,7 +765,7 @@ export function createFixtureClient(getToken: () => string | null = () => null):
       const scale = store.scales.find((s) => s.scale_id === b.scale_id);
       if (!scale) throw notFound("Scale");
       const deviation_mg = b.reading_mg - b.reference_mg; // fixture stand-in for the ledger's check
-      const within_tolerance = Math.abs(deviation_mg) <= 2 * scale.resolution_mg;
+      const within_tolerance = Math.abs(deviation_mg) <= (scale.tolerance_mg ?? 2 * scale.resolution_mg); // ledger rule (C-002 adds tolerance_mg)
       if (within_tolerance) scale.checked_today = true;
       return { scale_check_id: crypto.randomUUID(), deviation_mg, within_tolerance } as T;
     }

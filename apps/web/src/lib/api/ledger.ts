@@ -120,6 +120,8 @@ export interface Scale {
   resolution_mg: number;
   last_verified_on: string | null; // legal-metrology verification date
   checked_today: boolean;
+  /** ASSUMED (C-002): allowed difference for a check on this scale, set by the shop. Absent: 2 x resolution. */
+  tolerance_mg?: number | null;
 }
 
 export interface ScaleCheckBody {

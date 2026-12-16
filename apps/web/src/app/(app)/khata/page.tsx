@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { JewellerCard } from "@/components/khata/JewellerCard";
 import { PendingList } from "@/components/khata/PendingList";
@@ -8,34 +7,14 @@ import { formatDateTime } from "@/components/khata/dates";
 import { EmptyState, ErrorBox, Loading } from "@/components/ui";
 import { useLedger } from "@/lib/api/useLedger";
 import { formatGrams, formatPaise } from "@/lib/format/units";
-import { exportFilename, metalWording, moneyWording, parseAccount, type Account } from "@/lib/khata/account";
-import { ApiError } from "@/lib/api/errors";
-import { useSession } from "@/lib/auth/session";
-import { loadSaved, saveForOffline } from "@/lib/offline/cache";
+import { exportFilename, metalWording, moneyWording } from "@/lib/khata/account";
+import { useMyAccount } from "@/lib/khata/useMyAccount";
 import { useT } from "@/lib/i18n/language";
 
 export default function KhataPage() {
   const { t, lang } = useT();
   const ledger = useLedger();
-  const { claims } = useSession();
-  const account = useQuery({
-    queryKey: ["account"],
-    enabled: !!claims,
-    refetchInterval: 15_000,
-    queryFn: async (): Promise<{ account: Account; savedAt: string | null }> => {
-      const party = claims!.party_id;
-      try {
-        const fresh = await ledger.getMyAccount(claims?.party_id);
-        saveForOffline(party, "account", fresh);
-        return { account: fresh, savedAt: null };
-      } catch (e) {
-        const saved = e instanceof ApiError && e.code === "NETWORK_ERROR" ? loadSaved(party, "account") : null;
-        if (!saved) throw e;
-        // re-check the saved copy through the same whitelist parser
-        return { account: parseAccount(saved.data), savedAt: saved.saved_at };
-      }
-    },
-  });
+  const account = useMyAccount();
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<unknown>(null);
 

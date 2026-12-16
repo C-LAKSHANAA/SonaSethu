@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "@/lib/auth/session";
 import { CapacityBadge } from "@/components/muhurat/CapacityBadge";
+import { KarigarWorkChart } from "@/components/muhurat/KarigarWorkChart";
 import { RiskCard } from "@/components/muhurat/RiskCard";
 import { EmptyState, ErrorBox, Loading } from "@/components/ui";
 import { useLedger } from "@/lib/api/useLedger";
@@ -38,6 +39,8 @@ export default function KarigarsPage() {
           </Link>
         )}
       </header>
+
+      <KarigarWorkChart karigars={karigars.data ?? []} jobs={jobs.data ?? []} />
 
       {karigars.data?.length === 0 ? (
         <EmptyState icon="people" title={t("common.empty")} />
