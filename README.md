@@ -391,19 +391,7 @@ See [LICENSE](LICENSE) for full details.
 
 ---
 
-## 🙏 Acknowledgments
-
-**Tech4Bharat × GAVS** • **Anthropic** • **Lyzr** • **Sarvam AI**
-
-Special thanks to:
-- 15 karigars for domain expertise and testing
-- 8 jewellers for real-world validation
-- Tech4Bharat community for support
-- All contributors and testers
-
----
-
-## 📞 Contact
+## � Contacte
 
 <div align="center">
 
