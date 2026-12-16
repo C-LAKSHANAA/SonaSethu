@@ -27,6 +27,8 @@ const FIXTURE_PARTIES: Record<string, { party_id: string; role: Role }> = {
   "+919000000004": { party_id: "44444444-4444-4444-8444-444444444444", role: "karigar_helper" },
   "+919000000005": { party_id: "55555555-5555-4555-8555-555555555555", role: "refiner" },
   "+919000000006": { party_id: "77777777-7777-4777-8777-777777777777", role: "agent" },
+  "+919000000007": { party_id: "66666666-6666-4666-8666-666666666666", role: "karigar" },
+  "+919000000011": { party_id: "88888888-8888-4888-8888-888888888888", role: "jeweller_owner" },
 };
 
 /** Golden values only (plan section 3.6). Anything else: null, "computed by the ledger". */
@@ -388,6 +390,25 @@ const PROFILES: Record<string, { role: "karigar" | "jeweller_owner"; name: strin
       { key: "settlement_speed", value_text: "Same day: 81%", reasons: ["42 of 52 settlements signed on the day of return."] },
       { key: "dispute_rate", value_text: "4%", reasons: ["2 disputes in 52 jobs."] },
       { key: "wastage_honoured", value_text: "100%", reasons: ["Agreed wastage applied as signed in all 52 jobs."] },
+    ],
+  },
+  "66666666-6666-4666-8666-666666666666": {
+    role: "karigar", name: "Abdul Rahim",
+    components: [
+      { key: "jobs_completed", value_text: "19 jobs", reasons: ["19 dual-signed jobs since May 2026."] },
+      { key: "on_time_rate", value_text: "95%", reasons: ["18 of 19 delivered by the agreed due date."] },
+      { key: "within_loss", value_text: "95%", reasons: ["18 of 19 jobs within the agreed wastage allowance."] },
+      { key: "disputes", value_text: "0", reasons: ["No unresolved weight disputes."] },
+      { key: "digital_payments", value_text: "19 UPI payments", reasons: ["19 labour payments received by UPI through SonaSetu."] },
+    ],
+  },
+  "88888888-8888-4888-8888-888888888888": {
+    role: "jeweller_owner", name: "Sri Lakshmi Gold",
+    components: [
+      { key: "days_to_payment", value_text: "1.0 days", reasons: ["Median days from delivery to labour payment over 24 jobs."] },
+      { key: "settlement_speed", value_text: "Same day: 88%", reasons: ["21 of 24 settlements signed on the day of return."] },
+      { key: "dispute_rate", value_text: "0%", reasons: ["No disputes in 24 jobs."] },
+      { key: "wastage_honoured", value_text: "100%", reasons: ["Agreed wastage applied as signed in all 24 jobs."] },
     ],
   },
 };
