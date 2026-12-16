@@ -43,6 +43,18 @@
 
 ---
 
+## 📺 Demo Video
+
+<div align="center">
+
+[![SonaSetu Demo Video](https://img.youtube.com/vi/c7sZOXGCj5o/maxresdefault.jpg)](https://www.youtube.com/watch?v=c7sZOXGCj5o)
+
+*Click to watch the full demo on YouTube*
+
+</div>
+
+---
+
 ## 🌟 What is SonaSetu?
 
 SonaSetu is a **production-ready, cryptographically-secured ledger** for the gold job-work industry. It solves the trust crisis between jewellers and karigars by creating an immutable, dual-signed record of every gold transaction.
