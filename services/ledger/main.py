@@ -57,6 +57,7 @@ app.add_middleware(
     allow_credentials=False,  # bearer tokens, no cookies
     allow_methods=["GET", "POST"],
     allow_headers=["authorization", "content-type", "accept"],
+    expose_headers=["content-disposition"],
 )
 errors.install(app)
 app.include_router(router)

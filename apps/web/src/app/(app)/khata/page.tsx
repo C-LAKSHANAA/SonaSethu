@@ -44,11 +44,14 @@ export default function KhataPage() {
     setExporting(true);
     setExportError(null);
     try {
-      const blob = await ledger.exportMyAccount();
+      const raw = await ledger.exportMyAccount();
+      const blob = raw.type === "application/pdf" ? raw : new Blob([raw], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = exportFilename(account.data.account.as_of);
+      a.rel = "noopener";
+      a.style.display = "none";
       document.body.appendChild(a);
       a.click();
       a.remove();
