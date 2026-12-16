@@ -15,7 +15,8 @@ import { useT } from "@/lib/i18n/language";
 export default function SignupPage() {
   const { t, lang } = useT();
   const router = useRouter();
-  const { api, signIn } = useSession();
+  const { api, signIn, usingFixtures } = useSession();
+  const [demoCode, setDemoCode] = useState(false);
   const [shop, setShop] = useState("");
   const [owner, setOwner] = useState("");
   const [city, setCity] = useState("");
@@ -33,7 +34,8 @@ export default function SignupPage() {
     setBusy(true);
     setError(null);
     try {
-      await api.post("/signup/shop", { shop_name: shop.trim(), owner_name: owner.trim(), city: city.trim() || null, phone: p, language: lang });
+      const res = await api.post<{ demo_code?: boolean } | undefined>("/signup/shop", { shop_name: shop.trim(), owner_name: owner.trim(), city: city.trim() || null, phone: p, language: lang });
+      setDemoCode(Boolean(res && typeof res === "object" && res.demo_code));
       setPhone(p);
     } catch (err) {
       setError(err instanceof ApiError && err.code === "ALREADY_REGISTERED" ? t("signup.already") : err instanceof ApiError ? err.message : t("login.failed"));
@@ -76,7 +78,14 @@ export default function SignupPage() {
             {error}
           </p>
         )}
-        {!phone ? (
+        {usingFixtures ? (
+          <div className="flex flex-col gap-3 rounded-xl border border-dashed border-sona-300 bg-paper p-4 text-kasauti-700">
+            <p>{t("signup.offline")}</p>
+            <Link href="/login#demo" className="btn-primary">
+              {t("signup.tryDemo")}
+            </Link>
+          </div>
+        ) : !phone ? (
           <form onSubmit={register} className="flex flex-col gap-4" noValidate>
             <Text id="shop" label={t("signup.shopName")} value={shop} onChange={setShop} autoComplete="organization" />
             <Text id="owner" label={t("signup.ownerName")} value={owner} onChange={setOwner} autoComplete="name" />
@@ -95,6 +104,7 @@ export default function SignupPage() {
         ) : (
           <form onSubmit={verify} className="flex flex-col gap-4" noValidate>
             <p>{t("login.codeSent", { phone })}</p>
+            {demoCode && <p className="rounded-xl border border-dashed border-sona-300 bg-paper p-3 text-sm text-kasauti-700">{t("login.demo.codeNote")}</p>}
             <div>
               <label htmlFor="code" className="field-label">
                 {t("login.codeLabel")}

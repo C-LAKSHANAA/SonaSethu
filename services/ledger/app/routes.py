@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from . import analytics, hisaab, ledger
 from .auth import Caller, current_caller, human_only, jeweller_side_only, normalise_phone, request_code, verify_code
+from .config import settings
 from .db import get_db
 from .errors import ApiError, conflict, forbidden, not_found
 from .models import Evidence, Job, KarigarLink, LedgerEntry, Lot, Milestone, Party, Scale, ScaleCheck, Shop, ShopPrior
@@ -37,7 +38,8 @@ class VerifyBody(BaseModel):
 @router.post("/auth/request-code", tags=["auth"])
 def auth_request(body: PhoneBody, db: Session = Depends(get_db)):
     request_code(db, body.phone)
-    return {"status": "code_sent"}
+    # demo_code: this deployment sends no SMS; demo accounts (and shops registered here) use the demo code.
+    return {"status": "code_sent", "demo_code": settings.demo_without_sms}
 
 
 @router.post("/auth/verify", tags=["auth"])
@@ -62,11 +64,12 @@ def signup_shop(body: SignupBody, db: Session = Depends(get_db)):
     shop = Shop(name=body.shop_name.strip(), city=body.city)
     db.add(shop)
     db.flush()
-    db.add(Party(phone=phone, name=body.owner_name.strip(), role="jeweller_owner", shop_id=shop.id, language=body.language))
+    demo = settings.demo_without_sms  # demo deployment: no SMS goes out, so the demo code logs this shop in
+    db.add(Party(phone=phone, name=body.owner_name.strip(), role="jeweller_owner", shop_id=shop.id, language=body.language, is_demo=demo))
     db.add(Scale(shop_id=shop.id, name="Counter scale (1 mg)", resolution_mg=1))
     db.flush()
     request_code(db, phone)
-    return {"status": "code_sent", "shop_id": shop.id}
+    return {"status": "code_sent", "shop_id": shop.id, "demo_code": demo}
 
 
 class InviteBody(BaseModel):
@@ -86,7 +89,7 @@ def invite(body: InviteBody, c: Caller = Depends(current_caller), db: Session = 
     p = db.scalar(select(Party).where(Party.phone == phone))
     if body.role == "karigar":
         if p is None:
-            p = Party(phone=phone, name=body.name.strip(), role="karigar", language=body.language, upi_vpa=body.upi_vpa)
+            p = Party(phone=phone, name=body.name.strip(), role="karigar", language=body.language, upi_vpa=body.upi_vpa, is_demo=settings.demo_without_sms)
             db.add(p)
             db.flush()
         elif p.role != "karigar":
@@ -96,7 +99,7 @@ def invite(body: InviteBody, c: Caller = Depends(current_caller), db: Session = 
     else:
         if p is not None:
             raise conflict("ALREADY_REGISTERED", "This number already has an account")
-        p = Party(phone=phone, name=body.name.strip(), role="counter_staff", shop_id=c.party.shop_id, language=body.language)
+        p = Party(phone=phone, name=body.name.strip(), role="counter_staff", shop_id=c.party.shop_id, language=body.language, is_demo=settings.demo_without_sms)
         db.add(p)
     db.flush()
     ledger.audit(db, c, "invite", p.id, role=body.role)

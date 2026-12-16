@@ -31,7 +31,7 @@ export default function AgentPage() {
   const toDraft = (jobs.data ?? []).filter((j) => j.job_status === "RETURNED" && !j.settlement_id);
 
   return (
-    <div className="flex max-w-3xl flex-col gap-5">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
       <p role="note" className="panel border-kasauti-800/30 bg-paper-deep/70 font-semibold text-ink">
         {t("agent.banner")}
         <span className="mt-1 block text-sm font-normal text-kasauti-600">{t("agent.bannerHelp")}</span>

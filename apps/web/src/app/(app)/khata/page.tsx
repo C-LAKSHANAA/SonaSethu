@@ -69,7 +69,7 @@ export default function KhataPage() {
   const savedAt = account.data.savedAt;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       {savedAt && (
         <p role="status" className="rounded-xl border-2 border-sona-300 bg-sona-50 p-3 font-semibold text-sona-900">
           {t("offline.savedCopy", { time: formatDateTime(savedAt, lang) })}

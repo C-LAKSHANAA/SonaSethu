@@ -50,9 +50,11 @@ export function settlementTimeline(s: Settlement): Step[] {
     return [...raw.filter((r) => r.done).map(({ key, at }) => ({ key, at, state: "done" as const })), { key: "disputed", state: "current", at: null }];
   }
   let currentGiven = false;
+  const signStep = (k: StepKey) => k === "signed_jeweller" || k === "signed_karigar";
   return raw.map(({ key, done, at }) => {
     if (done) return { key, at, state: "done" };
-    if (!currentGiven) {
+    // either side may sign first, so while neither has signed both signatures are "next"
+    if (!currentGiven || (signStep(key) && s.signatures.length === 0 && !bothSigned && raw.some((r) => r.key !== key && signStep(r.key) && !r.done))) {
       currentGiven = true;
       return { key, at, state: "current" };
     }

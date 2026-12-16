@@ -24,12 +24,19 @@ class Settings:
     seed_demo: bool = field(default_factory=lambda: _bool("SEED_DEMO", True))
     # When set, the seeded demo phone numbers (and only those) accept this fixed code. Never for real users.
     demo_login_code: str = field(default_factory=lambda: os.environ.get("DEMO_LOGIN_CODE", ""))
+    # Demo deployment only: shops registered on it (and people they add) log in with the demo code, since no SMS is sent.
+    demo_open_signup: bool = field(default_factory=lambda: _bool("DEMO_OPEN_SIGNUP", False))
     # SMS provider for real OTPs: "console" (dev only), "msg91" or "twilio".
-    sms_provider: str = field(default_factory=lambda: os.environ.get("SMS_PROVIDER", "console"))
+    sms_provider: str = field(default_factory=lambda: os.environ.get("SMS_PROVIDER") or "console")
     public_web_url: str = field(default_factory=lambda: os.environ.get("PUBLIC_WEB_URL", "http://localhost:3000"))
     otp_max_attempts: int = 5
     otp_ttl_minutes: int = 10
     otp_requests_per_hour: int = 5
+
+    @property
+    def demo_without_sms(self) -> bool:
+        """A demo deployment: a fixed demo code is set and no SMS provider. Shops registered here get demo logins."""
+        return self.demo_open_signup and bool(self.demo_login_code) and self.sms_provider == "console"
 
     @property
     def is_production(self) -> bool:

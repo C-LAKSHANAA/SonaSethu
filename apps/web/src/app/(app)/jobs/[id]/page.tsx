@@ -48,7 +48,7 @@ export default function JobPage() {
   const current = STEPS.findIndex((s) => s.stage === stage);
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <Link href="/jobs" className="flex min-h-tap items-center gap-1 self-start font-semibold text-kasauti-700">
         <Icon name="back" className="h-4 w-4" />
         {t("common.back")}

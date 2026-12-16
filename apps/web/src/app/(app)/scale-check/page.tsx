@@ -69,7 +69,7 @@ export default function ScaleCheckPage() {
   if (scales.error) return <ErrorBox error={scales.error} onRetry={() => scales.refetch()} />;
 
   return (
-    <form onSubmit={submit} noValidate data-tour="scale-check-form" className="flex max-w-xl flex-col gap-5">
+    <form onSubmit={submit} noValidate data-tour="scale-check-form" className="mx-auto flex w-full max-w-xl flex-col gap-5">
       <div className="border-b border-paper-line pb-4">
         <h1 className="page-title">{t("nav.scaleCheck")}</h1>
         <p className="mt-1 text-kasauti-600">{t("scaleCheck.hint")}</p>

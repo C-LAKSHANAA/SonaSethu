@@ -26,7 +26,7 @@ export default function LoadPage() {
   const jobs = [...new Map(l.weeks.flatMap((w) => w.jobs).map((j) => [j.job_id, j])).values()];
 
   return (
-    <div className="flex max-w-2xl flex-col gap-5">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <header>
         <h1 className="text-2xl font-bold">{t("nav.load")}</h1>
         <p className="text-kasauti-600">{t("load.capacity", { hours: String(l.capacity_hours_per_week) })}</p>

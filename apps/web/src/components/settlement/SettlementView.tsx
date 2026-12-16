@@ -112,7 +112,7 @@ export function SettlementView({ settlementId }: { settlementId: string }) {
   const other = t(isShop ? "settle.side.karigar" : "settle.side.jeweller");
 
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
+    <div className="flex w-full flex-col gap-4">
       <header>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-bold">{s.job_ref ? t("settle.title", { job: s.job_ref }) : t("settle.titleNoJob")}</h1>

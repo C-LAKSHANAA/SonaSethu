@@ -9,7 +9,7 @@ export default function Page() {
   const { t } = useT();
   const { id } = useParams<{ id: string }>();
   return (
-    <div className="flex flex-col gap-3">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-3">
       <Link href="/khata" className="text-sm font-semibold underline">
         ← {t("khata.backToKhata")}
       </Link>
