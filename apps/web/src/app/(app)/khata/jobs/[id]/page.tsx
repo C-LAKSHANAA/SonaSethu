@@ -23,7 +23,7 @@ function KarigarJob() {
   const j = job.data;
 
   return (
-    <div className="flex max-w-xl flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
       <Link href="/khata" className="text-sm font-semibold underline">
         ← {t("khata.backToKhata")}
       </Link>

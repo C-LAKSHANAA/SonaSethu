@@ -26,7 +26,7 @@ export default function KarigarsPage() {
   const open = (jobs.data ?? []).filter((j) => OPEN.has(j.job_status));
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-paper-line pb-4">
         <div>
           <h1 className="page-title">{t("nav.karigars")}</h1>

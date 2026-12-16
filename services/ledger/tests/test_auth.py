@@ -10,7 +10,7 @@ def test_demo_code_only_for_demo_numbers(client):
 
 
 def test_unknown_number_gets_same_answer_and_no_login(client):
-    assert client.post("/auth/request-code", json={"phone": "9876500000"}).json() == {"status": "code_sent"}
+    assert client.post("/auth/request-code", json={"phone": "9876500000"}).json() == {"status": "code_sent", "demo_code": False}
     assert client.post("/auth/verify", json={"phone": "9876500000", "code": "123456"}).status_code == 401
 
 
@@ -54,3 +54,22 @@ def test_tampered_token_rejected(client, login):
 def test_errors_use_contract_shape(client):
     body = client.get("/jobs").json()
     assert set(body["error"]) == {"code", "message", "details"}
+
+
+def test_demo_deployment_lets_a_new_shop_log_in_with_the_demo_code(client, monkeypatch):
+    import dataclasses
+
+    from app import routes
+
+    monkeypatch.setattr(routes, "settings", dataclasses.replace(routes.settings, demo_open_signup=True))
+    r = client.post("/signup/shop", json={"shop_name": "Kalyan Test", "owner_name": "Suresh", "phone": "9988776655"})
+    assert r.status_code == 200 and r.json()["demo_code"] is True
+    assert client.post("/auth/verify", json={"phone": "9988776655", "code": "123456"}).status_code == 200
+    headers = {"Authorization": "Bearer " + client.post("/auth/verify", json={"phone": "9988776655", "code": "123456"}).json()["token"]}
+    assert client.get("/me/account", headers=headers).json()["pending"] == []
+
+
+def test_real_deployment_never_accepts_the_demo_code_for_new_shops(client):
+    r = client.post("/signup/shop", json={"shop_name": "Kalyan Test", "owner_name": "Suresh", "phone": "9988776655"})
+    assert r.json()["demo_code"] is False
+    assert client.post("/auth/verify", json={"phone": "9988776655", "code": "123456"}).status_code == 401

@@ -29,7 +29,7 @@ function Settings() {
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<Me>("/me"), enabled: !usingFixtures });
 
   return (
-    <div className="flex max-w-xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
       <h1 className="page-title">{t("settings.title")}</h1>
       {welcome && (
         <p className="rounded-2xl border border-sona-300 bg-sona-50 p-4 text-sona-900" role="status">

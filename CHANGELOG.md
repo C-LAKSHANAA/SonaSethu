@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Jeweller "To sign" page crashed on the ledger (`/me/account` read a missing `shop_id`) and showed
+  "server sent something this app did not understand". The shop now gets its own list: weights to
+  sign, readings to send, settlements to work out or sign, UPI requests to send, open disputes.
+- Shops registered on the demo deployment could never log in (no SMS is sent there).
+  `DEMO_OPEN_SIGNUP=true` lets them use the demo code; real deployments are unchanged.
+- Mera Khata PDF: milestone names and mismatch rounds were printed in the Amount column. The PDF now
+  opens with a summary across jewellers, uses Indian digit grouping and numbers its pages.
+- Offline sample: "Download PDF" gave a one-line placeholder; it now builds the real khata PDF.
+- Offline sample: data was lost on reload and never shared between tabs, so the shop and the
+  karigar could not see each other. It is now kept in this browser and shared by its tabs.
+- New job form looked filled in (grey 3.00 / 450.00 hints) but was empty, so "Create job" silently
+  did nothing. The usual terms are now filled in, and the first error is scrolled into view.
+- New job numbers could go backwards (J-1009 after J-1044); they now follow the shop's highest.
+- Refiner login showed "we sent a code" and "use the WhatsApp link" at once; it now says plainly
+  that this account has no web screens.
+
+### Changed
+- Demo login: tap an account to log in straight away (code 123456 still works by hand), with the
+  helper and the AI assistant added to the list.
+- Pages are centred on wide screens; settlement shows both signatures as "next" until one signs.
+- Landing page: "Try the demo" button, readable closing banner, no claim of voice input.
+- Offline sample shows a slim "sample data" bar with **Reset sample data**.
+- `render.yaml` is ready for the demo deployment (CORS, demo code, open demo signup).
+
 ### Planned
 - SMS OTP authentication
 - WhatsApp Business API integration

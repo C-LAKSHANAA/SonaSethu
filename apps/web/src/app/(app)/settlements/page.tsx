@@ -33,7 +33,7 @@ export default function SettlementsPage() {
   const any = GROUPS.some((g) => groups[g.key].length > 0);
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div className="border-b border-paper-line pb-4">
         <h1 className="page-title">{t("settlements.title")}</h1>
       </div>

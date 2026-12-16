@@ -10,7 +10,7 @@ import { Touchstone } from "./Touchstone";
 
 type Copy = {
   nav: { login: string; register: string };
-  hero: { title: string; body: string; register: string; login: string; karigar: string };
+  hero: { title: string; body: string; register: string; login: string; karigar: string; demo: string };
   stone: { shop: string; karigar: string; matched: string; weight: string; signed: string; label: string };
   compare: { title: string; today: string; with: string; rows: [string, string, string][] };
   how: { title: string; steps: [string, string][] };
@@ -20,6 +20,9 @@ type Copy = {
   foot: string;
 };
 
+/** Demo builds (offline sample, or a demo deployment) point visitors straight at the demo accounts. */
+const DEMO = process.env.NEXT_PUBLIC_DEMO_MODE === "true" || !process.env.NEXT_PUBLIC_API_BASE;
+
 const COPY: Record<UiLanguage, Copy> = {
   "en-IN": {
     nav: { login: "Log in", register: "Register your shop" },
@@ -28,6 +31,7 @@ const COPY: Record<UiLanguage, Copy> = {
       body: "SonaSetu is the job-work khata the jeweller and the karigar keep together. Both weigh the gold, both sign, and the account is squared the day the piece comes back, not at month end.",
       register: "Register your shop",
       login: "Log in",
+      demo: "Try the demo",
       karigar: "Karigar? Ask your jeweller to add your number. SonaSetu is free for karigars.",
     },
     stone: { shop: "Shop's reading", karigar: "Karigar's reading", matched: "Matched", weight: "50.000 g, 22K", signed: "Signed by both", label: "Two readings, taken without seeing each other, on the same touchstone." },
@@ -47,7 +51,7 @@ const COPY: Record<UiLanguage, Copy> = {
       title: "How a job moves",
       steps: [
         ["Issue", "Shop and karigar each weigh the gold. Neither sees the other's number until both are in. If they differ, they re-weigh together on the spot."],
-        ["Make", "The karigar marks each stage done, by voice in his language. The customer sees progress, never weights or rates."],
+        ["Make", "Each stage is marked done and the karigar confirms it on his phone, in his language. The customer sees progress, never weights or rates."],
         ["Return", "The finished piece and the scrap are weighed the same blind way, purity and stones included."],
         ["Settle", "One statement in fine gold: what went out, what came back, what the allowance covers, what he earned. Both sign, then labour goes by UPI."],
       ],
@@ -76,6 +80,7 @@ const COPY: Record<UiLanguage, Copy> = {
       body: "सोनासेतु वह जॉब-वर्क खाता है जिसे जौहरी और कारीगर साथ रखते हैं। दोनों सोना तौलते हैं, दोनों दस्तखत करते हैं, और हिसाब उसी दिन बराबर होता है जिस दिन गहना लौटता है, महीने के आख़िर में नहीं।",
       register: "अपनी दुकान जोड़ें",
       login: "लॉग इन",
+      demo: "डेमो आज़माएँ",
       karigar: "कारीगर हैं? अपने जौहरी से अपना नंबर जोड़ने को कहें। कारीगरों के लिए सोनासेतु मुफ़्त है।",
     },
     stone: { shop: "दुकान की तौल", karigar: "कारीगर की तौल", matched: "मिल गया", weight: "50.000 g, 22K", signed: "दोनों के दस्तखत", label: "एक ही कसौटी पर दो तौल, एक-दूसरे को देखे बिना।" },
@@ -95,7 +100,7 @@ const COPY: Record<UiLanguage, Copy> = {
       title: "एक काम कैसे चलता है",
       steps: [
         ["सौंपना", "दुकान और कारीगर दोनों अलग-अलग तौलते हैं। दोनों की तौल आने तक कोई दूसरे का अंक नहीं देखता। फ़र्क हो तो वहीं साथ में दोबारा तौलते हैं।"],
-        ["बनाना", "कारीगर अपनी भाषा में बोलकर हर चरण पूरा बताता है। ग्राहक प्रगति देखता है, वज़न या दाम नहीं।"],
+        ["बनाना", "हर चरण पूरा दर्ज होता है और कारीगर अपनी भाषा में अपने फ़ोन पर उसकी पुष्टि करता है। ग्राहक प्रगति देखता है, वज़न या दाम नहीं।"],
         ["लौटाना", "तैयार गहना और कतरन उसी अंधे तरीक़े से तौले जाते हैं, शुद्धता और नग समेत।"],
         ["हिसाब", "शुद्ध सोने में एक बयान: क्या गया, क्या लौटा, घटत कितनी, कमाई कितनी। दोनों दस्तखत, फिर मज़दूरी UPI से।"],
       ],
@@ -124,6 +129,7 @@ const COPY: Record<UiLanguage, Copy> = {
       body: "ಸೋನಾಸೇತು ಆಭರಣ ವ್ಯಾಪಾರಿ ಮತ್ತು ಕಾರಿಗರ್ ಒಟ್ಟಿಗೆ ಇಡುವ ಜಾಬ್-ವರ್ಕ್ ಖಾತೆ. ಇಬ್ಬರೂ ಚಿನ್ನ ತೂಗುತ್ತಾರೆ, ಇಬ್ಬರೂ ಸಹಿ ಮಾಡುತ್ತಾರೆ, ಆಭರಣ ಹಿಂತಿರುಗಿದ ದಿನವೇ ಲೆಕ್ಕ ಚುಕ್ತಾ, ತಿಂಗಳ ಕೊನೆಯಲ್ಲಿ ಅಲ್ಲ.",
       register: "ನಿಮ್ಮ ಅಂಗಡಿ ನೋಂದಾಯಿಸಿ",
       login: "ಲಾಗ್ ಇನ್",
+      demo: "ಡೆಮೊ ಪ್ರಯತ್ನಿಸಿ",
       karigar: "ಕಾರಿಗರ್ ಆಗಿದ್ದೀರಾ? ನಿಮ್ಮ ಸಂಖ್ಯೆ ಸೇರಿಸಲು ನಿಮ್ಮ ವ್ಯಾಪಾರಿಗೆ ಹೇಳಿ. ಕಾರಿಗರ್‌ಗಳಿಗೆ ಸೋನಾಸೇತು ಉಚಿತ.",
     },
     stone: { shop: "ಅಂಗಡಿಯ ತೂಕ", karigar: "ಕಾರಿಗರ್‌ನ ತೂಕ", matched: "ಹೊಂದಿಕೆಯಾಯಿತು", weight: "50.000 g, 22K", signed: "ಇಬ್ಬರ ಸಹಿ", label: "ಒಂದೇ ಒರೆಗಲ್ಲಿನ ಮೇಲೆ ಎರಡು ತೂಕ, ಒಬ್ಬರದನ್ನು ಇನ್ನೊಬ್ಬರು ನೋಡದೆ." },
@@ -143,7 +149,7 @@ const COPY: Record<UiLanguage, Copy> = {
       title: "ಒಂದು ಕೆಲಸ ಹೇಗೆ ಸಾಗುತ್ತದೆ",
       steps: [
         ["ಕೊಡುವುದು", "ಅಂಗಡಿ ಮತ್ತು ಕಾರಿಗರ್ ಬೇರೆ ಬೇರೆಯಾಗಿ ತೂಗುತ್ತಾರೆ. ಇಬ್ಬರದೂ ಬರುವವರೆಗೆ ಯಾರೂ ಇನ್ನೊಬ್ಬರ ಅಂಕೆ ನೋಡುವುದಿಲ್ಲ. ವ್ಯತ್ಯಾಸವಿದ್ದರೆ ಅಲ್ಲೇ ಒಟ್ಟಿಗೆ ಮತ್ತೆ ತೂಗುತ್ತಾರೆ."],
-        ["ಮಾಡುವುದು", "ಕಾರಿಗರ್ ತನ್ನ ಭಾಷೆಯಲ್ಲಿ ಮಾತಿನಲ್ಲೇ ಪ್ರತಿ ಹಂತ ಮುಗಿದಿದೆ ಎಂದು ತಿಳಿಸುತ್ತಾರೆ. ಗ್ರಾಹಕರಿಗೆ ಪ್ರಗತಿ ಕಾಣುತ್ತದೆ, ತೂಕ ಅಥವಾ ದರ ಅಲ್ಲ."],
+        ["ಮಾಡುವುದು", "ಪ್ರತಿ ಹಂತ ಮುಗಿದಿದೆ ಎಂದು ದಾಖಲಾಗುತ್ತದೆ ಮತ್ತು ಕಾರಿಗರ್ ತನ್ನ ಭಾಷೆಯಲ್ಲಿ ತನ್ನ ಫೋನ್‌ನಲ್ಲಿ ಅದನ್ನು ದೃಢೀಕರಿಸುತ್ತಾರೆ. ಗ್ರಾಹಕರಿಗೆ ಪ್ರಗತಿ ಕಾಣುತ್ತದೆ, ತೂಕ ಅಥವಾ ದರ ಅಲ್ಲ."],
         ["ಹಿಂತಿರುಗಿಸುವುದು", "ಸಿದ್ಧ ಆಭರಣ ಮತ್ತು ತುಂಡುಗಳನ್ನು ಅದೇ ಕುರುಡು ರೀತಿಯಲ್ಲಿ ತೂಗಲಾಗುತ್ತದೆ, ಶುದ್ಧತೆ ಮತ್ತು ಕಲ್ಲುಗಳ ಸಹಿತ."],
         ["ಲೆಕ್ಕ", "ಶುದ್ಧ ಚಿನ್ನದಲ್ಲಿ ಒಂದೇ ಹೇಳಿಕೆ: ಏನು ಹೋಯಿತು, ಏನು ಬಂತು, ಸವಕಳಿ ಎಷ್ಟು, ಗಳಿಕೆ ಎಷ್ಟು. ಇಬ್ಬರ ಸಹಿ, ನಂತರ UPI ಮೂಲಕ ಕೂಲಿ."],
       ],
@@ -205,9 +211,15 @@ export function Landing() {
             <Link href="/signup" className="btn-primary min-h-[52px] px-6 text-lg">
               {c.hero.register}
             </Link>
-            <Link href="/login" className="btn-secondary min-h-[52px] px-6 text-lg">
-              {c.hero.login}
-            </Link>
+            {DEMO ? (
+              <Link href="/login#demo" className="btn-secondary min-h-[52px] px-6 text-lg">
+                {c.hero.demo}
+              </Link>
+            ) : (
+              <Link href="/login" className="btn-secondary min-h-[52px] px-6 text-lg">
+                {c.hero.login}
+              </Link>
+            )}
             <TourTriggerButton variant="button" label="Take a Tour" className="min-h-[52px] px-5 text-base" />
           </div>
           <p className="mt-5 max-w-md text-[15px] text-kasauti-600">{c.hero.karigar}</p>
@@ -298,7 +310,7 @@ export function Landing() {
       <section className="px-5 pb-16">
         <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 rounded-3xl bg-bahi-700 px-6 py-10 text-white sm:px-10 md:flex-row md:items-center md:justify-between">
           <div className="max-w-xl">
-            <h2 className="font-display text-[2rem] leading-tight">{c.cta.title}</h2>
+            <h2 className="font-display text-[2rem] leading-tight text-white">{c.cta.title}</h2>
             <p className="mt-2 text-white/85">{c.cta.body}</p>
           </div>
           <div className="flex flex-wrap gap-3">

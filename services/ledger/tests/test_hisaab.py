@@ -90,3 +90,26 @@ def test_dispute_freezes_settlement(client, login):
     client.post("/disputes", json={"subject_type": "SETTLEMENT", "subject_id": j["settlement_id"], "job_id": j["job_id"], "note": "My scale said 95.25"}, headers=K)
     r = client.post(f"/settlements/{j['settlement_id']}/attest", json={"settlement_option": "CARRY_FORWARD"}, headers=O)
     assert r.status_code == 409 and r.json()["error"]["code"] == "DISPUTED"
+
+
+def test_jeweller_sees_only_what_the_shop_can_act_on(client, login):
+    O = login(OWNER)
+    r = client.get("/me/account", headers=O)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["shop"]["name"] == "Ravi Jewellers"
+    kinds = {(p["job_ref"], p["kind"]) for p in body["pending"]}
+    assert ("J-1044", "SETTLEMENT_DRAFT") in kinds  # returned, not yet worked out
+    assert not any(k in ("MILESTONE_CONFIRM", "PAYMENT_CONFIRM") for _, k in kinds)  # the karigar's to confirm
+
+
+def test_new_job_numbers_follow_the_shops_highest(client, login):
+    O = login(OWNER)
+    karigar = client.get("/karigars", headers=O).json()[0]["party_id"]
+    body = {"customer_name": "Priya S.", "design": "Jhumka pair", "category": "earrings", "occasion_date": "2027-04-10",
+            "karigar_id": karigar, "terms": {"allowed_wastage_bp": 300, "labour_rate_paise_per_g": 45000}}
+    r = client.post("/jobs", json=body, headers=O)
+    assert r.status_code in (200, 201), r.text
+    refs = [j["job_ref"] for j in client.get("/jobs", headers=O).json()]
+    new = r.json()["job_ref"]
+    assert int(new.split("-")[1]) == max(int(x.split("-")[1]) for x in refs if x != new) + 1

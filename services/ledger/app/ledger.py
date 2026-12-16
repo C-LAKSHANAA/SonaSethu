@@ -15,7 +15,7 @@ import hashlib
 import json
 from datetime import datetime, timezone
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from finegold import calculate_fine_gold, net_weight_mg
@@ -371,12 +371,13 @@ def verify_chain(db: Session, entry: LedgerEntry) -> dict:
 
 
 def next_job_ref(db: Session, shop_id: str) -> str:
-    n = db.scalar(select(func.count()).select_from(Job).where(Job.shop_id == shop_id)) or 0
-    while True:
-        ref = f"J-{1001 + n}"
-        if not db.scalar(select(Job.id).where(Job.shop_id == shop_id, Job.ref == ref)):
-            return ref
-        n += 1
+    """The next number after the shop's highest, so job numbers always go up (J-1001 for a new shop)."""
+    highest = 1000
+    for ref in db.scalars(select(Job.ref).where(Job.shop_id == shop_id)):
+        tail = ref.rsplit("-", 1)[-1]
+        if tail.isdigit():
+            highest = max(highest, int(tail))
+    return f"J-{highest + 1}"
 
 
 def add_milestones(db: Session, job: Job) -> None:

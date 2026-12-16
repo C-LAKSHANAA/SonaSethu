@@ -1,3 +1,4 @@
+import { khataPdf, type KhataForPdf } from "@/lib/khata/pdf";
 import type { Client } from "./client";
 import { ApiError, networkError } from "./errors";
 import type { CaptureBody, CreateJobBody, Job, KarigarSummary, Scale, ScaleCheckBody } from "./ledger";
@@ -531,6 +532,80 @@ function otherJewellers() {
   ];
 }
 
+/** What is waiting for the shop (only actions the shop can take), as GET /me/account answers a jeweller. */
+function shopPendingFor(partyId: string) {
+  if (partyId !== OWNER && partyId !== "22222222-2222-4222-8222-222222222222") return { shop: { shop_id: partyId, name: "" }, as_of: now(), pending: [] };
+  const pending: Record<string, unknown>[] = [];
+  for (const j of store.jobs) {
+    const base = { job_id: j.job_id, job_ref: j.job_ref, karigar_name: j.karigar_name ?? "", design: j.design, settlement_id: j.settlement_id ?? null };
+    const e = j.issue_entry_id ? store.entries.get(j.issue_entry_id) : undefined;
+    if (e && e.entry_status !== "LOCKED") {
+      if ((e.entry_status === "DRAFT" || e.entry_status === "MISMATCH") && !e.jeweller) pending.push({ ...base, kind: "ENTRY_READING", id: e.entry_id, created_at: now() });
+      else if (e.entry_status === "AWAITING_COUNTERPARTY" && !e.attestations.some((a) => a.side === "jeweller")) pending.push({ ...base, kind: "ENTRY_SIGN", id: e.entry_id, created_at: now() });
+    }
+    if (j.job_id === J1044 && !settlement1044 && j.job_status === "RETURNED") pending.push({ ...base, kind: "SETTLEMENT_DRAFT", id: j.job_id, created_at: now() });
+    const st = j.settlement_id === S1042 ? { status: settlement1042.status, sigs: settlement1042.signatures, paid: settlement1042.payment } : j.settlement_id === S1044 && settlement1044 ? { status: settlement1044.settlement_status, sigs: settlement1044.signatures ?? [], paid: settlement1044.payment ?? null } : null;
+    if (st) {
+      if (st.status === "DISPUTED") pending.push({ ...base, kind: "DISPUTE_OPEN", id: j.settlement_id, note: "", created_at: now() });
+      else if ((st.status === "PROPOSED" || st.status === "SIGNED_ONE") && !st.sigs.some((x: { side: string }) => x.side === "jeweller")) pending.push({ ...base, kind: "SETTLEMENT_SIGN", id: j.settlement_id, created_at: now() });
+      else if (st.status === "SIGNED_BOTH" && !st.paid) pending.push({ ...base, kind: "PAYMENT_REQUEST", id: j.settlement_id, created_at: now() });
+    }
+  }
+  return { shop: { shop_id: OWNER, name: RAVI.name }, as_of: now(), pending };
+}
+
+// ---------------- the sample's state survives a reload and is shared by this browser's tabs ----------------
+// The offline sample has no server, so two tabs (shop and karigar) would otherwise never see each other's entries.
+const STATE_KEY = "sonasetu_sample_state_v1";
+let loadedVersion = 0;
+function snapshot() {
+  return {
+    jobs: store.jobs, scales: store.scales, karigars: store.karigars, entries: [...store.entries], nextRef: store.nextRef,
+    s1042: settlement1042, s1044: settlement1044, rate: rateSource1042, agent: draftedByAgent1042,
+    ms: milestoneState, lot: lot07, shares: [...SHARES],
+  };
+}
+function syncIn() {
+  if (typeof localStorage === "undefined") return;
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return;
+    const s = JSON.parse(raw) as ReturnType<typeof snapshot> & { v: number };
+    if (s.v === loadedVersion) return;
+    store.jobs.splice(0, store.jobs.length, ...s.jobs);
+    store.scales.splice(0, store.scales.length, ...s.scales);
+    store.karigars.splice(0, store.karigars.length, ...s.karigars);
+    store.entries.clear();
+    for (const [k, v] of s.entries) store.entries.set(k, v);
+    store.nextRef = s.nextRef;
+    Object.assign(settlement1042, s.s1042);
+    settlement1044 = s.s1044;
+    rateSource1042 = s.rate;
+    draftedByAgent1042 = s.agent;
+    Object.assign(milestoneState, s.ms);
+    Object.assign(lot07, s.lot);
+    SHARES.clear();
+    for (const [k, v] of s.shares) SHARES.set(k, v);
+    loadedVersion = s.v;
+  } catch {
+    // a broken saved copy: carry on with the built-in sample
+  }
+}
+function syncOut() {
+  if (typeof localStorage === "undefined") return;
+  try {
+    const v = Date.now();
+    localStorage.setItem(STATE_KEY, JSON.stringify({ ...snapshot(), v }));
+    loadedVersion = v;
+  } catch {
+    // storage full or blocked: the sample still works in this tab
+  }
+}
+/** Puts the offline sample back to how it started (all tabs). */
+export function resetSampleData(): void {
+  if (typeof localStorage !== "undefined") localStorage.removeItem(STATE_KEY);
+}
+
 function accountFor(karigarId: string, karigarName: string) {
   const myJobs = store.jobs.filter((j) => j.karigar_id === karigarId);
   const pending: unknown[] = [];
@@ -598,31 +673,6 @@ function accountFor(karigarId: string, karigarName: string) {
   };
 }
 
-/** Smallest valid one-page PDF, so the download path can be exercised before D's real export. */
-function placeholderPdf(text: string): Blob {
-  const safe = text.replace(/[()\\]/g, "");
-  const stream = `BT /F1 14 Tf 72 720 Td (${safe}) Tj ET`;
-  const objs = [
-    "<< /Type /Catalog /Pages 2 0 R >>",
-    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
-    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-  ];
-  let pdf = "%PDF-1.4\n";
-  const offsets: number[] = [];
-  objs.forEach((o, i) => {
-    offsets.push(pdf.length);
-    pdf += `${i + 1} 0 obj\n${o}\nendobj\n`;
-  });
-  const xref = pdf.length;
-  pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
-  for (const off of offsets) pdf += `${String(off).padStart(10, "0")} 00000 n \n`;
-  pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-  return new Blob([pdf], { type: "application/pdf" });
-}
-
-/** Dev-only controls to play the karigar's side, used by the fixture panel on the capture screen. */
 export const fixtureDev = {
   simulateKarigarReading(entryId: string, deltaMg: number): void {
     const e = store.entries.get(entryId);
@@ -971,9 +1021,12 @@ export function createFixtureClient(getToken: () => string | null = () => null):
       return r.body as T;
     }
     if (path === "/me/account") {
-      if (me.role !== "karigar" && me.role !== "karigar_helper") throw new ApiError(403, "FORBIDDEN_ROLE", "Karigar only");
-      const name = store.karigars.find((k) => k.party_id === me.party_id)?.name ?? "Karigar";
-      return accountFor(me.party_id, name) as T;
+      if (me.role === "jeweller_owner" || me.role === "counter_staff") return shopPendingFor(me.party_id) as T;
+      if (me.role !== "karigar" && me.role !== "karigar_helper") throw new ApiError(403, "FORBIDDEN_ROLE", "Only shop or karigar can view their account");
+      // a helper works under his karigar and sees that karigar's khata
+      const kid = me.role === "karigar_helper" ? KARIGAR_MANJU : me.party_id;
+      const name = store.karigars.find((k) => k.party_id === kid)?.name ?? "Karigar";
+      return accountFor(kid, name) as T;
     }
     if (path === "/karigars") return store.karigars as T;
     if (path === "/scales") return store.scales as T;
@@ -1008,7 +1061,8 @@ export function createFixtureClient(getToken: () => string | null = () => null):
     const me = caller();
     if (path !== "/me/export") throw new ApiError(404, "NOT_FOUND", `No fixture for GET ${path}`);
     if (me.role !== "karigar" && me.role !== "karigar_helper") throw new ApiError(403, "FORBIDDEN_ROLE", "Karigar only");
-    return placeholderPdf(`Mera Khata export (placeholder until D's PDF) - ${me.party_id}`);
+    const kid = me.role === "karigar_helper" ? KARIGAR_MANJU : me.party_id;
+    return khataPdf(accountFor(kid, store.karigars.find((k) => k.party_id === kid)?.name ?? "Karigar") as KhataForPdf);
   }
 
   // Return copies, as a network response would, so callers never hold the store's own objects.
@@ -1018,9 +1072,21 @@ export function createFixtureClient(getToken: () => string | null = () => null):
     if (typeof navigator !== "undefined" && navigator.onLine === false) throw networkError(new TypeError("offline"));
   };
   return {
-    get: async <T,>(path: string) => (online(), copy(await get<T>(path))),
-    post: async <T,>(path: string, body?: unknown) => (online(), copy(await post<T>(path, body))),
-    postForm: async <T,>(path: string, form: FormData) => (online(), copy(await postForm<T>(path, form))),
-    getBlob: async (path: string) => (online(), getBlob(path)),
+    get: async <T,>(path: string) => (online(), syncIn(), copy(await get<T>(path))),
+    post: async <T,>(path: string, body?: unknown) => {
+      online();
+      syncIn();
+      const r = copy(await post<T>(path, body));
+      syncOut();
+      return r;
+    },
+    postForm: async <T,>(path: string, form: FormData) => {
+      online();
+      syncIn();
+      const r = copy(await postForm<T>(path, form));
+      syncOut();
+      return r;
+    },
+    getBlob: async (path: string) => (online(), syncIn(), getBlob(path)),
   };
 }

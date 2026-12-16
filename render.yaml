@@ -26,11 +26,17 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGINS
-        sync: false # your Vercel URL, e.g. https://sona-setu-one.vercel.app
+        value: https://sona-setu-one.vercel.app # your Vercel URL(s), comma separated
+      - key: PUBLIC_WEB_URL
+        value: https://sona-setu-one.vercel.app
+      # "console" = no SMS (demo deployment). For real shops set msg91 or twilio and add their keys.
       - key: SMS_PROVIDER
-        sync: false # msg91 or twilio, plus their keys
+        value: console
       # For the hackathon demo deployment only: seed Ravi Jewellers and allow code 123456 for demo numbers.
       - key: SEED_DEMO
         value: "true"
       - key: DEMO_LOGIN_CODE
-        sync: false
+        value: "123456" # shown on the demo login page; works only for demo accounts
+      # Lets shops registered on the demo deployment log in with the demo code (no SMS is sent there).
+      - key: DEMO_OPEN_SIGNUP
+        value: "true"

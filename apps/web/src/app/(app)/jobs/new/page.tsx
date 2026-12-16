@@ -33,8 +33,9 @@ export default function NewJobPage() {
     enabled: !!karigarId,
     retry: false,
   });
-  const [wastage, setWastage] = useState("");
-  const [labour, setLabour] = useState("");
+  // The usual terms, filled in so the form can be sent as is; the shop changes them per job when they differ.
+  const [wastage, setWastage] = useState("3.00");
+  const [labour, setLabour] = useState("450.00");
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -59,7 +60,16 @@ export default function NewJobPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
-    if (!valid || !pWastage.ok || !pLabour.ok) return;
+    if (!valid || !pWastage.ok || !pLabour.ok) {
+      // show the first problem: on a phone it is often below the fold
+      requestAnimationFrame(() => {
+        const first = document.querySelector<HTMLElement>("[id$='-error']");
+        if (!first) return;
+        first.scrollIntoView({ block: "center", behavior: "smooth" });
+        document.getElementById(first.id.replace(/-error$/, ""))?.focus({ preventScroll: true });
+      });
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -84,7 +94,7 @@ export default function NewJobPage() {
   if (karigars.error) return <ErrorBox error={karigars.error} onRetry={() => karigars.refetch()} />;
 
   return (
-    <form onSubmit={submit} noValidate data-tour="job-form" className="flex max-w-2xl flex-col gap-5">
+    <form onSubmit={submit} noValidate data-tour="job-form" className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <div className="border-b border-paper-line pb-4">
         <h1 className="page-title">{t("nav.newJob")}</h1>
       </div>

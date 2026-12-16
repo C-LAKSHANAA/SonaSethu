@@ -22,11 +22,11 @@ describe("asUtc (A sends created_at without a zone; the contract says UTC)", () 
 });
 
 describe("settlementTimeline (the ledger's status is the authority; times only where the ledger gave them)", () => {
-  it("just drafted: both signatures still to come, the next one is current", () => {
+  it("just drafted: either side may sign first, so both signatures are current", () => {
     expect(steps({})).toEqual([
       ["drafted", "done", "2026-12-13T10:00:00Z"],
       ["signed_jeweller", "current", null],
-      ["signed_karigar", "todo", null],
+      ["signed_karigar", "current", null],
       ["payment_requested", "todo", null],
       ["paid", "todo", null],
     ]);

@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { canAccess, navFor } from "@/lib/auth/navigation";
 import { Icon, Mark } from "./Icon";
 import { useSession } from "@/lib/auth/session";
+import { SampleBanner } from "./SampleBanner";
 import { useT } from "@/lib/i18n/language";
 import { captureQueue } from "@/lib/offline/queue";
 import { useOnline } from "@/lib/offline/useOnline";
@@ -125,6 +126,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </div>
       )}
+      <SampleBanner />
       <QueueBanner />
       {!online && (
         <p role="status" className="bg-sona-100 px-3 py-2 text-center text-sm font-medium text-sona-900">

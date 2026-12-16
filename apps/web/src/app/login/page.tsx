@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Mark } from "@/components/Icon";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ApiError } from "@/lib/api/errors";
+import { resetSampleData } from "@/lib/api/fixtures";
 import type { RequestCodeBody, VerifyBody, VerifyResponse } from "@/lib/api/types";
 import { takeReturn } from "@/lib/auth/expiry";
 import { homeFor } from "@/lib/auth/navigation";
@@ -22,7 +23,8 @@ const prettyPhone = (e164: string) => `${e164.slice(0, 3)} ${e164.slice(3, 8)} $
 export default function LoginPage() {
   const { t } = useT();
   const router = useRouter();
-  const { api, claims, ready, signIn, usingFixtures, lastLogoutReason } = useSession();
+  const { api, claims, ready, signIn, signOut, usingFixtures, lastLogoutReason } = useSession();
+  const demoBuild = usingFixtures || process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
   const [step, setStep] = useState<Step>("phone");
   const [phoneInput, setPhoneInput] = useState("");
@@ -30,6 +32,8 @@ export default function LoginPage() {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [remember, setRemember] = useState(false);
+  const [demoCode, setDemoCode] = useState(false);
+  const [demoBusy, setDemoBusy] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(
     lastLogoutReason === "expired" ? "login.expired" : lastLogoutReason === "renew" ? "login.renew" : null,
   );
@@ -49,6 +53,28 @@ export default function LoginPage() {
     if (step === "code") codeRef.current?.focus();
   }, [step]);
 
+  const errorFor = (err: unknown): MessageKey =>
+    err instanceof ApiError && err.code === "NETWORK_ERROR" ? "common.networkError" : err instanceof ApiError && err.status === 429 ? "login.tooMany" : "login.failed";
+
+  async function sendCode(normalised: string): Promise<void> {
+    const res = await api.post<{ demo_code?: boolean } | undefined>("/auth/request-code", { phone: normalised } satisfies RequestCodeBody);
+    setDemoCode(Boolean(res && typeof res === "object" && res.demo_code) || usingFixtures);
+  }
+
+  /** Exchanges the code for a session. Accounts with no web screens are logged out again with a clear message. */
+  async function finish(forPhone: string, withCode: string): Promise<void> {
+    const res = await api.post<VerifyResponse>("/auth/verify", { phone: forPhone, code: withCode } satisfies VerifyBody);
+    const parsed = signIn(res.token, { remember });
+    if (!parsed.ok) throw new Error("bad token");
+    if (!homeFor(parsed.claims.role)) {
+      signOut();
+      setStep("phone");
+      setCode("");
+      setErrorKey("login.noWebAccess");
+    }
+    // otherwise the effect above redirects to the role's home
+  }
+
   async function requestCode(e?: FormEvent) {
     e?.preventDefault();
     const normalised = normalisePhone(phoneInput);
@@ -56,11 +82,11 @@ export default function LoginPage() {
     setBusy(true);
     setErrorKey(null);
     try {
-      await api.post<unknown>("/auth/request-code", { phone: normalised } satisfies RequestCodeBody);
+      await sendCode(normalised);
       setPhone(normalised);
       setStep("code");
     } catch (err) {
-      setErrorKey(err instanceof ApiError && err.code === "NETWORK_ERROR" ? "common.networkError" : "login.failed");
+      setErrorKey(errorFor(err));
     } finally {
       setBusy(false);
     }
@@ -73,18 +99,31 @@ export default function LoginPage() {
     setBusy(true);
     setErrorKey(null);
     try {
-      const res = await api.post<VerifyResponse>("/auth/verify", { phone, code } satisfies VerifyBody);
-      const parsed = signIn(res.token, { remember });
-      if (!parsed.ok) {
-        setErrorKey("login.failed");
-        return;
-      }
-      if (!homeFor(parsed.claims.role)) setErrorKey("login.noWebAccess");
-      // otherwise the effect above redirects to the role's home
+      await finish(phone, code);
     } catch (err) {
-      setErrorKey(err instanceof ApiError && err.code === "NETWORK_ERROR" ? "common.networkError" : "login.failed");
+      setErrorKey(demoCode && !DEMO.some(([p]) => phone.endsWith(p)) && errorFor(err) === "login.failed" ? "login.demo.unknownNumber" : errorFor(err));
     } finally {
       setBusy(false);
+    }
+  }
+
+  /** Demo builds: one tap logs straight in with the published demo code. */
+  async function demoLogin(raw: string) {
+    const normalised = normalisePhone(raw);
+    if (!normalised || demoBusy) return;
+    setDemoBusy(raw);
+    setErrorKey(null);
+    setPhoneInput(raw);
+    try {
+      await sendCode(normalised);
+      setPhone(normalised);
+      await finish(normalised, DEMO_CODE);
+    } catch (err) {
+      setPhone(normalised);
+      setStep("code");
+      setErrorKey(errorFor(err));
+    } finally {
+      setDemoBusy(null);
     }
   }
 
@@ -137,6 +176,14 @@ export default function LoginPage() {
         ) : (
           <form onSubmit={verify} className="flex flex-col gap-4" noValidate>
             <p className="text-kasauti-700">{t("login.codeSent", { phone: phone ? prettyPhone(phone) : "" })}</p>
+            {demoBuild && demoCode && (
+              <div className="flex flex-col gap-2 rounded-xl border border-dashed border-sona-300 bg-paper p-3 text-sm text-kasauti-700 sm:flex-row sm:items-center sm:justify-between">
+                <span>{t("login.demo.codeNote")}</span>
+                <button type="button" className="btn-secondary shrink-0 px-3 py-1.5 text-sm" onClick={() => setCode(DEMO_CODE)}>
+                  {t("login.demo.useCode")}
+                </button>
+              </div>
+            )}
             <div>
               <label htmlFor="code" className="field-label">
                 {t("login.codeLabel")}
@@ -183,49 +230,60 @@ export default function LoginPage() {
         )}
       </section>
 
+      {demoBuild && <DemoAccounts busy={demoBusy} fixtures={usingFixtures} onPick={demoLogin} />}
+
       <p className="text-center text-kasauti-600">
         {t("signup.newShop")}{" "}
         <Link href="/signup" className="font-semibold text-bahi-700 underline underline-offset-4">
           {t("signup.cta")}
         </Link>
       </p>
-
-      {(usingFixtures || process.env.NEXT_PUBLIC_DEMO_MODE === "true") && (
-        <DemoAccounts
-          onPick={(p) => {
-            setPhoneInput(p);
-            setStep("phone");
-          }}
-        />
-      )}
     </main>
   );
 }
+
+/** The published demo code. It works only for demo accounts (and, on a demo deployment, shops registered there). */
+const DEMO_CODE = process.env.NEXT_PUBLIC_DEMO_CODE || "123456";
 
 const DEMO = [
   ["9000000001", "login.demo.owner"],
   ["9000000002", "login.demo.counter"],
   ["9000000003", "login.demo.karigar"],
+  ["9000000004", "login.demo.helper"],
   ["9000000007", "login.demo.karigar2"],
   ["9000000011", "login.demo.otherShop"],
+  ["9000000006", "login.demo.agent"],
 ] as const;
 
-/** Shown only on demo builds: tap a seeded account, then use code 123456. Never on a real deployment. */
-function DemoAccounts({ onPick }: { onPick: (phone: string) => void }) {
+/** Shown only on demo builds: one tap logs in to a seeded account. Never on a real deployment. */
+function DemoAccounts({ onPick, busy, fixtures }: { onPick: (phone: string) => void; busy: string | null; fixtures: boolean }) {
   const { t } = useT();
   return (
-    <aside className="rounded-2xl border border-dashed border-sona-300 bg-paper-card p-5 text-[15px] shadow-card">
+    <aside id="demo" className="rounded-2xl border border-dashed border-sona-300 bg-paper-card p-5 text-[15px] shadow-card">
       <p className="font-display text-lg font-normal text-ink">{t("login.demo.title")}</p>
-      <p className="mt-0.5 text-sm text-kasauti-600">{t("login.demo.hint")}</p>
+      <p className="mt-0.5 text-sm text-kasauti-600">{t(fixtures ? "login.demo.hintFixtures" : "login.demo.hint")}</p>
+      {fixtures && (
+        <button
+          type="button"
+          className="mt-1 text-sm font-semibold text-bahi-700 underline underline-offset-4"
+          onClick={() => {
+            if (window.confirm(t("sample.resetConfirm"))) resetSampleData();
+          }}
+        >
+          {t("sample.reset")}
+        </button>
+      )}
       <ul className="mt-3.5 grid gap-2">
         {DEMO.map(([phone, key]) => (
           <li key={phone}>
             <button
               type="button"
               onClick={() => onPick(phone)}
-              className="flex w-full items-center justify-between rounded-xl border border-paper-line bg-paper px-3.5 py-2.5 text-left transition-all hover:border-sona-400 hover:bg-paper-deep"
+              disabled={busy !== null}
+              aria-busy={busy === phone}
+              className="flex min-h-tap w-full items-center justify-between gap-3 rounded-xl border border-paper-line bg-paper px-3.5 py-2.5 text-left transition-all hover:border-sona-400 hover:bg-paper-deep disabled:cursor-wait disabled:opacity-70"
             >
-              <span className="font-semibold text-ink">{t(key)}</span>
+              <span className="font-semibold text-ink">{busy === phone ? t("login.demo.loggingIn") : t(key)}</span>
               <span className="tabular-nums text-sm font-medium text-bahi-700">{phone}</span>
             </button>
           </li>

@@ -18,7 +18,7 @@ function WaterTest() {
   if (jobId && job.isLoading) return <Loading />;
   // Offline or unknown job: the test itself still works; it just cannot be saved.
   return (
-    <div className="flex flex-col gap-3">
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
       {jobId && (
         <Link href={`/jobs/${jobId}`} className="text-sm font-semibold underline">
           ← {t("common.back")}

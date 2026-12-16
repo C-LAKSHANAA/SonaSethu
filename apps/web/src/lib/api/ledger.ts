@@ -1,4 +1,5 @@
 import type { Client } from "./client";
+import { parseShopPending, type ShopPending } from "@/lib/khata/shopPending";
 import type { CaptureSource, EntryType, JobStatus } from "./types";
 import { toBlindView, type BlindEntry, type Side } from "@/lib/capture/blindView";
 import { parseAccount, type Account } from "@/lib/khata/account";
@@ -216,6 +217,8 @@ export function ledgerApi(api: Client) {
         return parseAccount(await api.get<unknown>(`/khata/${encodeURIComponent(partyId)}`));
       }
     },
+    /** GET /me/account as the shop: what is waiting for the shop to act on. */
+    getShopPending: async (): Promise<ShopPending> => parseShopPending(await api.get<unknown>("/me/account")),
     /** CONTRACT: GET /me/export, a PDF of everything (D renders it). */
     exportMyAccount: () => api.getBlob("/me/export", "application/pdf"),
     /** CONTRACT: POST /milestones/{id}/confirm, the karigar confirms a drafted milestone. */
