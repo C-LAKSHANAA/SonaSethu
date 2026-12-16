@@ -950,7 +950,7 @@ export function createFixtureClient(getToken: () => string | null = () => null):
       return r.body as T;
     }
     if (path === "/me/account") {
-      if (me.role !== "karigar") throw new ApiError(403, "FORBIDDEN_ROLE", "Karigar only");
+      if (me.role !== "karigar" && me.role !== "karigar_helper") throw new ApiError(403, "FORBIDDEN_ROLE", "Karigar only");
       const name = store.karigars.find((k) => k.party_id === me.party_id)?.name ?? "Karigar";
       return accountFor(me.party_id, name) as T;
     }
@@ -986,7 +986,7 @@ export function createFixtureClient(getToken: () => string | null = () => null):
     await delay(400);
     const me = caller();
     if (path !== "/me/export") throw new ApiError(404, "NOT_FOUND", `No fixture for GET ${path}`);
-    if (me.role !== "karigar") throw new ApiError(403, "FORBIDDEN_ROLE", "Karigar only");
+    if (me.role !== "karigar" && me.role !== "karigar_helper") throw new ApiError(403, "FORBIDDEN_ROLE", "Karigar only");
     return placeholderPdf(`Mera Khata export (placeholder until D's PDF) - ${me.party_id}`);
   }
 
