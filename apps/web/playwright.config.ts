@@ -20,6 +20,9 @@ export default defineConfig({
     viewport: { width: 360, height: 740 },
     browserName: "chromium",
     trace: "retain-on-failure",
+    // The guided tour opens on a first visit and covers the screen; these tests are about the screens
+    // behind it, so every test browser starts with the tours marked as seen. (The tour has its own tests.)
+    storageState: "e2e/tours-seen.json",
   },
   webServer: {
     command: "npx next start -p 3100",

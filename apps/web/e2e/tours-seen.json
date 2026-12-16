@@ -1,0 +1,14 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://localhost:3100",
+      "localStorage": [
+        { "name": "sonasetu_tour_landing_v1", "value": "done" },
+        { "name": "sonasetu_tour_jeweller_v1", "value": "done" },
+        { "name": "sonasetu_tour_karigar_v1", "value": "done" },
+        { "name": "sonasetu_tour_agent_v1", "value": "done" }
+      ]
+    }
+  ]
+}

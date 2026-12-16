@@ -7,18 +7,17 @@ import { ErrorBox, Loading } from "@/components/ui";
 import { useLedger } from "@/lib/api/useLedger";
 import { useSession } from "@/lib/auth/session";
 import { useT } from "@/lib/i18n/language";
+import { useMyAccount } from "@/lib/khata/useMyAccount";
 
 function KarigarApprovals() {
   const { t } = useT();
-  const ledger = useLedger();
-  const { claims } = useSession();
-  const account = useQuery({ queryKey: ["account"], queryFn: () => ledger.getMyAccount(claims?.party_id), refetchInterval: 15_000 });
+  const account = useMyAccount();
   if (account.isLoading) return <Loading />;
   if (account.error || !account.data) return <ErrorBox error={account.error} onRetry={() => account.refetch()} />;
   return (
     <section className="mx-auto flex w-full max-w-2xl flex-col gap-3">
       <h1 className="text-2xl font-bold">{t("khata.pendingTitle")}</h1>
-      <PendingList items={account.data.pending} onChanged={() => account.refetch()} />
+      <PendingList items={account.data.account.pending} onChanged={() => account.refetch()} />
     </section>
   );
 }

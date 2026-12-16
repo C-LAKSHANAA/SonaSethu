@@ -14,7 +14,7 @@ export function SampleBanner() {
       <span>{t("sample.banner")}</span>
       <button
         type="button"
-        className="font-semibold underline underline-offset-4 hover:text-bahi-700"
+        className="inline-flex min-h-tap items-center px-2 font-semibold underline underline-offset-4 hover:text-bahi-700"
         onClick={() => {
           if (window.confirm(t("sample.resetConfirm"))) {
             resetSampleData();

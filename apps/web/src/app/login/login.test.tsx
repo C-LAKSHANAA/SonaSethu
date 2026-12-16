@@ -124,3 +124,37 @@ describe("magic link landing (/login/link#phone=…&code=…)", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/agent"));
   });
 });
+
+describe("demo code 123456 is filled in after entering the number", () => {
+  async function sendFor(phone: string, reply: object) {
+    api.post.mockResolvedValue(reply);
+    wrap(<LoginPage />);
+    fireEvent.change(screen.getByLabelText(/mobile number/i), { target: { value: phone } });
+    fireEvent.click(screen.getByRole("button", { name: /send code/i }));
+    return (await screen.findByLabelText(/6-digit code/i)) as HTMLInputElement;
+  }
+
+  it("a published demo number gets 123456, even when the ledger does not announce demo mode", async () => {
+    const code = await sendFor("9000000003", { status: "code_sent" });
+    expect(code.value).toBe("123456");
+    expect(screen.getByRole("button", { name: /^log in$/i })).toBeEnabled();
+    expect(screen.getByText(/no SMS is sent/i)).toBeInTheDocument();
+  });
+
+  it("any number gets 123456 when the ledger says this is a demo deployment", async () => {
+    const code = await sendFor("9876500000", { status: "code_sent", demo_code: true });
+    expect(code.value).toBe("123456");
+  });
+
+  it("a real number on a real deployment gets an empty box: the code comes by SMS", async () => {
+    const code = await sendFor("9876500000", { status: "code_sent" });
+    expect(code.value).toBe("");
+    expect(screen.queryByText(/no SMS is sent/i)).toBeNull();
+  });
+
+  it("the person can still change the filled-in code", async () => {
+    const code = await sendFor("9000000003", { status: "code_sent" });
+    fireEvent.change(code, { target: { value: "654321" } });
+    expect(code.value).toBe("654321");
+  });
+});

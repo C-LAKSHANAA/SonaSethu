@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { EvidenceThumbnail } from "@/components/EvidenceThumbnail";
 import { ErrorBox, Field, Loading, useFieldError } from "@/components/ui";
 import { CHECK_WEIGHTS_MG, type ScaleCheckResult } from "@/lib/api/ledger";
+import { passRange, toleranceOf } from "@/lib/scale/tolerance";
 import { useLedger } from "@/lib/api/useLedger";
 import { parseGramsToMg } from "@/lib/format/parse";
 import { formatGrams } from "@/lib/format/units";
@@ -117,6 +118,8 @@ export default function ScaleCheckPage() {
           </div>
         </fieldset>
 
+        <PassingRange scale={scales.data?.find((s) => s.scale_id === scaleId) ?? null} referenceMg={referenceMg} />
+
         <Field id="reading" label={t("scaleCheck.reading")} error={touched && !pReading.ok ? fieldError(pReading.reason) : null}>
           <input id="reading" className="field-input font-mono text-2xl" inputMode="decimal" placeholder="0.000" value={reading} onChange={(e) => setReading(e.target.value)} />
         </Field>
@@ -149,5 +152,21 @@ export default function ScaleCheckPage() {
         {busy ? t("common.loading") : t("scaleCheck.submit")}
       </button>
     </form>
+  );
+}
+
+/** What counts as a pass on the chosen scale, shown before saving. The ledger still decides. */
+function PassingRange({ scale, referenceMg }: { scale: { resolution_mg: number; tolerance_mg?: number | null } | null; referenceMg: number }) {
+  const { t } = useT();
+  if (!scale) return <p className="text-sm text-kasauti-600">{t("scaleCheck.pickScale")}</p>;
+  const tol = toleranceOf(scale);
+  const r = passRange(referenceMg, tol.mg);
+  return (
+    <p role="status" aria-label={t("scaleCheck.rangeLabel")} className="rounded-xl border border-paper-line bg-paper p-3 text-sm text-ink">
+      <span className="font-semibold">{t("scaleCheck.range", { low: formatGrams(r.low_mg, { unit: true }), high: formatGrams(r.high_mg, { unit: true }), tol: `±${formatGrams(tol.mg, { unit: true })}` })}</span>
+      <span className="block text-kasauti-600">
+        {tol.source === "scale" ? t("scaleCheck.ruleScale") : t("scaleCheck.ruleStep", { step: formatGrams(scale.resolution_mg, { unit: true }) })}
+      </span>
+    </p>
   );
 }

@@ -1,17 +1,28 @@
 import { test, expect } from "@playwright/test";
 import { expectAccessible, expectNoHorizontalScroll, IDS, login, PHONES } from "./helpers";
 
-const LANGS = ["English", "हिन्दी", "ಕನ್ನಡ"] as const;
+const LANGS = ["en-IN", "hi-IN", "kn-IN"] as const;
 
+/**
+ * Each screen in all three languages. On a phone-width screen the language buttons live in Settings
+ * (the header hides them below md), so the sweep sets the saved language and reloads, as a person's
+ * choice in Settings would.
+ */
 async function sweep(page: import("@playwright/test").Page, path: string, ready: RegExp | string) {
-  await page.goto(path);
-  await expect(page.getByText(ready).first()).toBeVisible();
   for (const lang of LANGS) {
-    await page.getByRole("button", { name: lang, exact: true }).first().click();
+    if (page.url().startsWith("http")) await page.evaluate((l) => localStorage.setItem("sonasetu.lang", l), lang);
+    else await page.addInitScript((l) => localStorage.setItem("sonasetu.lang", l), lang); // nothing loaded yet
+    await page.goto(path);
+    // the ready text is English; other languages wait for the page to settle instead
+    if (lang === "en-IN") await expect(page.getByText(ready).filter({ visible: true }).first()).toBeVisible();
+    else await page.waitForLoadState("networkidle");
     await expectNoHorizontalScroll(page);
     await expectAccessible(page, `${path} [${lang}]`);
   }
-  await page.getByRole("button", { name: "English", exact: true }).first().click();
+  // back to English for whatever the test does next
+  await page.evaluate(() => localStorage.setItem("sonasetu.lang", "en-IN"));
+  await page.goto(path);
+  await expect(page.getByText(ready).filter({ visible: true }).first()).toBeVisible();
 }
 
 test.describe("accessibility at 360 px in three languages", () => {
